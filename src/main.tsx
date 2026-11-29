@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import JinChapter from './JinChapter';
 import LinMemoryChapter from './LinMemoryChapter';
 import GuMemoryChapter from './GuMemoryChapter';
+import ChapterFiveEntry from './chapters/chapterFive/ChapterFiveEntry';
+import SoupRefusalCutscene from './cutscenes/SoupRefusalCutscene';
 import './style.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Phase = 'menu' | 'settings' | 'diary' | 'prologue' | 'explore' | 'vote' | 'ending' | 'chapterTwo' | 'jinChapter' | 'linMemory' | 'guMemory';
+type Phase = 'menu' | 'settings' | 'diary' | 'prologue' | 'explore' | 'vote' | 'ending' | 'chapterTwo' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFive';
 type Config = {
   ui_background?: { value: string };
   ui_panel?: { value: string };
@@ -289,9 +291,11 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
   const prevent = (event: React.PointerEvent) => event.preventDefault();
   return <>
     <div className="world-viewport" ref={host} aria-label="奈何桥横版场景">
-      <div className="world-layer" ref={world} style={{ width: 1400, backgroundColor }}>
-        <div className="bridge-upper" />
-        <div className="bridge-lower" />
+      <div className={`world-layer${chapterTwo ? ' world-layer-corridor' : ''}`} ref={world} style={{ width: 1400, backgroundColor }}>
+        {chapterTwo ? <div className="bridge-corridor" /> : <>
+          <div className="bridge-upper" />
+          <div className="bridge-lower" />
+        </>}
         {people.map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
           <span className="ghost-label">{entry.name}</span>
           <img className="ghost-sprite" src={`./art-test/${entry.id}-standing.png`} alt="" draggable={false}/>
@@ -311,10 +315,10 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
   </>;
 }
 
-function VisualNovelDialogue({ line, index, total, onAdvance, eyebrow = '奈何桥 · 对话' }: { line: StoryLine; index: number; total: number; onAdvance: () => void; eyebrow?: string }) {
+function VisualNovelDialogue({ line, index, total, onAdvance, eyebrow = '奈何桥 · 对话', showPortrait = true }: { line: StoryLine; index: number; total: number; onAdvance: () => void; eyebrow?: string; showPortrait?: boolean }) {
   const voice = voiceMeta[line.speaker];
   return <div className={`vn-dialogue voice-${line.speaker}`}>
-    <img className="vn-bust" src={`./art-test/${voice.portrait}-portrait.png`} alt="" draggable={false}/>
+    {showPortrait && <img className="vn-bust" src={`./art-test/${voice.portrait}-portrait.png`} alt="" draggable={false}/>}
     <div className="vn-box">
       <div className="vn-nameplate"><span className="eyebrow">{eyebrow}</span><strong>{voice.name}</strong><small>{voice.role}</small><span className="dialogue-count">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span></div>
       <p className="vn-text">{line.text}</p>
@@ -346,6 +350,7 @@ function App() {
   const [diaryVisible, setDiaryVisible] = useState(0);
   const [prologueIndex, setPrologueIndex] = useState(0);
   const [voteIndex, setVoteIndex] = useState(0);
+  const soupRefusalPlayed = useRef(false);
   const [npcsSpread, setNpcsSpread] = useState(false);
   const [chapterTwoStage, setChapterTwoStage] = useState<ChapterTwoStage>('intro');
   const [chapterTwoPerson, setChapterTwoPerson] = useState<GhostId | null>(null);
@@ -392,6 +397,7 @@ function App() {
           : undefined;
 
   const beginGame = () => {
+    soupRefusalPlayed.current = false;
     setDiaryVisible(0);
     setPrologueIndex(0);
     setVoteIndex(0);
@@ -414,6 +420,16 @@ function App() {
     setInterviewChoices({});
     setInterviewScores({ lin: 0, jin: 0, gu: 0 });
     setPhase('chapterTwo');
+  };
+
+  const continueToChapterTwo = () => {
+    if (soupRefusalPlayed.current) beginChapterTwo();
+    else setPhase('soupRefusal');
+  };
+
+  const finishSoupRefusal = () => {
+    soupRefusalPlayed.current = true;
+    beginChapterTwo();
   };
 
   const startInterview = (id: GhostId) => {
@@ -504,10 +520,11 @@ function App() {
     {phase === 'menu' && <section className="menu-screen">
       <div className="menu-copy"><div className="eyebrow">忘川 · 记忆录</div><h1>忘川录</h1><p className="subtitle">亡魂未尽的人间事</p><p className="menu-description">选择一段记忆进入，继续调试章节内容。</p><div className="menu-chapters">
         <button className="chapter-entry" onClick={beginGame}><span className="chapter-index">第一章</span><span className="chapter-title">两碗孟婆汤</span><small>奈何桥 · 对话与投票</small><b>→</b></button>
-        <button className="chapter-entry chapter-interview" onClick={beginChapterTwo}><span className="chapter-index">第二章</span><span className="chapter-title">执念</span><small>引魂廊 · 单独问询 · 倾向记录</small><b>→</b></button>
+        <button className="chapter-entry chapter-interview" onClick={() => setPhase('soupRefusal')}><span className="chapter-index">第二章</span><span className="chapter-title">执念</span><small>引魂廊 · 单独问询 · 倾向记录</small><b>→</b></button>
         <button className="chapter-entry chapter-debug" onClick={() => { setInterviewScores({ lin: 0, jin: 0, gu: 0 }); setPhase('jinChapter'); }}><span className="chapter-index">第三章 · 调试入口</span><span className="chapter-title">金万山的记忆</span><small>家中探索 · 山洞祭祀 · 背包</small><b>→</b></button>
         <button className="chapter-entry chapter-debug chapter-lin-entry" onClick={() => setPhase('linMemory')}><span className="chapter-index">第三章 · Demo</span><span className="chapter-title">林秀的记忆</span><small>街巷 · 寻亲节目 · 旧居与办公室</small><b>→</b></button>
         <button className="chapter-entry chapter-debug" onClick={() => setPhase('guMemory')}><span className="chapter-index">第三章 · Demo</span><span className="chapter-title">顾沉的记忆</span><small>限时调查 · 反向回溯 · 记忆震荡</small><b>→</b></button>
+        <button className="chapter-entry" onClick={() => setPhase('chapterFive')}><span className="chapter-index">第五章</span><span className="chapter-title">轮回</span><small>最终裁定 · 三生石 · 轮回结局</small><b>→</b></button>
       </div><div className="menu-actions"><button className="quiet-button" onClick={() => setPhase('settings')}>设置 <span>＋</span></button></div><div className="menu-controls">横屏游玩　·　键盘 / 触屏移动</div></div>
       <div className="menu-block-scene" aria-hidden="true"><div className="menu-slab slab-one"/><div className="menu-slab slab-two"/><div className="menu-slab slab-three"/><div className="menu-player"><i/><b/></div><span>奈何桥</span></div>
       <div className="menu-corner">WANGCHUAN CHRONICLES <b>·</b> PROTOTYPE</div>
@@ -532,7 +549,9 @@ function App() {
       {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} index={chapterTwoIndex} total={chapterTwoLines.length} onAdvance={advanceChapterTwo} eyebrow={chapterTwoStage === 'summary' ? '第二章 · 小孟婆的判断' : '引魂廊 · 单独问询'}/>}
     </section>}
 
-    {phase === 'ending' && <section className="chapter-end"><div className="end-seal">忘川</div><h2>第一章终了</h2><span className="end-rule"/><button className="ending-return" onClick={() => setPhase('menu')}>返回标题</button></section>}
+    {phase === 'ending' && <section className="chapter-end"><div className="end-seal">忘川</div><h2>第一章终了</h2><span className="end-rule"/><button className="ending-return ending-continue" onClick={continueToChapterTwo}>继续第二章</button><button className="ending-return" onClick={() => setPhase('menu')}>返回标题</button></section>}
+    {phase === 'soupRefusal' && <SoupRefusalCutscene onFinish={finishSoupRefusal} renderDialogue={(line, index, total, onAdvance) => <VisualNovelDialogue line={line} index={index} total={total} onAdvance={onAdvance} eyebrow="第二章 · 执念" showPortrait={false}/>}/>}
+    {phase === 'chapterFive' && <ChapterFiveEntry onExit={() => setPhase('menu')}/>}
     {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')} initialAffinity={interviewScores.jin}/>}
     {phase === 'linMemory' && <LinMemoryChapter onExit={() => setPhase('menu')} initialAffinity={interviewScores.lin} chaseSpeed={config.lin_chase_speed?.value ?? 90}/>}
     {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} settings={{

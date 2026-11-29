@@ -98,6 +98,9 @@ button { cursor: pointer; }
   transform: translateX(-50%);
   z-index: 2;
 }
+.bridge-corridor { position: absolute; inset: 0; background: url('../public/chapter-two/bridge-corridor.png') center / cover no-repeat; }
+.world-layer-corridor { --corridor-ground: 112px; }
+.world-layer-corridor :is(.world-player, .world-ghost) { bottom: var(--corridor-ground); }
 .world-ghost { width: calc(var(--actor-height) * .65); transition: left .85s cubic-bezier(.18,.76,.25,1); }
 .ghost-lin { height: calc(var(--actor-height) * .93); }
 .ghost-jin { height: calc(var(--actor-height) * 1.06); }
