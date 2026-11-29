@@ -11,7 +11,7 @@ type Speaker = 'mengpo' | 'gu' | 'friend' | 'narrator';
 type Line = { speaker: Speaker; text: string };
 type EvidenceId = 'corpse' | 'knife' | 'cup' | 'letter' | 'ledger' | 'contract' | 'exitAgreement' | 'secondKnife';
 type Stage = 0 | 1 | 2;
-type Mode = 'dialogue' | 'walk' | 'choice' | 'ending' | 'collapsed' | 'transition';
+type Mode = 'dialogue' | 'walk' | 'choice' | 'ending' | 'collapsed' | 'transition' | 'knifeDrop';
 type Evidence = { id: EvidenceId; label: string; x: number; shape: string; lines: Line[] };
 export type GuMemorySettings = {
   hapticEnabled: boolean;
@@ -22,12 +22,28 @@ export type GuMemorySettings = {
 type TremorKind = 'entry' | 'ambient' | 'clue' | 'urgent';
 
 const MAP_WIDTH = 1900;
+const FRIEND_X = 1050;
+const KNIFE_DROP_MS = 720;
+const friendConfrontation: Line[] = [
+  { speaker: 'friend', text: '你约我来，是想把账目的事说清楚吗？' },
+  { speaker: 'gu', text: '……我本来以为，我们还有商量的余地。' },
+  { speaker: 'mengpo', text: '顾沉一抬手，有什么东西从他的袖口滑了出来。' },
+];
+const tabletopPositions: Partial<Record<EvidenceId, number>> = { contract: 8, ledger: 51 };
+const officeArt = [
+  { asset: 'frosted-window', x: 220, bottom: 54, height: 30 },
+  { asset: 'evidence-board', x: 860, bottom: 53, height: 32 },
+  { asset: 'filing-cabinet', x: 650, bottom: 29, height: 36 },
+  { asset: 'bookcase', x: 1550, bottom: 29, height: 54 },
+  { asset: 'loose-floor-papers', x: 630, bottom: 29, height: 4 },
+  { asset: 'torn-paper-foreground', x: 0, bottom: 80, height: 20 },
+];
 const timeLimits = [38, 52, 78] as const;
 const stageNames = ['第一段 · 死亡现场', '第二段 · 账目疑云', '第三段 · 背叛与杀意'] as const;
 const cast: Record<Speaker, { name: string; role: string; portrait?: string }> = {
   mengpo: { name: '小孟婆', role: '记忆的观测者', portrait: 'mengpo' },
   gu: { name: '顾沉', role: '记忆中的合伙人', portrait: 'gu' },
-  friend: { name: '朋友', role: '共同经营者' },
+  friend: { name: '朋友', role: '共同经营者', portrait: 'gu-friend' },
   narrator: { name: '记忆回声', role: '片段旁白' },
 };
 
@@ -118,6 +134,7 @@ const responseLines: Record<'A' | 'B', Line[]> = {
 export default function GuMemoryChapter({ onExit, settings }: { onExit: () => void; settings: GuMemorySettings }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
+  const officeDeskRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
   const playerX = useRef(1610);
   const direction = useRef(0);
@@ -125,13 +142,13 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
   const stageRef = useRef<Stage>(0);
   const collectedRef = useRef<EvidenceId[]>([]);
   const nearbyRef = useRef<string | null>(null);
+  const knifeRevealedRef = useRef(false);
   const timeLeftRef = useRef<number>(timeLimits[0]);
   const advanceRef = useRef<() => void>(() => {});
   const interactRef = useRef<(id: string) => void>(() => {});
   const completeRef = useRef<(() => void) | null>(null);
   const onExitRef = useRef(onExit);
   const settingsRef = useRef(settings);
-  const facingRef = useRef<'left' | 'right'>('left');
   const hapticTimerRef = useRef<number | null>(null);
   const stageTimerRef = useRef<number | null>(null);
   const tremorRef = useRef<(kind: TremorKind) => void>(() => {});
@@ -142,6 +159,7 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [remaining, setRemaining] = useState<number>(timeLimits[0]);
   const [nearby, setNearby] = useState<string | null>(null);
+  const [knifeRevealed, setKnifeRevealed] = useState(false);
   const [affinity, setAffinity] = useState<number | null>(null);
   const [facing, setFacing] = useState<'left' | 'right'>('left');
   const [hapticAvailable, setHapticAvailable] = useState<boolean | null>(null);
@@ -218,6 +236,8 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
     setRemaining(timeLimits[next]);
     setCollected([]);
     collectedRef.current = [];
+    knifeRevealedRef.current = false;
+    setKnifeRevealed(false);
     startDialogue(entryLines[next], () => setModeRef('walk'));
     if (stageTimerRef.current !== null) window.clearTimeout(stageTimerRef.current);
     stageTimerRef.current = window.setTimeout(() => {
@@ -234,9 +254,22 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
   };
   advanceRef.current = advanceDialogue;
 
+  function evidencePosition(targetStage: Stage, item: Evidence) {
+    const offset = tabletopPositions[item.id];
+    const desk = officeDeskRef.current;
+    return targetStage === 1 && offset !== undefined && desk
+      ? desk.offsetLeft + desk.offsetWidth * offset / 100 + Math.min(106, desk.offsetWidth * .4) / 2
+      : item.x;
+  }
+
   const interact = (id: string) => {
     if (modeRef.current !== 'walk') return;
     const currentStage = stageRef.current;
+    if (id === 'friend') {
+      if (currentStage !== 2 || knifeRevealedRef.current || Math.abs(playerX.current - FRIEND_X) > 118) return;
+      startDialogue(friendConfrontation, () => setModeRef('knifeDrop'));
+      return;
+    }
     if (id === 'exit') {
       if (Math.abs(playerX.current - 80) > 118) return;
       if (collectedRef.current.length !== evidence[currentStage].length) return;
@@ -247,7 +280,8 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
       return;
     }
     const clue = evidence[currentStage].find((item) => item.id === id);
-    if (clue && Math.abs(playerX.current - clue.x) > 118) return;
+    if (id === 'secondKnife' && !knifeRevealedRef.current) return;
+    if (clue && Math.abs(playerX.current - evidencePosition(currentStage, clue)) > 118) return;
     if (!clue || collectedRef.current.includes(clue.id)) return;
     const next = [...collectedRef.current, clue.id];
     collectedRef.current = next;
@@ -260,6 +294,17 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
     startDialogue(lines, () => setModeRef('walk'));
   };
   interactRef.current = interact;
+
+  useEffect(() => {
+    if (mode !== 'knifeDrop') return;
+    const timer = window.setTimeout(() => {
+      knifeRevealedRef.current = true;
+      setKnifeRevealed(true);
+      modeRef.current = 'walk';
+      setMode('walk');
+    }, KNIFE_DROP_MS);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
 
   const selectResponse = (choice: 'A' | 'B') => {
     setAffinity(choice === 'A' ? 1 : 2);
@@ -292,12 +337,10 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
       const key = event.key.toLowerCase();
       if ((key === 'a' || key === 'arrowleft') && modeRef.current === 'walk') {
         direction.current = -1;
-        facingRef.current = 'left';
         setFacing('left');
         event.preventDefault();
       } else if ((key === 'd' || key === 'arrowright') && modeRef.current === 'walk') {
         direction.current = 1;
-        facingRef.current = 'right';
         setFacing('right');
         event.preventDefault();
       } else if (!event.repeat && (key === 'e' || key === ' ')) {
@@ -368,12 +411,15 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
         }
         if (shakeActiveFor === 0) viewport.closest('.gu-chapter')?.classList.remove('gu-shake');
         const cameraX = Math.max(0, Math.min(MAP_WIDTH - viewport.clientWidth, playerX.current - viewport.clientWidth * .47));
+        world.dataset.friendFacing = playerX.current < FRIEND_X ? 'left' : 'right';
         player.style.left = `${playerX.current}px`;
-        player.style.transform = `translateX(-50%) scaleX(${facingRef.current === 'left' ? -1 : 1})`;
         player.classList.toggle('walking', direction.current !== 0);
         world.style.transform = `translate3d(${-cameraX}px,0,0)`;
         const targets: Array<{ id: string; x: number }> = [
-          ...evidence[stageRef.current].filter((item) => !collectedRef.current.includes(item.id)).map((item) => ({ id: item.id, x: item.x })),
+          ...evidence[stageRef.current]
+            .filter((item) => !collectedRef.current.includes(item.id) && (item.id !== 'secondKnife' || knifeRevealedRef.current))
+            .map((item) => ({ id: item.id, x: evidencePosition(stageRef.current, item) })),
+          ...(stageRef.current === 2 && !knifeRevealedRef.current ? [{ id: 'friend', x: FRIEND_X }] : []),
           ...(collectedRef.current.length === evidence[stageRef.current].length ? [{ id: 'exit', x: 80 }] : []),
         ];
         const nextNearby = targets.map((target) => ({ ...target, distance: Math.abs(playerX.current - target.x) }))
@@ -392,41 +438,62 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
     if (modeRef.current !== 'walk') return;
     event.currentTarget.setPointerCapture(event.pointerId);
     direction.current = sign;
-    facingRef.current = sign < 0 ? 'left' : 'right';
     setFacing(sign < 0 ? 'left' : 'right');
   };
   const currentEvidence = evidence[stage];
+  const visibleEvidence = currentEvidence.filter((item) => item.id !== 'secondKnife' || knifeRevealed);
+  const droppingKnife = mode === 'knifeDrop' ? currentEvidence.find((item) => item.id === 'secondKnife') : undefined;
   const line = dialogue[dialogueIndex];
   const allCollected = collected.length === currentEvidence.length;
-  const closeTarget = nearby === 'exit' ? '记忆出口' : currentEvidence.find((item) => item.id === nearby)?.label;
+  const closeTarget = nearby === 'exit' ? '记忆出口' : nearby === 'friend' ? '记忆中的朋友' : visibleEvidence.find((item) => item.id === nearby)?.label;
+  const renderEvidence = (item: Evidence, tabletop?: number) => {
+    const placement = tabletop !== undefined ? ' gu-evidence-on-desk' : item.id === 'letter' ? ' gu-evidence-floor-letter' : '';
+    return <button key={item.id} className={`gu-evidence gu-evidence-${item.shape} gu-evidence-with-art${placement} ${collected.includes(item.id) ? 'found' : ''}`} style={{ left: tabletop === undefined ? item.x : `${tabletop}%` }} onClick={() => interactRef.current(item.id)} aria-label={`调查${item.label}`}>
+      <img className="gu-evidence-sprite" src={`./gu-memory/evidence-${item.id}.png`} alt="" draggable={false}/>
+      <i>{collected.includes(item.id) ? '✓' : '?'}</i><b>{item.label}</b>
+    </button>;
+  };
 
   return <section className={`gu-chapter ${remaining <= 12 && mode === 'walk' ? 'gu-crumbling' : ''}`}>
     <>
       <div className={`gu-viewport ${remaining <= 12 && mode === 'walk' ? 'gu-crumbling' : ''}`} ref={viewportRef}>
         <div className={`gu-world gu-world-${stage}`} ref={worldRef} style={{ width: MAP_WIDTH }}>
-          <div className="gu-backwall"><i/><i/><i/><span>{stage === 0 ? '共同经营 · 办公室' : stage === 1 ? '共同经营 · 办公室' : '那一夜 · 冲突之前'}</span></div>
-          <div className="gu-floor"/>
-          <div className="gu-desk"><i/><b/></div><div className="gu-chair"/><div className="gu-paper-scatter"/>
-          {stage === 0 && <div className="gu-corpse-silhouette" aria-label="顾沉倒在地上"/>}
-          {stage !== 0 && <div className="gu-memory-npc"><i/><b/><span>记忆中的朋友</span></div>}
-          {currentEvidence.map((item) => <button key={item.id} className={`gu-evidence gu-evidence-${item.shape} ${collected.includes(item.id) ? 'found' : ''}`} style={{ left: item.x }} onClick={() => interactRef.current(item.id)} aria-label={`调查${item.label}`}>
-            <i>{collected.includes(item.id) ? '✓' : '?'}</i><b>{item.label}</b>
-          </button>)}
+          <div className="gu-office-wall"/><div className="gu-office-floor"/>
+          {officeArt.map(({ asset, x, bottom, height }) => (
+            <img className="gu-office-prop" key={asset} src={`./gu-memory/${asset}.png`} style={{ left: x, bottom: `${bottom}%`, height: `${height}%` }} alt="" draggable={false}/>
+          ))}
+          <div className="gu-office-furniture gu-office-cupboard" aria-hidden="true">
+            <img className="gu-furniture-base" src="./gu-memory/low-cupboard.png" alt=""/>
+            <img className="gu-cupboard-plant" src="./gu-memory/potted-plant.png" alt=""/>
+            <img className="gu-cupboard-documents" src="./gu-memory/cabinet-documents.png" alt=""/>
+          </div>
+          <div className="gu-office-furniture gu-office-desk" ref={officeDeskRef}>
+            <img className="gu-furniture-base" src="./gu-memory/long-desk.png" alt=""/>
+            <img className="gu-desk-documents" src="./gu-memory/desk-documents.png" alt=""/>
+            <img className="gu-desk-lamp" src="./gu-memory/desk-lamp.png" alt=""/>
+            {stage === 1 && currentEvidence.filter((item) => tabletopPositions[item.id] !== undefined).map((item) => renderEvidence(item, tabletopPositions[item.id]))}
+          </div>
+          {stage === 2 && <div className="gu-office-night-light" aria-hidden="true"/>}
+          {stage === 2 && !knifeRevealed
+            ? <button className="gu-memory-npc gu-friend-interact" type="button" style={{ left: FRIEND_X }} onClick={() => interactRef.current('friend')} aria-label="与记忆中的朋友对话"><img src="./art-test/gu-friend-portrait.png" alt="" draggable={false}/><span>记忆中的朋友</span></button>
+            : stage !== 0 && <div className="gu-memory-npc" style={{ left: FRIEND_X }}><img src="./art-test/gu-friend-portrait.png" alt="" draggable={false}/><span>记忆中的朋友</span></div>}
+          {visibleEvidence.filter((item) => stage !== 1 || tabletopPositions[item.id] === undefined).map((item) => renderEvidence(item))}
+          {droppingKnife && <img className="gu-dagger-drop" src="./gu-memory/evidence-secondKnife.png" style={{ left: droppingKnife.x, animationDuration: `${KNIFE_DROP_MS}ms` }} alt="" draggable={false}/>}
           <button className={`gu-exit ${allCollected ? 'open' : 'locked'}`} style={{ left: 80 }} onClick={() => interactRef.current('exit')} aria-label="左侧记忆出口">
             <i>←</i><b>{allCollected ? '前往更早的记忆' : `线索 ${collected.length}/${currentEvidence.length}`}</b>
           </button>
-          <div className={`gu-player ${facing === 'left' ? 'face-left' : ''}`} ref={playerRef} aria-label="小孟婆的观测影子"><i/><b/><span>小孟婆</span></div>
+          <div className={`gu-player ${facing === 'left' ? 'face-left' : ''}`} ref={playerRef} aria-label="小孟婆的观测影子"><i className="gu-player-sprite"/><span>小孟婆</span></div>
         </div>
       </div>
       <header className="gu-header"><button onClick={onExit}>← 返回章节</button><div><small>顾沉 · 记忆调查</small><strong>{stageNames[stage]}</strong></div><div className={`gu-timer ${remaining <= 12 ? 'urgent' : ''}`}><small>空间崩塌倒计时</small><b>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</b></div></header>
-      <aside className="gu-objective"><small>关键证据</small><strong>{stageNames[stage]}</strong><p>{allCollected ? '证据已齐，沿地图左侧找到出口。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'}</p><div>{currentEvidence.map((item) => <span className={collected.includes(item.id) ? 'done' : ''} key={item.id}>{collected.includes(item.id) ? '✓' : '□'} {item.label}</span>)}</div></aside>
+      <aside className="gu-objective"><small>关键证据</small><strong>{stageNames[stage]}</strong><p>{allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'}</p><div>{visibleEvidence.map((item) => <span className={collected.includes(item.id) ? 'done' : ''} key={item.id}>{collected.includes(item.id) ? '✓' : '□'} {item.label}</span>)}</div></aside>
       {hapticAvailable === false && <span className="gu-haptic-status">当前预览仅显示震屏；手机触觉震动需在 evomeme 平台内体验。</span>}
-      {mode === 'walk' && closeTarget && <button className="gu-interact" onClick={() => interactRef.current(nearby!)}><span>{closeTarget}</span><b>{nearby === 'exit' && !allCollected ? '尚未解锁' : '调查 E ↗'}</b></button>}
+      {mode === 'walk' && closeTarget && <button className="gu-interact" onClick={() => interactRef.current(nearby!)}><span>{closeTarget}</span><b>{nearby === 'friend' ? '对话 E ↗' : nearby === 'exit' && !allCollected ? '尚未解锁' : '调查 E ↗'}</b></button>}
       <div className="gu-controls" onPointerLeave={() => { direction.current = 0; }}><button onPointerDown={press(-1)} onPointerUp={() => { direction.current = 0; }} onPointerCancel={() => { direction.current = 0; }}>←</button><button onPointerDown={press(1)} onPointerUp={() => { direction.current = 0; }} onPointerCancel={() => { direction.current = 0; }}>→</button></div>
       <div className="gu-collapse-shade"/>
     </>
     {mode === 'dialogue' && line && <div className={`gu-dialogue voice-${line.speaker}`}>
-      {cast[line.speaker].portrait ? <img className="vn-bust" src={`./art-test/${cast[line.speaker].portrait}-portrait.png`} alt="" draggable={false}/> : <div className="vn-bust gu-portrait-fallback"><BlockFigure name="" kind={line.speaker}/></div>}
+      {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={`./art-test/${cast.friend.portrait}-portrait.png`} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={`./art-test/${cast[line.speaker].portrait}-portrait.png`} alt="" draggable={false}/> : null}
       <div className="gu-dialogue-box"><div className="gu-name"><small>{stageNames[stage]}</small><strong>{cast[line.speaker].name}</strong><span>{cast[line.speaker].role}</span><i>{String(dialogueIndex + 1).padStart(2, '0')} / {String(dialogue.length).padStart(2, '0')}</i></div><p>{line.text}</p><footer><span>点击继续　·　空间暂停震动</span><button onClick={advanceDialogue}>继续 →</button></footer></div>
     </div>}
     {mode === 'choice' && <section className="gu-choice"><small>真相揭露 · 顾沉</small><h2>你要如何回应他？</h2><button onClick={() => selectResponse('A')}><b>指出他的过错</b><span>你先侵吞财产，又想杀人灭口。你真的觉得自己只是一个被背叛的人吗？</span><i>倾向值 +1</i></button><button onClick={() => selectResponse('B')}><b>承认他受到的伤害</b><span>他确实杀死了你，这件事不能因此被抹去。但你也不能把自己先前的所作所为一并忘掉。</span><i>倾向值 +2</i></button></section>}
@@ -434,8 +501,4 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
     {mode === 'ending' && <section className="gu-result gu-final"><small>顾沉 · 记忆调查完成 · 倾向值 +{affinity}</small><h2>这段记忆暂告一段落</h2><p>顾沉低下头，似乎仍不愿承认自己曾经起过杀心。</p><button onClick={onExit}>回到章节选择</button></section>}
     {mode === 'walk' && <div className="gu-controls-hint">方向键 / A D 移动　·　靠近证据后按 E　·　收齐证据后从左侧出口离开</div>}
   </section>;
-}
-
-function BlockFigure({ name, kind }: { name: string; kind: string }) {
-  return <div className={`gu-figure figure-${kind}`}><i/><b/>{name && <span>{name}</span>}</div>;
 }

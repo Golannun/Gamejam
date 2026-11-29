@@ -325,6 +325,11 @@ export default function LinMemoryChapter({
     startSequence('bridgeArrival', bridgeArrivalLines);
   };
   const activeLine = dialogue[dialogueIndex];
+  const activeVignette = dialogueKind === 'vignette' ? heardVignettes[heardVignettes.length - 1] : undefined;
+  const npcPortrait = activeLine?.speaker === 'passerby'
+    ? activeVignette === 'searchFailed' ? 'neighbor' : 'passerby'
+    : activeLine?.speaker === 'host' || activeLine?.speaker === 'staff' ? activeLine.speaker : undefined;
+  const flipNpcPortrait = activeLine?.speaker === 'passerby' || (activeLine?.speaker === 'staff' && activeVignette === 'donation');
   const zoneNames = ['街巷 · 女儿刚走失', '记忆碎片之路', '寻亲节目 · 公众关注', '记忆碎片之路', '旧居与办公室 · 未拆的信'];
   const progressTitle = progress === 0 ? '记忆片段一 · 寻找刚刚开始' : progress === 1 ? '记忆片段二 · 镜头前的林秀' : '记忆片段三 · 没有拆开的线索';
   const nearbyLabel = nearby === 'lin' ? '记忆中的林秀'
@@ -338,12 +343,12 @@ export default function LinMemoryChapter({
       <div className="lin-memory-world" ref={worldRef} style={{ width: MAP_WIDTH }}>
         <div className="lin-memory-zone lin-zone-street" style={{ left: 0, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
-          <BlockActor name="记忆中的林秀" role="lin" left={linSceneOneX} walking={linWalking} transitionDuration={chaseDuration}/><BlockActor name="路人" role="passerby" left={700}/>
+          <BlockActor name="记忆中的林秀" role="lin" left={linSceneOneX} walking={linWalking} transitionDuration={chaseDuration}/><BlockActor name="路人" role="passerby" left={700} flip/>
           <div className="memory-target-tag" style={{ left: 500 }}>记忆中的林秀 <b>E</b></div>
         </div>
         <div className="lin-street-road-art" style={{ left: SCENE_WIDTH - 180, width: ROAD_WIDTH + 180 }} aria-hidden="true"/>
         <div className="lin-memory-fragment-road road-one" style={{ left: SCENE_WIDTH, width: ROAD_WIDTH }} aria-label="连接记忆片段的碎忆长路">
-          <BlockActor name="林秀 · 寻人无果" role="lin" left={250}/><BlockActor name="邻居" role="passerby" left={350}/><div className="memory-target-tag" style={{ left: 250 }}>寻人无果 <b>E</b></div>
+          <BlockActor name="林秀 · 寻人无果" role="lin" left={250}/><BlockActor name="邻居" role="neighbor" left={350} flip/><div className="memory-target-tag" style={{ left: 250 }}>寻人无果 <b>E</b></div>
           <BlockActor name="林秀 · 接到邀请" role="lin" left={850}/><BlockActor name="节目工作人员" role="staff" left={960}/><div className="memory-target-tag" style={{ left: 850 }}>节目邀请 <b>E</b></div>
         </div>
         <div className="lin-memory-zone lin-zone-studio" style={{ left: SCENE_TWO_START, width: ZONE_WIDTH }}>
@@ -353,7 +358,7 @@ export default function LinMemoryChapter({
         </div>
         <div className="lin-memory-fragment-road road-two" style={{ left: SCENE_TWO_START + SCENE_WIDTH, width: ROAD_WIDTH }} aria-label="连接记忆片段的碎忆长路">
           <div className="memory-ground"/><i className="memory-shard shard-four">节目邀约</i><i className="memory-shard shard-five">谢谢大家</i><i className="memory-shard shard-six">线索来信</i>
-          <BlockActor name="林秀 · 收到捐助" role="lin" left={320}/><BlockActor name="节目工作人员" role="staff" left={220}/><div className="memory-target-tag" style={{ left: 320 }}>酬劳与捐助 <b>E</b></div>
+          <BlockActor name="林秀 · 收到捐助" role="lin" left={320} flip/><BlockActor name="节目工作人员" role="staff" left={220} flip/><div className="memory-target-tag" style={{ left: 320 }}>酬劳与捐助 <b>E</b></div>
           <BlockActor name="林秀 · 多年后" role="lin" left={850}/><BlockActor name="工作人员" role="staff" left={960}/><div className="memory-target-tag" style={{ left: 850 }}>活动与线索 <b>E</b></div>
         </div>
         <div className="lin-memory-zone lin-zone-office" style={{ left: SCENE_THREE_START, width: ZONE_WIDTH }}>
@@ -396,7 +401,7 @@ export default function LinMemoryChapter({
     {mode === 'dialogue' && activeLine && <div className={`vn-dialogue voice-${activeLine.speaker}`}>
       {cast[activeLine.speaker].portrait
         ? <img className="vn-bust" src={`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`} alt="" draggable={false}/>
-        : <div className={`vn-bust lin-vn-fallback portrait-${activeLine.speaker}`}><i/><b/><span/></div>}
+        : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={`./lin-memory/${npcPortrait}-portrait.png`} alt="" draggable={false}/>}
       <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' || dialogueKind === 'response' || dialogueKind === 'bridgeArrival' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small><span className="dialogue-count">{String(dialogueIndex + 1).padStart(2, '0')} / {String(dialogue.length).padStart(2, '0')}</span></div><p className="vn-text">{activeLine.text}</p><div className="vn-footer"><span>{transitioning ? '林秀走向路人……' : '点击继续'}</span><button className="primary" onClick={advanceDialogue} disabled={transitioning}>{transitioning ? '回忆中…' : '继续 →'}</button></div></div>
     </div>}
     {mode === 'departure' && location === 'memory' && <section className="lin-departure-panel"><small>记忆调查完成</small><h2>要回奈何桥了吗？</h2><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回到奈何桥，听听林秀怎么说。</span></button><button onClick={() => chooseDeparture(false)}><b>再等等</b><span>再看看这些记忆，也许我还需要想一想。</span></button></section>}
@@ -405,9 +410,9 @@ export default function LinMemoryChapter({
   </section>;
 }
 
-function BlockActor({ name, role, left, walking = false, transitionDuration }: { name: string; role: string; left: number; walking?: boolean; transitionDuration?: number }) {
+function BlockActor({ name, role, left, walking = false, transitionDuration, flip = false }: { name: string; role: 'lin' | 'passerby' | 'neighbor' | 'staff' | 'host'; left: number; walking?: boolean; transitionDuration?: number; flip?: boolean }) {
   return <div className={`memory-actor actor-${role} ${walking ? 'actor-walking' : ''}`} style={{ left, transitionDuration: transitionDuration === undefined ? undefined : `${transitionDuration}ms`, transitionTimingFunction: transitionDuration === undefined ? undefined : 'linear' }} aria-label={name}>
-    {role === 'lin' ? <img className="lin-memory-sprite" src="./lin-memory/lin-side-standing.png" alt="" draggable={false}/> : <><i/><b/></>}
+    <img className={`lin-memory-sprite${flip ? ' lin-sprite-flipped' : ''}`} src={`./lin-memory/${role === 'lin' ? 'lin-side' : role}-standing.png`} alt="" draggable={false}/>
     <span>{name}</span>
   </div>;
 }

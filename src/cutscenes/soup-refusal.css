@@ -1,0 +1,53 @@
+.soup-refusal {
+  position: absolute;
+  z-index: 15;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b0909;
+}
+
+.soup-refusal-stage {
+  position: relative;
+  width: min(100%, calc(100dvh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.soup-refusal-stage img {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.soup-refusal-table { width: 100%; }
+.soup-refusal-offer { width: 40%; }
+.soup-refusal-bowl { width: 20%; }
+.soup-refusal-lin { width: 47%; }
+.soup-refusal-jin { width: 32%; }
+.soup-refusal-gu { width: 57%; }
+
+.soup-refusal-skip {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #cdb18399;
+  color: #f3eee5;
+  background: #211c1be8;
+}
+
+.chapter-end .ending-continue { right: 100px; color: var(--ink); }
+
+.soup-refusal-art { position: absolute; inset: 0; overflow: hidden; }
+.soup-refusal-linReach { width: 43%; }
+.soup-refusal-bowl { filter: drop-shadow(0 2px 2px #130b08a0); }
+.soup-refusal .vn-dialogue { height: auto; min-height: 0; }
+.soup-refusal .vn-box { padding: 8px 16px; }
+.soup-refusal .vn-text { min-height: 29px; }
+.soup-refusal .vn-footer { min-height: 34px; padding-top: 3px; }
+.soup-refusal-skip { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
+.soup-refusal-jinReach { width: 29%; }
+.soup-refusal-guReach { width: 44%; }
