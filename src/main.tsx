@@ -6,6 +6,20 @@ import GuMemoryChapter from './GuMemoryChapter';
 import ChapterFiveEntry from './chapters/chapterFive/ChapterFiveEntry';
 import SoupRefusalCutscene from './cutscenes/SoupRefusalCutscene';
 import './style.css';
+import './title-screen.css';
+import './dialogue-ui.css';
+
+const chapterEntries = [
+  ['diary', '第一章', '两碗孟婆汤'],
+  ['soupRefusal', '第二章', '执念'],
+  ['jinChapter', '第三章', '金万山的记忆'],
+  ['linMemory', '第三章', '林秀的记忆'],
+  ['guMemory', '第三章', '顾沉的记忆'],
+  ['chapterFive', '第五章', '轮回'],
+] as const;
+
+type ChapterEntry = typeof chapterEntries[number][0];
+const checkpointKey = 'wangchuan.lastChapter';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Phase = 'menu' | 'settings' | 'diary' | 'prologue' | 'explore' | 'vote' | 'ending' | 'chapterTwo' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFive';
@@ -342,6 +356,15 @@ function InterviewQuestionPanel({ personId, onSelect }: { personId: GhostId; onS
 function App() {
   const [config, setConfig] = useState<Config>({});
   const [phase, setPhase] = useState<Phase>('menu');
+  const [menuPanel, setMenuPanel] = useState<'title' | 'chapters' | 'exit'>('title');
+  const [lastChapter, setLastChapter] = useState<ChapterEntry | null>(() => {
+    try {
+      const saved = localStorage.getItem(checkpointKey);
+      return chapterEntries.find(([entry]) => entry === saved)?.[0] ?? null;
+    } catch {
+      return null;
+    }
+  });
   const [speed, setSpeed] = useState(230);
   const [nearby, setNearby] = useState<GhostId | null>(null);
   const [speaker, setSpeaker] = useState<GhostId | null>(null);
@@ -361,6 +384,13 @@ function App() {
   const [interviewScores, setInterviewScores] = useState<Record<GhostId, number>>({ lin: 0, jin: 0, gu: 0 });
 
   const diaryCharacters = Array.from(diaryText);
+
+  useEffect(() => {
+    const checkpoint = chapterEntries.find(([entry]) => entry === phase)?.[0];
+    if (!checkpoint) return;
+    setLastChapter(checkpoint);
+    try { localStorage.setItem(checkpointKey, checkpoint); } catch { /* storage is unavailable */ }
+  }, [phase]);
 
   useEffect(() => {
     fetch('./config.json').then((response) => response.json()).then((loaded: Config) => {
@@ -406,6 +436,16 @@ function App() {
     setSpeaker(null);
     setNpcsSpread(false);
     setPhase('diary');
+  };
+
+  const openChapter = (entry: ChapterEntry) => {
+    setMenuPanel('title');
+    if (entry === 'diary') {
+      beginGame();
+      return;
+    }
+    if (entry === 'jinChapter') setInterviewScores({ lin: 0, jin: 0, gu: 0 });
+    setPhase(entry);
   };
 
   const beginChapterTwo = () => {
@@ -517,17 +557,33 @@ function App() {
     : (['lin', 'jin', 'gu'] as GhostId[]).filter((id) => !interviewed.includes(id));
 
   return <main className="app" style={palette}>
-    {phase === 'menu' && <section className="menu-screen">
-      <div className="menu-copy"><div className="eyebrow">忘川 · 记忆录</div><h1>忘川录</h1><p className="subtitle">亡魂未尽的人间事</p><p className="menu-description">选择一段记忆进入，继续调试章节内容。</p><div className="menu-chapters">
-        <button className="chapter-entry" onClick={beginGame}><span className="chapter-index">第一章</span><span className="chapter-title">两碗孟婆汤</span><small>奈何桥 · 对话与投票</small><b>→</b></button>
-        <button className="chapter-entry chapter-interview" onClick={() => setPhase('soupRefusal')}><span className="chapter-index">第二章</span><span className="chapter-title">执念</span><small>引魂廊 · 单独问询 · 倾向记录</small><b>→</b></button>
-        <button className="chapter-entry chapter-debug" onClick={() => { setInterviewScores({ lin: 0, jin: 0, gu: 0 }); setPhase('jinChapter'); }}><span className="chapter-index">第三章 · 调试入口</span><span className="chapter-title">金万山的记忆</span><small>家中探索 · 山洞祭祀 · 背包</small><b>→</b></button>
-        <button className="chapter-entry chapter-debug chapter-lin-entry" onClick={() => setPhase('linMemory')}><span className="chapter-index">第三章 · Demo</span><span className="chapter-title">林秀的记忆</span><small>街巷 · 寻亲节目 · 旧居与办公室</small><b>→</b></button>
-        <button className="chapter-entry chapter-debug" onClick={() => setPhase('guMemory')}><span className="chapter-index">第三章 · Demo</span><span className="chapter-title">顾沉的记忆</span><small>限时调查 · 反向回溯 · 记忆震荡</small><b>→</b></button>
-        <button className="chapter-entry" onClick={() => setPhase('chapterFive')}><span className="chapter-index">第五章</span><span className="chapter-title">轮回</span><small>最终裁定 · 三生石 · 轮回结局</small><b>→</b></button>
-      </div><div className="menu-actions"><button className="quiet-button" onClick={() => setPhase('settings')}>设置 <span>＋</span></button></div><div className="menu-controls">横屏游玩　·　键盘 / 触屏移动</div></div>
-      <div className="menu-block-scene" aria-hidden="true"><div className="menu-slab slab-one"/><div className="menu-slab slab-two"/><div className="menu-slab slab-three"/><div className="menu-player"><i/><b/></div><span>奈何桥</span></div>
-      <div className="menu-corner">WANGCHUAN CHRONICLES <b>·</b> PROTOTYPE</div>
+    {phase === 'menu' && <section className="title-screen" aria-labelledby="game-title">
+      <div className="title-art" aria-hidden="true"/>
+      <div className="title-heading">
+        <div className="title-roman" aria-hidden="true">WANGCHUAN<br/>ZHENGDU</div>
+        <h1 id="game-title">忘川<span>·</span>争渡</h1>
+        <p>叙事 · 解谜 · 选择</p>
+      </div>
+      <p className="title-inscription" aria-hidden="true"><span>一碗汤，</span><span>三段未了之念</span></p>
+      {menuPanel === 'title' && <nav className="title-nav" aria-label="主菜单">
+        <button className="title-item title-start" onClick={beginGame}>开始游戏</button>
+        <button className="title-item" disabled={!lastChapter} title={lastChapter ? '从上次进入的章节开头继续' : '尚无章节记录'} onClick={() => { if (lastChapter) openChapter(lastChapter); }}>继续游戏</button>
+        <button className="title-item" onClick={() => setMenuPanel('chapters')}>章节回顾</button>
+        <button className="title-item" onClick={() => setPhase('settings')}>设置</button>
+        <button className="title-item" onClick={() => { setMenuPanel('exit'); window.close(); }}>退出</button>
+      </nav>}
+      {menuPanel === 'chapters' && <section className="title-panel" aria-label="章节回顾">
+        <h2>章节回顾</h2>
+        <div className="title-chapters">
+          {chapterEntries.map(([entry, chapter, name]) => <button key={entry} onClick={() => openChapter(entry)}><small>{chapter}</small>{name}</button>)}
+        </div>
+        <button className="title-back" onClick={() => setMenuPanel('title')}>返回主菜单</button>
+      </section>}
+      {menuPanel === 'exit' && <section className="title-panel" aria-label="退出游戏">
+        <h2>退出游戏</h2>
+        <p>可关闭当前窗口结束游戏。</p>
+        <button className="title-back" onClick={() => setMenuPanel('title')}>返回主菜单</button>
+      </section>}
     </section>}
 
     {phase === 'settings' && <section className="subpage"><div className="eyebrow">设置 / SETTINGS</div><h2>游玩设置</h2><div className="setting-row"><div><strong>移动速度</strong><small>调整小孟婆在奈何桥上的行走速度</small></div><output>{speed}</output><input aria-label="移动速度" type="range" min="120" max="360" step="10" value={speed} onChange={(event) => updateSpeed(Number(event.target.value))}/></div><div className="setting-help"><b>操作方式</b><span>电脑：A / D 或方向键移动，E 或空格交谈</span><span>手机：按住左右方块行走，靠近亡魂后点击“交谈”</span></div><button className="secondary-button" onClick={() => setPhase('menu')}>返回主页面</button></section>}
