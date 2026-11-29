@@ -1,0 +1,174 @@
+@font-face {
+  font-family: 'Game Dialogue Kai';
+  src: local('KaiTi'), local('KaiTi SC'), local('STKaiti'),
+       url('/dialogue-font/LXGWWenKaiScreen-dialogue.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.app {
+  --dialogue-kai: 'Game Dialogue Kai', 'Kaiti SC', KaiTi, STKaiti, '楷体', 'Songti SC', SimSun, serif;
+  --dialogue-ink: #f2e9db;
+  --dialogue-gold: #ceb48a;
+  --dialogue-grain: repeating-linear-gradient(107deg, #fff8e603 0 1px, transparent 1px 4px);
+  --dialogue-surface: linear-gradient(to bottom, transparent, #171615fc 24px, #141312);
+  --choice-surface: var(--dialogue-grain) #38332e;
+  --choice-selected: var(--dialogue-grain) #dec69e;
+}
+
+.app :is(.vn-dialogue, .gu-dialogue, .cf-vn-dialogue) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: end;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  animation: dialogue-fade-in .24s ease-out both;
+}
+
+.app :is(.vn-box, .gu-dialogue-box, .cf-vn-box) {
+  height: auto;
+  max-height: 100%;
+  overflow-y: auto;
+  padding-block: 21px clamp(7px, 1.3vh, 13px);
+  border-top: 0;
+  background: var(--dialogue-surface);
+  font-family: var(--dialogue-kai);
+}
+
+.app .cf-vn-dialogue::before { content: none; }
+.app .soup-refusal .vn-dialogue { grid-template-rows: auto; }
+.app :is(.vn-nameplate, .gu-name, .cf-vn-nameplate) {
+  min-height: 0;
+  flex-wrap: wrap;
+  row-gap: 2px;
+  padding-bottom: 4px;
+  border-bottom-color: #e8cfaa23;
+}
+.app :is(.vn-nameplate, .gu-name, .cf-vn-nameplate) strong {
+  color: var(--dialogue-gold);
+  font-family: var(--dialogue-kai);
+  font-size: clamp(16px, 1.6vw, 22px);
+}
+.app :is(.vn-nameplate, .gu-name, .cf-vn-nameplate) :is(small, .eyebrow, .dialogue-count, i, span) {
+  color: #b8aa98;
+  font-size: clamp(10px, .9vw, 12px);
+}
+.app :is(.vn-box .vn-text, .gu-dialogue-box > p, .cf-vn-box .cf-vn-text, .cf-stage-direction > p) {
+  min-height: 0;
+  flex: 0 0 auto;
+  padding-block: 5px;
+  color: var(--dialogue-ink);
+  font: 400 clamp(14px, 1.45vw, 20px)/1.55 var(--dialogue-kai);
+  overflow-wrap: anywhere;
+}
+.app :is(.vn-footer, .gu-dialogue-box footer, .cf-vn-footer) {
+  min-height: 0;
+  padding-top: 3px;
+  gap: 10px;
+  border-top-color: #e8cfaa23;
+  color: #b8aa98;
+  font-size: 11px;
+}
+.app :is(.vn-footer, .gu-dialogue-box footer, .cf-vn-footer) > button {
+  min-height: 34px;
+  min-width: 75px;
+  padding: 0 9px;
+  border: 1px solid #cbb48b91;
+  color: #2a2219;
+  background: var(--choice-selected);
+  font: 600 13px/1.2 var(--dialogue-kai);
+  text-shadow: none;
+  transform: none;
+}
+.app .cf-stage-direction {
+  border-color: #c8ad7e42;
+  background: var(--dialogue-surface);
+  box-shadow: none;
+  font-family: var(--dialogue-kai);
+}
+.app .cf-stage-direction::before { content: none; }
+
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cf-verdict-panel) {
+  font-family: var(--dialogue-kai);
+  color: var(--dialogue-ink);
+  position: relative;
+  z-index: 13;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  animation: dialogue-fade-in .24s ease-out both;
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cf-verdict-panel) :is(h2, strong, .eyebrow, small, button, b, span, i) {
+  font-family: var(--dialogue-kai);
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice) {
+  position: absolute;
+}
+
+.app :is(.explore-screen, .jin-frame, .lin-memory-demo, .gu-chapter):has(> :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice))::before,
+.app .cf-menu-screen:has(.cf-verdict-panel)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  background: #100e0bc2;
+  backdrop-filter: blur(5px);
+  pointer-events: none;
+  animation: dialogue-fade-in .24s ease-out both;
+}
+
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) {
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: clamp(10px, 2vw, 20px);
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options) > button,
+.app .cf-verdict-options > .cf-verdict-card {
+  color: var(--dialogue-ink);
+  border: 1px solid #b29c765e;
+  border-radius: 0;
+  background: var(--choice-surface);
+  box-shadow: none;
+  transform: none;
+  transition: background-color .24s, color .24s, border-color .24s;
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) > button {
+  grid-template-columns: minmax(58px, 1fr) minmax(0, 3fr) auto;
+  display: grid;
+  align-items: center;
+  gap: clamp(6px, 1.2vw, 14px);
+  min-height: 44px;
+  padding: 7px 10px;
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) > button > :is(b, i) {
+  position: static;
+  transform: none;
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options) > button > :is(b, span, i),
+.app .cf-verdict-card > :is(small, strong, span, b) {
+  color: inherit;
+  font-size: clamp(12px, 1.2vw, 16px);
+  line-height: 1.45;
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) > button > i { font-size: 11px; }
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options) > button:is(:hover, :focus-visible, :active),
+.app .cf-verdict-options > .cf-verdict-card:is(:hover, :focus-visible, :active, .is-selected) {
+  color: #2a2118;
+  border-color: #e6cfa7;
+  background: var(--choice-selected);
+}
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options, .cf-verdict-options) > button:focus-visible {
+  outline: 2px solid #e6cfa7;
+  outline-offset: 2px;
+}
+
+@keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .app :is(.vn-dialogue, .gu-dialogue, .cf-vn-dialogue, .interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cf-verdict-panel) {
+    animation: none;
+  }
+}
