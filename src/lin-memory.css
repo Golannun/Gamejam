@@ -104,7 +104,8 @@
 @keyframes block-walk { to { translate: 2px 0; } }
 .lin-player { z-index: 6; transition: none; }.lin-player > b { background: #a5654e; box-shadow: inset 0 7px #d0aa85; }
 .actor-lin, .lin-player { width: 70.5px; }
-.actor-lin .lin-memory-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.memory-actor .lin-memory-sprite { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.lin-sprite-flipped { transform: scaleX(-1); }
 .lin-player > .lin-mengpo-sprite {
   inset: auto 0 -5.3%; height: 113%; width: 100%;
   border: 0; box-shadow: none;
