@@ -420,3 +420,25 @@
 }
 
 .app .gu-timer > b { font-variant-numeric: tabular-nums; }
+
+.app :is(.lin-ending, .bridge-finished, .gu-result.gu-final) {
+  isolation: isolate;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  font-family: var(--dialogue-kai);
+}
+
+.app :is(.lin-ending, .bridge-finished, .gu-result.gu-final)::before {
+  content: '';
+  position: absolute;
+  inset: -4% -3%;
+  z-index: -1;
+  background: url('../public/ui/memory-ending-frame.png') center / 100% 100% no-repeat;
+  opacity: .4;
+  pointer-events: none;
+}
+
+.app :is(.lin-ending, .bridge-finished, .gu-result.gu-final) :is(small, h2, p, button) {
+  font-family: var(--dialogue-kai);
+}

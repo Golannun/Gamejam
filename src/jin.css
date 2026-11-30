@@ -57,7 +57,7 @@
 .jin-hint { position: absolute; z-index: 6; right: 16px; top: 69px; padding: 7px 10px; border: 1px solid #ffffff20; background: #18171dcc; color: #c3b9a9; font-size: 9px; }
 .jin-controls { position: absolute; z-index: 7; left: 15px; bottom: 13px; width: 132px; height: 102px; display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px); gap: 4px; touch-action: none; }
 .jin-controls button { border: 1px solid #ffffff4d; background: #1b191de8; color: #f0e7d6; font-size: 20px; touch-action: none; user-select: none; }.jin-controls button:active { background: #9e8052; }.direction-left { grid-column: 1; grid-row: 2; }.direction-up { grid-column: 2; grid-row: 1; }.direction-down { grid-column: 2; grid-row: 2; }.direction-right { grid-column: 3; grid-row: 2; }
-.jin-vn { width: 100%; }.voice-evil .vn-nameplate strong { color: #d27d70; }.voice-evil .vn-bust { filter: brightness(.55) sepia(.65) hue-rotate(315deg); }
+.jin-vn { width: 100%; }.voice-evil .vn-nameplate strong { color: #d27d70; }
 .jin-frame:has(.jin-vn) .jin-controls, .jin-frame:has(.jin-vn) .jin-hint { visibility: hidden; pointer-events: none; }
 .jin-frame:has(.jin-vn) .jin-departure-options, .jin-frame:has(.jin-vn) .bridge-choice-panel { display: none; }
 .jin-departure-options { position: absolute; z-index: 8; left: 16px; top: 31%; width: min(245px, 31%); padding: 14px; border: 1px solid #d8b87988; background: #19171eec; box-shadow: 0 9px 30px #0007; }

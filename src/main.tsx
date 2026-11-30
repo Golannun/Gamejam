@@ -36,7 +36,7 @@ type ChapterEntry = typeof chapterEntries[number][0];
 const checkpointKey = 'wangchuan.lastChapter';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
+type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'memoryCorridor' | 'linMemory' | 'guMemory' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
 type Config = {
   ui_background?: { value: string };
   ui_panel?: { value: string };
@@ -313,7 +313,16 @@ const chapterTwoSummary: StoryLine[] = [
   { speaker: 'narrator', text: '小孟婆施展法术，悄无声息在三人的记忆中走了一遭。' },
 ];
 
-function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0, onlyPerson = null }: { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number; onlyPerson?: GhostId | null }) {
+type MemoryCorridorTarget = 'jin' | 'gu' | 'chapterFour';
+const judgmentEntranceX = 930;
+const memoryCorridorLines: Record<MemoryCorridorTarget, string> = {
+  jin: '这就是林秀最终的答案了，接下来应当去看金万山还隐藏了什么秘密。',
+  gu: '也许多说也无益。最后还剩下顾沉身上的谜团未曾解开......',
+  chapterFour: '问询都已结束，各人的执念也昭然若揭，该做出最终的决定了。',
+};
+const memoryCorridorDestinations = { jin: 'jinChapter', gu: 'guMemory', chapterFour: 'chapterFour' } as const;
+
+function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0, onlyPerson = null, memoryTarget = null, onJudgment }:  { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number; onlyPerson?: GhostId | null; memoryTarget?: MemoryCorridorTarget | null; onJudgment?: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLDivElement>(null);
@@ -321,14 +330,16 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
   const position = useRef(chapterTwo ? 430 : 890);
   const facing = useRef<'left' | 'right'>('left');
   const nearbyRef = useRef<GhostId | null>(null);
+  const nearJudgment = useRef(false);
+  const [canEnterMemory, setCanEnterMemory] = useState(false);
   const speedRef = useRef(speed);
   const blockedRef = useRef(blocked);
-  const callbacks = useRef({ onTalk });
+  const callbacks = useRef({ onTalk, onJudgment });
   const bridgeScale = useRef(1);
   speedRef.current = speed;
   blockedRef.current = blocked;
-  callbacks.current = { onTalk };
-  const ghostX: Record<GhostId, number> = chapterTwo
+  callbacks.current = { onTalk, onJudgment };
+  const ghostX: Record<GhostId, number> = memoryTarget === 'chapterFour' ? { lin: 1000, jin: 1095, gu: 1190 } : memoryTarget ? { lin: 310, jin: memoryTarget === 'jin' ? 735 : 310, gu: 735 } : chapterTwo
     ? interviewPerson === 'lin' ? { lin: 310, jin: 1080, gu: 1290 }
       : interviewPerson === 'jin' ? { lin: 310, jin: 310, gu: 1290 }
         : interviewPerson === 'gu' ? { lin: 90, jin: 300, gu: 310 }
@@ -393,7 +404,8 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
         event.preventDefault();
       } else if (!event.repeat && !blockedRef.current && (key === 'f' || key === ' ')) {
         const target = nearbyRef.current;
-        if (target) callbacks.current.onTalk(target);
+        if (nearJudgment.current) callbacks.current.onJudgment?.();
+        else if (target) callbacks.current.onTalk(target);
       }
     };
     const onKeyUp = (event: KeyboardEvent) => {
@@ -423,8 +435,16 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
           .map(([id, x]) => ({ id, distance: Math.abs(x - position.current) }))
           .filter((ghost) => ghost.distance < 92)
           .sort((a, b) => a.distance - b.distance)[0]?.id ?? null;
+        if (memoryTarget === 'chapterFour') {
+          const inRange = Math.abs(position.current - judgmentEntranceX) < 92;
+          if (nearJudgment.current !== inRange) {
+            nearJudgment.current = inRange;
+            setCanEnterMemory(inRange);
+          }
+        }
         if (nearest !== nearbyRef.current) {
           nearbyRef.current = nearest;
+          if (memoryTarget && memoryTarget !== 'chapterFour') setCanEnterMemory(nearest === memoryTarget);
         }
       }
       frame = requestAnimationFrame(animate);
@@ -444,14 +464,22 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
           <div className="bridge-upper" />
           <div className="bridge-lower" />
         </>}
-        {people.filter((entry) => !onlyPerson || entry.id === onlyPerson).map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
+        {people.filter((entry) => memoryTarget === 'chapterFour' || (memoryTarget ? entry.id === memoryTarget || entry.id === (memoryTarget === 'jin' ? 'lin' : 'jin') : !onlyPerson || entry.id === onlyPerson)).map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
           <img className="ghost-sprite" src={`./art-test/${entry.id}-standing.png`} alt="" draggable={false}/>
+          {entry.id === memoryTarget && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter" onClick={() => onTalk(entry.id)}>F · 进入{entry.name}的记忆</button>}
         </div>)}
+        {memoryTarget === 'chapterFour' && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter memory-corridor-judgment" style={{ left: judgmentEntranceX }} onClick={onJudgment}>F · 开始审判</button>}
         <div className="world-player" ref={player}>
           <i className="player-sprite"/>
         </div>
       </div>
     </div>
+    {memoryTarget && !blocked && <div className="memory-corridor-movement">
+      {([-1, 1] as const).map((step) => <button type="button" key={step} aria-label={step < 0 ? '向左移动' : '向右移动'} onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        direction.current = step;
+      }} onLostPointerCapture={() => { direction.current = 0; }}>{step < 0 ? '←' : '→'}</button>)}
+    </div>}
   </>;
 }
 
@@ -506,8 +534,10 @@ function App() {
   const [prologueIndex, setPrologueIndex] = useState(0);
   const [argumentIndex, setArgumentIndex] = useState(0);
   const [argumentFinished, setArgumentFinished] = useState(false);
+  const [memoryTarget, setMemoryTarget] = useState<MemoryCorridorTarget>('jin');
+  const [memoryCorridorDialogue, setMemoryCorridorDialogue] = useState(true);
   const [sceneFade, setSceneFade] = useState<'idle' | 'out' | 'in'>('idle');
-  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo' | 'chapterTwoSummary' | 'chapterTwoEnding' | 'linMemory'>('prologue');
+  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo' | 'chapterTwoSummary' | 'chapterTwoEnding' | 'linMemory' | 'memoryCorridor' | 'jinChapter' | 'guMemory' | 'chapterFour'>('prologue');
   const [chapterOnePlayerReset, setChapterOnePlayerReset] = useState(0);
   const [chapterOneLaunchState, setChapterOneLaunchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const soupRefusalPlayed = useRef(false);
@@ -625,7 +655,7 @@ function App() {
   useEffect(() => {
     const audio = chapterTwoBgmRef.current;
     if (!audio) return;
-    const active = (phase === 'chapterTwo' || phase === 'chapterTwoEnding') && (config.audio_music_enabled?.value ?? true);
+    const active = (phase === 'chapterTwo' || phase === 'chapterTwoEnding' || phase === 'memoryCorridor') && (config.audio_music_enabled?.value ?? true);
 
     if (!active) {
       audio.pause();
@@ -633,10 +663,21 @@ function App() {
       return;
     }
 
-    audio.volume = Math.min(1, Math.max(0, config.bgm_volume?.value ?? .45));
+    const volume = Math.min(1, Math.max(0, config.bgm_volume?.value ?? .45));
+    audio.volume = phase === 'memoryCorridor' ? 0 : volume;
     if (audio.paused) {
       void audio.play().catch((error) => console.warn('[BGM] chapter two playback failed', error));
     }
+    if (phase !== 'memoryCorridor') return;
+    const started = performance.now();
+    let frame = 0;
+    const fadeIn = (now: number) => {
+      const progress = Math.min(1, (now - started) / 700);
+      audio.volume = volume * progress;
+      if (progress < 1) frame = requestAnimationFrame(fadeIn);
+    };
+    frame = requestAnimationFrame(fadeIn);
+    return () => cancelAnimationFrame(frame);
   }, [chapterTwoBgmSrc, config.audio_music_enabled?.value, config.bgm_volume?.value, phase]);
 
   useEffect(() => {
@@ -859,6 +900,20 @@ function App() {
     setSpeed(value);
     localStorage.setItem('wangchuan.moveSpeed', String(value));
   };
+  const returnFromMemory = (target: MemoryCorridorTarget) => {
+    if (sceneFade !== 'idle') return;
+    setMemoryTarget(target);
+    setMemoryCorridorDialogue(true);
+    setFadeTarget('memoryCorridor');
+    setSceneFade('out');
+  };
+
+  const continueFromMemoryCorridor = () => {
+    if (sceneFade !== 'idle' || memoryCorridorDialogue) return;
+    setFadeTarget(memoryCorridorDestinations[memoryTarget]);
+    setSceneFade('out');
+  };
+
   const completeSceneMask = () => {
     if (sceneFade === 'out') {
       if (fadeTarget === 'ending') {
@@ -891,6 +946,8 @@ function App() {
       } else if (fadeTarget === 'linMemory') {
         setPhase('linMemory');
         setSceneFade('in');
+      } else if (fadeTarget === 'memoryCorridor' || fadeTarget === 'jinChapter' || fadeTarget === 'guMemory' || fadeTarget === 'chapterFour') {
+        setPhase(fadeTarget);
       } else if (fadeTarget === 'argument') {
         setArgumentIndex(0);
         setChapterOnePlayerReset((value) => value + 1);
@@ -1022,15 +1079,20 @@ function App() {
     {phase === 'linEnding' && <LinEndingChapter/>}
     {phase === 'jinEnding' && <JinEndingChapter/>}
     {phase === 'guEnding' && <GuEndingChapter/>}
-    {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')}/>}
+    {phase === 'memoryCorridor' && <section className="explore-screen memory-corridor" aria-label="引魂廊 · 记忆之间">
+      <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={0} blocked={memoryCorridorDialogue || sceneFade !== 'idle'} npcsSpread chapterTwo memoryTarget={memoryTarget} availablePeople={memoryTarget === 'chapterFour' ? [] : [memoryTarget]} onTalk={continueFromMemoryCorridor} onJudgment={continueFromMemoryCorridor}/>
+      {memoryCorridorDialogue && sceneFade === 'idle' && <VisualNovelDialogue eyebrow="引魂廊" openingFade line={{ speaker: 'mengpo', text: memoryCorridorLines[memoryTarget] }} onAdvance={() => setMemoryCorridorDialogue(false)}/>}
+    </section>}
+    {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')} onMemoryComplete={() => returnFromMemory('gu')}/>}
     {phase === 'linMemory' && <LinMemoryChapter
       onExit={() => setPhase('menu')}
+      onMemoryComplete={() => returnFromMemory('jin')}
       chaseSpeed={config.lin_chase_speed?.value ?? 90}
       bgmSrc={linMemoryBgmSrc}
       musicEnabled={config.audio_music_enabled?.value ?? true}
       bgmVolume={config.bgm_volume?.value ?? .45}
     />}
-    {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} settings={{
+    {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} onMemoryComplete={() => returnFromMemory('chapterFour')} settings={{
       hapticEnabled: config.gu_vibration_enabled?.value ?? true,
       screenShakeEnabled: config.gu_shake_enabled?.value ?? true,
       earlyInterval: config.gu_early_shake_interval?.value ?? 2.5,
