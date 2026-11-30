@@ -36,6 +36,29 @@
     radial-gradient(ellipse at 50% 44%, transparent 34%, #05060933 78%, #05060970 100%);
 }
 
+.cfour-scene-reveal {
+  position: absolute;
+  z-index: 15;
+  inset: 0;
+  pointer-events: none;
+  background: #030304;
+  animation: cfour-scene-reveal var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+.cfour-ending-mask {
+  position: absolute;
+  z-index: 39;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+  animation: cfour-ending-close var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+.cfour-ending-mask.is-visible {
+  opacity: 1;
+  animation: none;
+}
+
 .cfour-block-sky,
 .cfour-block-horizon,
 .cfour-block-river,
@@ -495,7 +518,7 @@
   place-content: center;
   justify-items: center;
   background: radial-gradient(ellipse at 50% 44%, #17141b4d, #09080c66 64%, #0505076b 100%);
-  animation: cfour-panel-in .4s ease-out both;
+  animation: cfour-panel-in var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
 }
 
 .cfour-choice-stack {
@@ -704,10 +727,11 @@
   z-index: 40;
   background-color: #050507;
   background-image:
-    linear-gradient(180deg, #050507b8 0%, #05050770 46%, #050507e8 100%),
-    url('../../../public/chapter-four/bridge-scene.png');
+    linear-gradient(180deg, #08090bb8, #08090b66 45%, #050507d9),
+    var(--diary-backdrop-image);
   background-position: center;
   background-size: cover;
+  animation: cfour-ending-open var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
 }
 
 .cfour-ending-return {
@@ -726,9 +750,31 @@
   background: #c5aa7520;
 }
 
+.cfour-ending-return.is-secondary {
+  margin-top: 9px;
+  min-height: 34px;
+  border-color: #ffffff2e;
+  color: #a9a095;
+}
+
 @keyframes cfour-panel-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cfour-scene-reveal {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes cfour-ending-close {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cfour-ending-open {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes cfour-cg-in {
@@ -783,7 +829,10 @@
 @media (prefers-reduced-motion: reduce) {
   .cfour-mist,
   .cfour-choice-panel,
-  .cfour-final-cg {
+  .cfour-final-cg,
+  .cfour-scene-reveal,
+  .cfour-ending-mask,
+  .cfour-ending {
     animation-duration: .01ms;
   }
 }

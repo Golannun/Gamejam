@@ -10,12 +10,13 @@ type TaskGuideProps = {
   title: string;
   description: string;
   items: TaskGuideItem[];
+  variant?: 'default' | 'chapter-one';
 };
 
-export default function TaskGuide({ eyebrow, title, description, items }: TaskGuideProps) {
+export default function TaskGuide({ eyebrow, title, description, items, variant = 'default' }: TaskGuideProps) {
   const completed = items.filter((item) => item.complete).length;
 
-  return <aside className="task-guide" aria-label={`${eyebrow}：${title}`}>
+  return <aside className={`task-guide${variant === 'chapter-one' ? ' task-guide--chapter-one' : ''}`} aria-label={`${eyebrow}：${title}`}>
     <header className="task-guide__header">
       <span className="task-guide__eyebrow">{eyebrow}</span>
       <span className="task-guide__count" aria-label={`已完成 ${completed} 项，共 ${items.length} 项`}>

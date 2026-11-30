@@ -1,5 +1,5 @@
 .gu-chapter { position: absolute; z-index: 10; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(100vw,177.7778dvh); height: min(100dvh,56.25vw); aspect-ratio: 16/9; overflow: hidden; background: #08080d; color: var(--ink); font-family: 'Microsoft YaHei',sans-serif; }
-.gu-chapter::after { content: ''; position: absolute; z-index: 11; inset: 0; pointer-events: none; opacity: 0; transition: opacity .35s; background: #09080de0; }
+.gu-chapter::after { content: ''; position: absolute; z-index: 11; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)); background: #09080de0; }
 .gu-chapter.gu-crumbling::after { opacity: .16; background: radial-gradient(ellipse at 80% 50%,#9a30304a,transparent 60%); }
 .gu-chapter.gu-transition::after { opacity: 1; }
 .gu-chapter.gu-shake { animation: gu-screen-shake .62s cubic-bezier(.36,.07,.19,.97); }

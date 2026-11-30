@@ -11,9 +11,9 @@ const candidates: Array<{ id: Winner; index: string; name: string; vice: string;
   { id: 'gu', index: '03', name: '顾沉', vice: '因仇而嗔', motive: '被信任之人杀害，一心只想复仇' },
 ];
 
-export default function ChapterFiveEntry({ onExit }: { onExit: () => void }) {
-  const [winner, setWinner] = useState<Winner | null>(null);
-  const [playing, setPlaying] = useState(false);
+export default function ChapterFiveEntry({ onExit, initialWinner = null, autoStart = false }: { onExit: () => void; initialWinner?: Winner | null; autoStart?: boolean }) {
+  const [winner, setWinner] = useState<Winner | null>(initialWinner);
+  const [playing, setPlaying] = useState(Boolean(autoStart && initialWinner));
   const [runCount, setRunCount] = useState(0);
 
   if (playing && winner) {

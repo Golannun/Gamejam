@@ -33,7 +33,7 @@
 /* ---------------- Scene background ---------------- */
 .cf-scene-bg { position: absolute; inset: 0; overflow: hidden; }
 .cf-bg-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cf-bg-enter { animation: cf-bg-fade 1.6s ease-out both; }
+.cf-bg-enter { animation: cf-bg-fade var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both; }
 .cf-bg-kenburns { animation: cf-kenburns 46s linear infinite alternate; }
 @keyframes cf-bg-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cf-kenburns {
@@ -173,9 +173,9 @@
 .cf-door-overlay b { right: 0; border-left: 4px solid #2c2833; animation: cf-door-right 2.8s cubic-bezier(0.5, 0, 0.6, 1) forwards; }
 @keyframes cf-door-left { from { transform: translateX(-102%); } to { transform: translateX(0); } }
 @keyframes cf-door-right { from { transform: translateX(102%); } to { transform: translateX(0); } }
-.cf-fade-black { position: absolute; inset: 0; z-index: 26; background: #000; opacity: 0; transition: opacity 1.4s ease; pointer-events: none; }
+.cf-fade-black { position: absolute; inset: 0; z-index: 26; background: #000; opacity: 0; transition: opacity var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)); pointer-events: none; }
 .cf-fade-black.is-black { opacity: 1; }
-.cf-opening-reveal { position: absolute; inset: 0; z-index: 27; background: #000; pointer-events: none; animation: cf-opening 2.4s ease-out 0.2s both; }
+.cf-opening-reveal { position: absolute; inset: 0; z-index: 27; background: #000; pointer-events: none; animation: cf-opening var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both; }
 @keyframes cf-opening { from { opacity: 1; } to { opacity: 0; } }
 
 /* ---------------- Zone caption & stage direction ---------------- */

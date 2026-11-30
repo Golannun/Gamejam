@@ -39,6 +39,9 @@
 
 .app .cf-vn-dialogue::before { content: none; }
 .app .soup-refusal .vn-dialogue { grid-template-rows: auto; }
+.app .vn-dialogue.is-narrator .vn-box {
+  padding-left: clamp(18px, 5vw, 65px);
+}
 .app :is(.vn-nameplate, .gu-name, .cf-vn-nameplate) {
   min-height: 0;
   flex-wrap: wrap;
@@ -64,7 +67,11 @@
   overflow-wrap: anywhere;
 }
 .app :is(.vn-box .vn-text, .gu-dialogue-box > p, .cf-vn-box .cf-vn-text, .cf-stage-direction > p, .cfour-dialogue-box > p) {
+  width: min(calc(100% - 2em), 39em);
   max-width: calc(100% - 2em);
+}
+.app :is(.vn-dialogue.is-narrator .vn-text, .gu-dialogue.voice-narrator .gu-dialogue-box > p, .cf-vn-dialogue.cf-vn-narrator .cf-vn-text) {
+  width: calc(100% - 2em);
 }
 .app :is(.vn-footer, .gu-dialogue-box footer, .cf-vn-footer) {
   min-height: 0;
@@ -119,7 +126,7 @@
   background: #100e0bc2;
   backdrop-filter: blur(5px);
   pointer-events: none;
-  animation: dialogue-fade-in .24s ease-out both;
+  animation: mask-fade-in var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
 }
 
 .app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) {
@@ -170,6 +177,16 @@
 }
 
 @keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mask-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.app .vn-dialogue.is-opening-line {
+  animation: narrator-opening-fade var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+@keyframes narrator-opening-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
 .dialogue-advance-layer {
   position: fixed;
