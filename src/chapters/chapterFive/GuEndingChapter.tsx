@@ -1,13 +1,11 @@
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
-import EndingImageSequence from './EndingImageSequence';
 import '../chapterFour/chapterFour.css';
-import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'mengpo' | GhostId;
-type Stage = 'reveal' | 'dialogue' | 'imageSequence' | 'ending';
+type Stage = 'reveal' | 'dialogue' | 'fadeOut' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -24,10 +22,14 @@ const ghosts: Array<{ id: GhostId; left: string }> = [
 ];
 
 const dialogueLines: Line[] = [
-  { speaker: 'gu', text: '没想到最后竟然是她赢了。' },
-  { speaker: 'mengpo', text: '裁定已经作出。你也该放下过去了。' },
-  { speaker: 'gu', text: '（苦笑）看来我们这些凡人的前尘恩怨，在神鬼面前，也就不过如此罢了。' },
-  { speaker: 'gu', text: '（顾沉饮下孟婆汤，面上复杂的情绪逐渐褪去了。）' },
+  { speaker: 'mengpo', text: '我选择顾沉作为保留记忆的人。' },
+  { speaker: 'gu', text: '看来，您最终更相信我。' },
+  { speaker: 'mengpo', text: '我作出这个决定，并不意味着你所做的一切都可以被抹去。' },
+  { speaker: 'gu', text: '我明白。可至少我能得偿所愿。' },
+  { speaker: 'lin', text: '你真的还要继续报仇吗？如果下一世还是被仇恨牵着走，又有什么意义呢？' },
+  { speaker: 'gu', text: '有些事情，我无法当作从未发生过。' },
+  { speaker: 'jin', text: '哼，怨鬼一个，白白浪费这样大好的机会。' },
+  { speaker: 'gu', text: '那是我的事。' },
 ];
 
 function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance: () => void; openingFade: boolean }) {
@@ -58,7 +60,7 @@ export default function GuEndingChapter() {
       setDialogueIndex((index) => index + 1);
       return;
     }
-    setStage('imageSequence');
+    setStage('fadeOut');
   };
 
   return <section className={`cfour-chapter cfour-stage-${stage} cfour-gu-ending`} aria-label="第五章 · 顾沉结局">
@@ -87,14 +89,11 @@ export default function GuEndingChapter() {
       openingFade={dialogueIndex === 0}
     />}
 
-    {stage === 'imageSequence' && <EndingImageSequence
-      src="./chapter-five/gu-ending.png"
-      alt="顾沉端着孟婆汤，神情复杂"
-      revealScene={false}
-      onComplete={() => setStage('ending')}
+    {(stage === 'fadeOut' || stage === 'ending') && <div
+      className={`cfour-ending-mask${stage === 'ending' ? ' is-visible' : ''}`}
+      aria-hidden="true"
+      onAnimationEnd={stage === 'fadeOut' ? () => setStage('ending') : undefined}
     />}
-
-    {stage === 'ending' && <div className="cfour-ending-mask is-visible" aria-hidden="true"/>}
 
     {stage === 'ending' && <section className="cfour-ending chapter-end">
       <EndSeal/>

@@ -6,12 +6,13 @@ import '../chapterFour/chapterFour.css';
 import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Speaker = 'mengpo' | GhostId;
-type Stage = 'reveal' | 'dialogue' | 'imageSequence' | 'ending';
+type Speaker = 'mengpo' | 'narrator' | GhostId;
+type Stage = 'reveal' | 'dialogue' | 'linImage' | 'postLinDialogue' | 'jinImage' | 'guDialogue' | 'guImage' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
   mengpo: { name: '小孟婆', role: '新任引渡人' },
+  narrator: { name: '旁白', role: '' },
   lin: { name: '林秀', role: '寻女的母亲' },
   jin: { name: '金万山', role: '藏财的商人' },
   gu: { name: '顾沉', role: '死于背叛的人' },
@@ -30,13 +31,30 @@ const dialogueLines: Line[] = [
   { speaker: 'lin', text: '（紧紧攥着女儿的旧照片，眼角泛起泪花）妈妈来了，女儿，没事了，妈妈来了。' },
 ];
 
+const postLinDialogueLines: Line[] = [
+  { speaker: 'narrator', text: '（小孟婆端起两碗孟婆汤，分别递给金万山和顾沉。）' },
+  { speaker: 'jin', text: '（看着汤碗，双手微微颤抖）不……我不能喝！' },
+  { speaker: 'jin', text: '（声音发颤）那场交易还没有结束！我要是忘了那些仪式，下一世就再也无法继续供奉它了！' },
+  { speaker: 'mengpo', text: '你应该清楚，决定已然做出，你没有后悔的权利。' },
+  { speaker: 'jin', text: '（情急之下眼神盯住汤碗，露出孤注一掷的神情）不，我已经害了那么多条性命，我决不能承担这份后果！' },
+  { speaker: 'mengpo', text: '（小孟婆躲过抢夺汤碗的手，施法强迫金万山喝下了孟婆汤）' },
+  { speaker: 'jin', text: '（金万山饮下孟婆汤，手中的汤碗缓缓落下，眼神逐渐失去神采。）' },
+];
+
+const guDialogueLines: Line[] = [
+  { speaker: 'gu', text: '没想到最后竟然是她赢了。' },
+  { speaker: 'mengpo', text: '裁定已经作出。你也该放下过去了。' },
+  { speaker: 'gu', text: '（苦笑）看来我们这些凡人的前尘恩怨，在神鬼面前，也就不过如此罢了。' },
+  { speaker: 'gu', text: '（顾沉饮下孟婆汤，面上复杂的情绪逐渐褪去了。）' },
+];
+
 function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance: () => void; openingFade: boolean }) {
   const speaker = cast[line.speaker];
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
-    <div className={`vn-dialogue voice-${line.speaker}${openingFade ? ' is-opening-line' : ''}`}>
-      <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>
+    <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
+      {line.speaker !== 'narrator' && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
           <span className="eyebrow">奈何桥头</span>
@@ -52,13 +70,22 @@ function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance
 export default function LinEndingChapter() {
   const [stage, setStage] = useState<Stage>('reveal');
   const [dialogueIndex, setDialogueIndex] = useState(0);
+  const currentLines = stage === 'dialogue'
+    ? dialogueLines
+    : stage === 'postLinDialogue'
+      ? postLinDialogueLines
+      : stage === 'guDialogue'
+        ? guDialogueLines
+        : [];
 
   const advanceDialogue = () => {
-    if (dialogueIndex < dialogueLines.length - 1) {
+    if (dialogueIndex < currentLines.length - 1) {
       setDialogueIndex((index) => index + 1);
       return;
     }
-    setStage('imageSequence');
+    if (stage === 'dialogue') setStage('linImage');
+    else if (stage === 'postLinDialogue') setStage('jinImage');
+    else if (stage === 'guDialogue') setStage('guImage');
   };
 
   return <section className={`cfour-chapter cfour-stage-${stage} cfour-lin-ending`} aria-label="第五章 · 林秀结局">
@@ -81,16 +108,36 @@ export default function LinEndingChapter() {
 
     {stage === 'reveal' && <div className="cfour-scene-reveal" aria-hidden="true" onAnimationEnd={() => setStage('dialogue')}/>}
 
-    {stage === 'dialogue' && <DialoguePanel
-      line={dialogueLines[dialogueIndex]}
+    {(stage === 'dialogue' || stage === 'postLinDialogue' || stage === 'guDialogue') && <DialoguePanel
+      line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
-      openingFade={dialogueIndex === 0}
+      openingFade={stage === 'dialogue' && dialogueIndex === 0}
     />}
 
-    {stage === 'imageSequence' && <EndingImageSequence
+    {stage === 'linImage' && <EndingImageSequence
       src="./chapter-five/lin-ending.png"
       alt="林秀紧紧攥着女儿的旧照片，眼含泪花"
       revealScene
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('postLinDialogue');
+      }}
+    />}
+
+    {stage === 'jinImage' && <EndingImageSequence
+      src="./chapter-five/jin-ending.png"
+      alt="金万山拒绝喝下孟婆汤"
+      revealScene
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('guDialogue');
+      }}
+    />}
+
+    {stage === 'guImage' && <EndingImageSequence
+      src="./chapter-five/gu-ending.png"
+      alt="顾沉端着孟婆汤，神情复杂"
+      revealScene={false}
       onComplete={() => setStage('ending')}
     />}
 

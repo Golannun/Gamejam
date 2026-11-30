@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-type SequenceStage = 'toImage' | 'imageReveal' | 'imageHold' | 'fromImage' | 'sceneReveal' | 'sceneHold' | 'sceneClose';
+type SequenceStage = 'toImage' | 'imageReveal' | 'imageHold' | 'fromImage' | 'sceneReveal';
 
 type EndingImageSequenceProps = {
   src: string;
@@ -18,14 +18,8 @@ export default function EndingImageSequence({ src, alt, revealScene, onComplete 
     return () => window.clearTimeout(timer);
   }, [stage]);
 
-  useEffect(() => {
-    if (stage !== 'sceneHold') return;
-    const timer = window.setTimeout(() => setStage('sceneClose'), 1200);
-    return () => window.clearTimeout(timer);
-  }, [stage]);
-
   const showImage = stage === 'imageReveal' || stage === 'imageHold' || stage === 'fromImage';
-  const maskClass = stage === 'toImage' || stage === 'fromImage' || stage === 'sceneClose'
+  const maskClass = stage === 'toImage' || stage === 'fromImage'
     ? 'is-closing'
     : stage === 'sceneReveal'
       ? 'is-revealing'
@@ -47,8 +41,7 @@ export default function EndingImageSequence({ src, alt, revealScene, onComplete 
         else if (stage === 'fromImage') {
           if (revealScene) setStage('sceneReveal');
           else onComplete();
-        } else if (stage === 'sceneReveal') setStage('sceneHold');
-        else if (stage === 'sceneClose') onComplete();
+        } else if (stage === 'sceneReveal') onComplete();
       }}
     />}
   </>;
