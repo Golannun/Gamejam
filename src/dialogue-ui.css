@@ -113,6 +113,19 @@
   padding-inline-start: var(--dialogue-text-inset);
 }
 
+/* Narration has no portrait beside it; keep the previous full-width text position. */
+.app .vn-dialogue.is-narrator .vn-box {
+  padding-inline-start: clamp(18px, 5vw, 65px);
+}
+
+.app .gu-dialogue.voice-narrator .gu-dialogue-box {
+  padding-inline-start: clamp(14px, 5vw, 65px);
+}
+
+.app .cfour-chapter .vn-dialogue.is-narrator .vn-box {
+  padding-inline-start: clamp(18px, 5vw, 65px);
+}
+
 .app :is(.vn-box .vn-nameplate, .gu-dialogue-box .gu-name) {
   flex: 0 0 27px;
   flex-wrap: nowrap;
