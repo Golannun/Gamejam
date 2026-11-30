@@ -122,6 +122,18 @@
 .task-guide__step em { padding: .15em .45em; color: #2b2116; background: #d5aa79; font-style: normal; font-size: .76em; line-height: 1.3; text-align: right; text-shadow: none; }
 .task-guide__step[data-complete='true'] em { background: #aea482; }
 
+.task-guide--chapter-one {
+  left: 38px;
+  padding-top: 18px;
+}
+.task-guide--chapter-one .task-guide__title {
+  margin-top: 0;
+  background: none;
+}
+.task-guide--chapter-one .task-guide__description {
+  margin-bottom: .4em;
+}
+
 .chapter-settings {
   width: min(72vw, 340px);
   max-height: 86dvh;
