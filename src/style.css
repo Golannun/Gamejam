@@ -259,6 +259,7 @@ button { cursor: pointer; }
 .ending-page .text-back { margin-top: 5px; }
 .chapter-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #050507; background-image: linear-gradient(180deg, #08090bb8, #08090b66 45%, #050507d9), var(--diary-backdrop-image); background-size: cover; background-position: center; color: #d7cbb1; }
 .chapter-one-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
+.chapter-two-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
 .chapter-one-ending-note { width: min(720px, 72%); margin: clamp(18px, 3.2vh, 30px) 0 0; color: #c5b79f; font: 500 clamp(14px, 1.35vw, 19px)/1.75 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .08em; text-align: center; }
 @keyframes chapter-one-ending-in { from { opacity: 0; } to { opacity: 1; } }
 .end-seal { width: 44px; height: 44px; margin-bottom: 17px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 11px/1 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: horizontal-tb; }
@@ -272,7 +273,8 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .scene-mask-out,
   .scene-mask-in,
-  .chapter-one-ending { animation-duration: .01ms; }
+  .chapter-one-ending,
+  .chapter-two-ending { animation-duration: .01ms; }
 }
 
 @media (max-width: 680px) and (orientation: landscape) {

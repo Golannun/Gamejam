@@ -11,6 +11,7 @@ import SoupRefusalCutscene from './cutscenes/SoupRefusalCutscene';
 import EndSeal from './components/EndSeal';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide, { ChapterSettingsContext } from './components/TaskGuide';
+import chapterEndingBackdropAsset from './assets/chapter-one/diary-backdrop.webp';
 import diaryPaperAsset from './assets/chapter-one/diary-paper-aged.png';
 import './style.css';
 import './title-screen.css';
@@ -55,6 +56,7 @@ type Config = {
   bgm_chapter_one?: { value: string };
   bgm_chapter_two?: { value: string };
   bgm_chapter_four?: { value: string };
+  image_diary_backdrop?: { value: string };
   image_diary_paper?: { value: string };
   image_ui_dialogue?: { value: string };
   image_ui_option?: { value: string };
@@ -66,15 +68,17 @@ type StoryLine = { speaker: VoiceId; text: string; openingFade?: boolean };
 type QuestionId = 'A' | 'B';
 type InterviewQuestion = { text: string; lines: StoryLine[] };
 type InterviewScript = { opening: StoryLine[]; questions: Record<QuestionId, InterviewQuestion>; closing: StoryLine[] };
-type ChapterTwoStage = 'sceneReveal' | 'intro' | 'transition' | 'walk' | 'opening' | 'choice' | 'branch' | 'closing' | 'betweenInterviews' | 'summary';
+type ChapterTwoStage = 'sceneReveal' | 'intro' | 'transition' | 'walk' | 'opening' | 'choice' | 'branch' | 'closing' | 'betweenInterviews' | 'summaryTransition' | 'summary';
 const chapterOnePhases = new Set<Phase>(['diary', 'prologue', 'explore', 'argument', 'ending']);
 
 const diaryText = '　　守在忘川边，我端起那碗孟婆汤待人接过——一日一日，我在人类执念的间隙，听过许多他人的故事。\n\n　　一碗汤下肚，讲述者归于沉默，故事也随之淡忘，接下来只需将亡魂一一引渡——凡人的人生随着神明的一天落下帷幕，简单而繁琐。\n\n　　忘川平静依旧，无望首尾，汤锅里的汤却不知不觉减少着。\n\n　　生命投入忘川，如同热汤灌入脏腑，最终消逝，了无痕迹。';
 
 const defaultDiaryPaper = diaryPaperAsset;
+const defaultChapterEndingBackdrop = chapterEndingBackdropAsset;
 const defaultDialogueUi = './ui/dialogue-panel.png';
 const defaultOptionUi = './ui/small-choice-button.png';
 const firstChapterVisualSources = [
+  defaultChapterEndingBackdrop,
   defaultDiaryPaper,
   './art-test/bridge-upper.jpg',
   './art-test/bridge-lower.jpg',
@@ -296,17 +300,18 @@ const interviews: Record<GhostId, InterviewScript> = {
     },
     closing: [
       { speaker: 'gu', text: '孟婆大人，有些事情不是一句背叛就能说清的。但无论如何，我都不会就这样放过他。' },
-      { speaker: 'mengpo', text: '我知道了。你也先在这里等候吧。' },
+      { speaker: 'mengpo', text: '我已知晓。请你先跟我一同回到孟婆亭吧。' },
     ],
   },
 };
 
 const chapterTwoSummary: StoryLine[] = [
-  { speaker: 'mengpo', text: '（小孟婆内心：林秀对女儿的思念是真的，但她身边的环境对她寻亲的态度似乎也很复杂，这会对她有所影响吗？）' },
-  { speaker: 'mengpo', text: '（小孟婆内心：金万山对财宝的执着远超寻常，话里话外又暗藏玄机，他真的只藏起了财宝吗？）' },
-  { speaker: 'mengpo', text: '（小孟婆内心：顾沉始终强调自己的无辜，却又避开了谈起行凶当晚的事，他所说的背叛恐怕另有隐情。）' },
-  { speaker: 'mengpo', text: '（小孟婆内心：他们说的似乎都有道理，可我总觉得，他们并没有说出全部实情。）' },
-  { speaker: 'mengpo', text: '（小孟婆内心：仅凭这些只言片语，我还无法判断他们究竟隐瞒了什么。虽然这样会辛苦很多，但我必须亲自看看他们的记忆了。）' },
+  { speaker: 'mengpo', text: '（内心）林秀对女儿的思念是真的，但她身边的环境导致她对寻亲的态度变得很复杂，这会对她有所影响吗？' },
+  { speaker: 'mengpo', text: '（内心）金万山对财宝的执着远超寻常，话里话外又暗藏玄机，他真的只藏起了财宝吗？' },
+  { speaker: 'mengpo', text: '（内心）顾沉始终强调自己的无辜，却又避开了谈起行凶当晚的事，遭到了背叛，他所说的背叛恐怕有隐情。' },
+  { speaker: 'mengpo', text: '（内心）他们说的似乎都有道理，可我总觉得，他们并没有说出全部实情。' },
+  { speaker: 'mengpo', text: '（内心）仅凭这些只言片语，我还无法判断他们究竟隐瞒了什么。虽然这样会辛苦很多，但我必须亲自看看他们的记忆了。' },
+  { speaker: 'narrator', text: '小孟婆施展法术，悄无声息在三人的记忆中走了一遭。' },
 ];
 
 function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0, onlyPerson = null }: { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number; onlyPerson?: GhostId | null }) {
@@ -503,7 +508,7 @@ function App() {
   const [argumentIndex, setArgumentIndex] = useState(0);
   const [argumentFinished, setArgumentFinished] = useState(false);
   const [sceneFade, setSceneFade] = useState<'idle' | 'out' | 'in'>('idle');
-  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo'>('prologue');
+  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo' | 'chapterTwoSummary' | 'chapterTwoEnding'>('prologue');
   const [chapterOnePlayerReset, setChapterOnePlayerReset] = useState(0);
   const [chapterOneLaunchState, setChapterOneLaunchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const soupRefusalPlayed = useRef(false);
@@ -530,6 +535,7 @@ function App() {
   const chapterOneBgmSrc = config.bgm_chapter_one?.value ?? './audio/wangchuan-chapter-one.mp3';
   const chapterTwoBgmSrc = config.bgm_chapter_two?.value ?? './audio/wangchuan-variation-chapter-two.mp3';
   const chapterFourBgmSrc = config.bgm_chapter_four?.value ?? './audio/wangchuan-chapter-four.mp3';
+  const chapterEndingBackdropSrc = config.image_diary_backdrop?.value || defaultChapterEndingBackdrop;
   const diaryPaperSrc = config.image_diary_paper?.value || defaultDiaryPaper;
 
   useEffect(() => {
@@ -666,6 +672,7 @@ function App() {
     '--panel': config.ui_panel?.value ?? '#24232c',
     '--accent': config.ui_accent?.value ?? '#e3b86f',
     '--ink': config.ui_text?.value ?? '#f3eee5',
+    '--diary-backdrop-image': `url("${chapterEndingBackdropSrc}")`,
     '--diary-paper-image': `url("${diaryPaperSrc}")`,
     '--dialogue-ui-image': `url("${config.image_ui_dialogue?.value ?? defaultDialogueUi}")`,
     '--option-ui-image': `url("${config.image_ui_option?.value ?? defaultOptionUi}")`,
@@ -801,8 +808,10 @@ function App() {
       setChapterTwoIndex(0);
       if (done.length === 3) {
         setChapterTwoPerson(null);
-        setChapterTwoLines(chapterTwoSummary);
-        setChapterTwoStage('summary');
+        setChapterTwoLines([]);
+        setChapterTwoStage('summaryTransition');
+        setFadeTarget('chapterTwoSummary');
+        setSceneFade('out');
       } else {
         const nextPerson = (['lin', 'jin', 'gu'] as GhostId[]).find((id) => !done.includes(id)) ?? null;
         setChapterTwoPerson(nextPerson);
@@ -812,7 +821,9 @@ function App() {
         setSceneFade('out');
       }
     } else if (chapterTwoStage === 'summary') {
-      setPhase('chapterTwoEnding');
+      setChapterTwoStage('summaryTransition');
+      setFadeTarget('chapterTwoEnding');
+      setSceneFade('out');
     }
   };
 
@@ -861,6 +872,15 @@ function App() {
       } else if (fadeTarget === 'chapterTwo') {
         setChapterTwoStage('walk');
         setSceneFade('in');
+      } else if (fadeTarget === 'chapterTwoSummary') {
+        setChapterTwoLines(chapterTwoSummary);
+        setChapterTwoIndex(0);
+        setChapterTwoStage('summary');
+        setChapterOnePlayerReset((value) => value + 1);
+        setSceneFade('in');
+      } else if (fadeTarget === 'chapterTwoEnding') {
+        setPhase('chapterTwoEnding');
+        setSceneFade('idle');
       } else if (fadeTarget === 'argument') {
         setArgumentIndex(0);
         setChapterOnePlayerReset((value) => value + 1);
@@ -869,7 +889,7 @@ function App() {
         setPrologueIndex(0);
         setPhase('prologue');
       }
-      if (fadeTarget !== 'ending' && fadeTarget !== 'chapterTwoOpening' && fadeTarget !== 'chapterTwoWitness' && fadeTarget !== 'chapterTwo' && fadeTarget !== 'chapterTwoIntro') setSceneFade('in');
+      if (fadeTarget !== 'ending' && fadeTarget !== 'chapterTwoOpening' && fadeTarget !== 'chapterTwoWitness' && fadeTarget !== 'chapterTwo' && fadeTarget !== 'chapterTwoIntro' && fadeTarget !== 'chapterTwoSummary' && fadeTarget !== 'chapterTwoEnding') setSceneFade('in');
     } else if (sceneFade === 'in') {
       if (phase === 'chapterTwo' && chapterTwoStage === 'sceneReveal') setChapterTwoStage('intro');
       setSceneFade('idle');
@@ -879,7 +899,7 @@ function App() {
   const chapterTwoVisiblePerson = chapterTwoPerson ?? chapterTwoAvailablePeople[0] ?? null;
   const chapterOneGuideOrder: GhostId[] = ['lin', 'gu', 'jin'];
   const diaryParagraphs = diaryText.split('\n\n').map((paragraph) => Array.from(paragraph));
-  const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition');
+  const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition' || chapterTwoStage === 'summary');
 
   return <ChapterSettingsContext.Provider value={{ speed, updateSpeed, returnToTitle: () => setPhase('menu') }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
     <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" autoPlay hidden />
@@ -995,7 +1015,12 @@ function App() {
       <span className="end-rule"/>
       <p className="chapter-one-ending-note">不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。</p>
     </section>}
-    {phase === 'chapterTwoEnding' && <section className="chapter-end"><EndSeal/><h2>第二章终了</h2><span className="end-rule"/></section>}
+    {phase === 'chapterTwoEnding' && <section className="chapter-end chapter-two-ending">
+      <EndSeal/>
+      <h2>第二章终了</h2>
+      <span className="end-rule"/>
+      <p className="chapter-one-ending-note">记忆是很奇妙的东西，当记忆被摊开，它骗得了自己，却骗不了别人。</p>
+    </section>}
     {phase === 'soupRefusal' && <SoupRefusalCutscene active={sceneFade === 'idle'} onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="奈何桥" showPortrait={false}/>}/>}
     {phase === 'chapterFour' && <ChapterFour
       onContinue={(winner) => setPhase(winner === 'lin' ? 'linEnding' : winner === 'jin' ? 'jinEnding' : 'guEnding')}
