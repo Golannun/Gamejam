@@ -381,7 +381,7 @@ export default function LinMemoryChapter({
     </div>
     <header className="lin-memory-header"><button onClick={onExit}>← 返回章节</button></header>
     {location === 'memory' && <>
-    <TaskGuide eyebrow="记忆追踪" title={progressTitle} description={progress === 0 ? '靠近记忆中的林秀并按 F 交互。' : progress === 1 ? '沿碎片路依次回看她从独自寻找、到决定借助媒体的片段。' : '沿碎片路继续前进，再调查旧照片、节目海报和积压资料。'} items={[
+    <TaskGuide ready={mode !== 'dialogue'} eyebrow="记忆追踪" title={progressTitle} description={progress === 0 ? '靠近记忆中的林秀并按 F 交互。' : progress === 1 ? '沿碎片路依次回看她从独自寻找、到决定借助媒体的片段。' : '沿碎片路继续前进，再调查旧照片、节目海报和积压资料。'} items={[
       { id: 'lin', label: '初见林秀', complete: progress >= 1, detail: progress >= 1 ? '已回看' : '待交谈' },
       { id: 'journey', label: '寻亲经历', complete: progress >= 2, detail: progress >= 2 ? '已回看' : '待前行' },
       { id: 'clues', label: '旧物线索', complete: investigated.length === Object.keys(clueMeta).length, detail: `${investigated.length} / ${Object.keys(clueMeta).length}` },
