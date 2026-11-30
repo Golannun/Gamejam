@@ -7,9 +7,11 @@ import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'mengpo' | 'narrator' | GhostId;
-type Stage = 'bridgeDialogue' | 'jinVictoryImage' | 'servingDialogue' | 'linGriefImage'
-  | 'guDialogue' | 'guDrinkImage' | 'afterlifeDialogue' | 'ritualItemsImage'
-  | 'ritualDialogue' | 'shadowImage' | 'finalDialogue' | 'ruinedShopImage' | 'ending';
+type Stage = 'sceneLoading' | 'sceneReveal' | 'bridgeDialogue' | 'bridgeExitToVictory'
+  | 'jinVictoryImage' | 'bridgeReturnToServing' | 'servingDialogue' | 'bridgeExitToLin'
+  | 'linGriefImage' | 'bridgeReturnToGu' | 'guDialogue' | 'bridgeExitToGu'
+  | 'guDrinkImage' | 'ritualSceneLoading' | 'ritualSceneReveal' | 'afterlifeDialogue'
+  | 'ritualSceneFadeOut' | 'shadowImage' | 'shadowDialogue' | 'shadowImageFadeOut' | 'ending';
 type Line = { speaker: Speaker; text: string; label?: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -36,17 +38,18 @@ const bridgeDialogueLines: Line[] = [
 ];
 
 const servingDialogueLines: Line[] = [
-  { speaker: 'narrator', text: '（小孟婆端起两碗孟婆汤，分别递给林秀和顾沉。）' },
+  { speaker: 'mengpo', text: '（小孟婆端起两碗孟婆汤，分别递给林秀和顾沉。）' },
   { speaker: 'lin', text: '（看着汤碗，眼眶泛红）我真的……再也记不起女儿了吗？' },
   { speaker: 'mengpo', text: '饮下这碗汤，你便可以放下前尘，重新开始。' },
   { speaker: 'lin', text: '（轻轻抚摸手中的旧照片）我只希望……她以后能好好的。' },
+  { speaker: 'lin', text: '（林秀饮下孟婆汤，忘却女儿的模样与寻找她的经历。）' },
 ];
 
 const guDialogueLines: Line[] = [
   { speaker: 'gu', text: '没想到最后竟然是他赢了。' },
   { speaker: 'mengpo', text: '裁定已经作出。你也该放下过去了。' },
   { speaker: 'gu', text: '（苦笑）看来我们这些凡人的前尘恩怨，在神鬼面前，也就不过如此罢了。' },
-  { speaker: 'narrator', text: '（顾沉饮下孟婆汤，面上复杂的情绪逐渐褪去了。）' },
+  { speaker: 'gu', text: '（顾沉饮下孟婆汤，忘却前世的恩怨。）' },
 ];
 
 const afterlifeDialogueLines: Line[] = [
@@ -54,25 +57,34 @@ const afterlifeDialogueLines: Line[] = [
 ];
 
 const ritualDialogueLines: Line[] = [
-  { speaker: 'narrator', text: '（他翻开古书，熟练地摆放祭祀器物。）' },
-  { speaker: 'jin', text: '（低声）只要继续，一切都会没事的……' },
-  { speaker: 'narrator', text: '（烛火摇曳，屋内的阴影逐渐将他的影子吞没，连带他低声的呢喃一同逐渐模糊。）' },
-];
-
-const finalDialogueLines: Line[] = [
+  { speaker: 'jin', text: '（他翻开古书，熟练地摆放祭祀器物。）' },
+  { speaker: 'jin', text: '（低声）只要继续，一切都会没事的......' },
+  { speaker: 'narrator', text: '烛火摇曳，屋内的阴影逐渐将他的影子吞没，连带他低声的呢喃一同逐渐模糊。' },
   { speaker: 'narrator', text: '一世的逃脱，最终也不过是一时的逃脱。躲得过一世，只是因为没有足够的勇气思考下一世。' },
 ];
 
-function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance: () => void; openingFade: boolean }) {
+function DialoguePanel({
+  line,
+  onAdvance,
+  openingFade,
+  showLocation = true,
+  className = '',
+}: {
+  line: Line;
+  onAdvance: () => void;
+  openingFade: boolean;
+  showLocation?: boolean;
+  className?: string;
+}) {
   const speaker = cast[line.speaker];
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
-    <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
+    <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}${className ? ` ${className}` : ''}`}>
       {line.speaker !== 'narrator' && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
-          <span className="eyebrow">奈何桥头</span>
+          {showLocation && <span className="eyebrow">奈何桥头</span>}
           <strong>{line.label ?? speaker.name}</strong>
           {line.speaker === 'mengpo' && <small>{speaker.role}</small>}
         </div>
@@ -82,8 +94,20 @@ function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance
   </>;
 }
 
+function SceneStill({ src, onLoad }: { src: string; onLoad?: () => void }) {
+  return <div className="cfive-scene-still" aria-hidden="true">
+    <img
+      className="cfive-scene-still-art"
+      src={src}
+      alt=""
+      draggable={false}
+      onLoad={onLoad}
+    />
+  </div>;
+}
+
 export default function JinEndingChapter() {
-  const [stage, setStage] = useState<Stage>('bridgeDialogue');
+  const [stage, setStage] = useState<Stage>('sceneLoading');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const currentLines = stage === 'bridgeDialogue'
     ? bridgeDialogueLines
@@ -93,32 +117,38 @@ export default function JinEndingChapter() {
         ? guDialogueLines
         : stage === 'afterlifeDialogue'
           ? afterlifeDialogueLines
-          : stage === 'ritualDialogue'
+          : stage === 'shadowDialogue'
             ? ritualDialogueLines
-            : stage === 'finalDialogue'
-              ? finalDialogueLines
-              : [];
+            : [];
 
   const advanceDialogue = () => {
     if (dialogueIndex < currentLines.length - 1) {
       setDialogueIndex((index) => index + 1);
       return;
     }
-    if (stage === 'bridgeDialogue') setStage('jinVictoryImage');
-    else if (stage === 'servingDialogue') setStage('linGriefImage');
-    else if (stage === 'guDialogue') setStage('guDrinkImage');
-    else if (stage === 'afterlifeDialogue') setStage('ritualItemsImage');
-    else if (stage === 'ritualDialogue') setStage('shadowImage');
-    else if (stage === 'finalDialogue') setStage('ruinedShopImage');
+    if (stage === 'bridgeDialogue') setStage('bridgeExitToVictory');
+    else if (stage === 'servingDialogue') setStage('bridgeExitToLin');
+    else if (stage === 'guDialogue') setStage('bridgeExitToGu');
+    else if (stage === 'afterlifeDialogue') setStage('ritualSceneFadeOut');
+    else if (stage === 'shadowDialogue') setStage('shadowImageFadeOut');
   };
 
   const showDialogue = stage === 'bridgeDialogue' || stage === 'servingDialogue'
     || stage === 'guDialogue' || stage === 'afterlifeDialogue'
-    || stage === 'ritualDialogue' || stage === 'finalDialogue';
+    || stage === 'shadowDialogue';
+  const showRitualScene = stage === 'ritualSceneLoading' || stage === 'ritualSceneReveal'
+    || stage === 'afterlifeDialogue' || stage === 'ritualSceneFadeOut';
+  const showLastImage = stage === 'shadowImage' || stage === 'shadowDialogue';
 
-  return <section className={`cfour-chapter cfour-stage-${stage} cfour-jin-ending cfive-no-fade`} aria-label="第五章 · 金万山结局">
+  return <section className={`cfour-chapter cfour-stage-${stage} cfour-jin-ending`} aria-label="第五章 · 金万山结局">
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
-      <img className="cfour-scene-art" src="./chapter-four/bridge-scene.png" alt="" draggable={false}/>
+      <img
+        className="cfour-scene-art"
+        src="./chapter-four/bridge-scene.png"
+        alt=""
+        draggable={false}
+        onLoad={() => setStage((current) => current === 'sceneLoading' ? 'sceneReveal' : current)}
+      />
       <div className="cfour-scene-shade" aria-hidden="true"/>
       <div className="cfour-parade" aria-label="小孟婆与三位亡魂">
         {ghosts.map((ghost) => <div
@@ -137,48 +167,123 @@ export default function JinEndingChapter() {
     {showDialogue && <DialoguePanel
       line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
-      openingFade={false}
+      openingFade={stage === 'shadowDialogue' || dialogueIndex === 0}
+      showLocation={stage !== 'afterlifeDialogue' && stage !== 'shadowDialogue'}
+      className={stage === 'shadowDialogue' ? 'cfive-final-cg-dialogue' : ''}
+    />}
+
+    {stage === 'sceneLoading' && <div className="scene-mask" aria-hidden="true"/>}
+
+    {stage === 'sceneReveal' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('bridgeDialogue')}
+    />}
+
+    {stage === 'bridgeExitToVictory' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('jinVictoryImage')}
     />}
 
     {stage === 'jinVictoryImage' && <EndingImageSequence
       key="jin-victory"
       src="./chapter-five/jin-victory.png"
       alt="金万山得意地想象着取回财富"
-      onComplete={() => { setDialogueIndex(0); setStage('servingDialogue'); }}
+      fadeIn
+      fadeOut
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('bridgeReturnToServing');
+      }}
+    />}
+
+    {stage === 'bridgeReturnToServing' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('servingDialogue')}
+    />}
+
+    {stage === 'bridgeExitToLin' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('linGriefImage')}
     />}
 
     {stage === 'linGriefImage' && <EndingImageSequence
       key="jin-lin-grief"
       src="./chapter-five/jin-lin-grief.jpg"
       alt="林秀含泪看着女儿的旧照片和孟婆汤"
-      onComplete={() => { setDialogueIndex(0); setStage('guDialogue'); }}
+      fadeIn
+      fadeOut
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('bridgeReturnToGu');
+      }}
+    />}
+
+    {stage === 'bridgeReturnToGu' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('guDialogue')}
+    />}
+
+    {stage === 'bridgeExitToGu' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('guDrinkImage')}
     />}
 
     {stage === 'guDrinkImage' && <EndingImageSequence
       key="jin-gu-drink"
       src="./chapter-five/jin-gu-drink.png"
       alt="顾沉端着孟婆汤，神情复杂"
-      onComplete={() => { setDialogueIndex(0); setStage('afterlifeDialogue'); }}
+      fadeIn
+      fadeOut
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('ritualSceneLoading');
+      }}
     />}
 
-    {stage === 'ritualItemsImage' && <EndingImageSequence
-      key="jin-ritual-items"
+    {showRitualScene && <SceneStill
       src="./chapter-five/jin-ritual-items.png"
-      alt="金万山取回古书和祭祀器物"
-      onComplete={() => { setDialogueIndex(0); setStage('ritualDialogue'); }}
+      onLoad={stage === 'ritualSceneLoading'
+        ? () => setStage('ritualSceneReveal')
+        : undefined}
     />}
 
-    {stage === 'shadowImage' && <EndingImageSequence
+    {stage === 'ritualSceneLoading' && <div className="scene-mask" aria-hidden="true"/>}
+
+    {stage === 'ritualSceneReveal' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('afterlifeDialogue')}
+    />}
+
+    {stage === 'ritualSceneFadeOut' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('shadowImage')}
+    />}
+
+    {showLastImage && <EndingImageSequence
       key="jin-shadow"
       src="./chapter-five/jin-shadow.png"
       alt="屋内阴影逐渐吞没金万山"
-      onComplete={() => { setDialogueIndex(0); setStage('finalDialogue'); }}
+      fadeIn
+      holdDuration={0}
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('shadowDialogue');
+      }}
     />}
 
-    {stage === 'ruinedShopImage' && <EndingImageSequence
-      key="jin-ruined-shop"
-      src="./chapter-five/jin-ruined-shop.png"
-      alt="金万山站在雨中残破的店铺前"
+    {stage === 'shadowImageFadeOut' && <EndingImageSequence
+      key="jin-shadow-final-out"
+      src="./chapter-five/jin-shadow.png"
+      alt=""
+      startFadingOut
       onComplete={() => setStage('ending')}
     />}
 

@@ -7,8 +7,12 @@ import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'mengpo' | 'narrator' | GhostId;
-type Stage = 'dialogue' | 'linImage' | 'postLinDialogue' | 'jinImage' | 'guDialogue' | 'guImage'
-  | 'epilogueDialogue' | 'epilogueImage1' | 'epilogueImage2' | 'epilogueImage3' | 'ending';
+type Stage = 'sceneLoading' | 'sceneReveal' | 'dialogue' | 'linSceneFadeOut'
+  | 'linImage' | 'bridgeResumeReveal' | 'postLinDialogue' | 'jinSceneFadeOut'
+  | 'jinImage' | 'guSceneReveal' | 'guDialogue' | 'guSceneFadeOut' | 'guImage'
+  | 'epilogueBackdropLoading' | 'epilogueBackdropReveal' | 'epilogueDialogue'
+  | 'epilogueBackdropFadeOut' | 'epilogueImage1' | 'epilogueImage2'
+  | 'epilogueImage3' | 'epilogueFinalDialogue' | 'epilogueFinalFadeOut' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -33,7 +37,7 @@ const dialogueLines: Line[] = [
 ];
 
 const postLinDialogueLines: Line[] = [
-  { speaker: 'narrator', text: '（小孟婆端起两碗孟婆汤，分别递给金万山和顾沉。）' },
+  { speaker: 'mengpo', text: '（小孟婆端起两碗孟婆汤，分别递给金万山和顾沉。）' },
   { speaker: 'jin', text: '（看着汤碗，双手微微颤抖）不……我不能喝！' },
   { speaker: 'jin', text: '（声音发颤）那场交易还没有结束！我要是忘了那些仪式，下一世就再也无法继续供奉它了！' },
   { speaker: 'mengpo', text: '你应该清楚，决定已然做出，你没有后悔的权利。' },
@@ -54,16 +58,35 @@ const epilogueLines: Line[] = [
   { speaker: 'narrator', text: '这一世，她只能从头开始寻找，但她最不缺少的便是忍耐的能力。' },
 ];
 
-function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance: () => void; openingFade: boolean }) {
+const finalCgDialogueLines: Line[] = [
+  { speaker: 'lin', text: '（林秀拿起照片，仔细端详，手指微微颤抖。）' },
+  { speaker: 'lin', text: '（声音哽咽）是她……我的女儿。' },
+  { speaker: 'narrator', text: '几十年过去，照片上的女儿早已从当年那个稚嫩的孩子，变成了一位满头白发的老人。' },
+  { speaker: 'narrator', text: '她看起来比想象中过得更好，不知为何，林秀此刻竟是如此满怀感恩。或许林秀最想要的，就是她能幸福。' },
+];
+
+function DialoguePanel({
+  line,
+  onAdvance,
+  openingFade,
+  showLocation = true,
+  className = '',
+}: {
+  line: Line;
+  onAdvance: () => void;
+  openingFade: boolean;
+  showLocation?: boolean;
+  className?: string;
+}) {
   const speaker = cast[line.speaker];
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
-    <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
+    <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}${className ? ` ${className}` : ''}`}>
       {line.speaker !== 'narrator' && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
-          <span className="eyebrow">奈何桥头</span>
+          {showLocation && <span className="eyebrow">奈何桥头</span>}
           <strong>{speaker.name}</strong>
           {line.speaker === 'mengpo' && <small>{speaker.role}</small>}
         </div>
@@ -73,8 +96,20 @@ function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance
   </>;
 }
 
+function EpilogueBackdrop({ onLoad }: { onLoad?: () => void }) {
+  return <div className="cfive-epilogue-scene" aria-hidden="true">
+    <img
+      className="cfive-epilogue-art"
+      src="./chapter-five/lin-epilogue-backdrop.png"
+      alt=""
+      draggable={false}
+      onLoad={onLoad}
+    />
+  </div>;
+}
+
 export default function LinEndingChapter() {
-  const [stage, setStage] = useState<Stage>('dialogue');
+  const [stage, setStage] = useState<Stage>('sceneLoading');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const currentLines = stage === 'dialogue'
     ? dialogueLines
@@ -84,6 +119,8 @@ export default function LinEndingChapter() {
         ? guDialogueLines
         : stage === 'epilogueDialogue'
           ? epilogueLines
+          : stage === 'epilogueFinalDialogue'
+            ? finalCgDialogueLines
           : [];
 
   const advanceDialogue = () => {
@@ -91,15 +128,26 @@ export default function LinEndingChapter() {
       setDialogueIndex((index) => index + 1);
       return;
     }
-    if (stage === 'dialogue') setStage('linImage');
-    else if (stage === 'postLinDialogue') setStage('jinImage');
-    else if (stage === 'guDialogue') setStage('guImage');
-    else if (stage === 'epilogueDialogue') setStage('epilogueImage1');
+    if (stage === 'dialogue') setStage('linSceneFadeOut');
+    else if (stage === 'postLinDialogue') setStage('jinSceneFadeOut');
+    else if (stage === 'guDialogue') setStage('guSceneFadeOut');
+    else if (stage === 'epilogueDialogue') setStage('epilogueBackdropFadeOut');
+    else if (stage === 'epilogueFinalDialogue') setStage('epilogueFinalFadeOut');
   };
 
-  return <section className={`cfour-chapter cfour-stage-${stage} cfour-lin-ending cfive-no-fade`} aria-label="第五章 · 林秀结局">
+  const showEpilogueBackdrop = stage === 'epilogueBackdropLoading' || stage === 'epilogueBackdropReveal'
+    || stage === 'epilogueDialogue' || stage === 'epilogueBackdropFadeOut';
+  const showFinalImage = stage === 'epilogueImage3' || stage === 'epilogueFinalDialogue';
+
+  return <section className={`cfour-chapter cfour-stage-${stage} cfour-lin-ending`} aria-label="第五章 · 林秀结局">
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
-      <img className="cfour-scene-art" src="./chapter-four/bridge-scene.png" alt="" draggable={false}/>
+      <img
+        className="cfour-scene-art"
+        src="./chapter-four/bridge-scene.png"
+        alt=""
+        draggable={false}
+        onLoad={() => setStage((current) => current === 'sceneLoading' ? 'sceneReveal' : current)}
+      />
       <div className="cfour-scene-shade" aria-hidden="true"/>
       <div className="cfour-parade" aria-label="小孟婆与三位亡魂">
         {ghosts.map((ghost) => <div
@@ -118,51 +166,116 @@ export default function LinEndingChapter() {
     {(stage === 'dialogue' || stage === 'postLinDialogue' || stage === 'guDialogue') && <DialoguePanel
       line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
-      openingFade={stage === 'dialogue' && dialogueIndex === 0}
+      openingFade={dialogueIndex === 0}
+    />}
+
+    {stage === 'sceneLoading' && <div className="scene-mask" aria-hidden="true"/>}
+
+    {stage === 'sceneReveal' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('dialogue')}
+    />}
+
+    {stage === 'linSceneFadeOut' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('linImage')}
     />}
 
     {stage === 'linImage' && <EndingImageSequence
       key="lin-ending-reaction"
       src="./chapter-five/lin-ending.png"
       alt="林秀紧紧攥着女儿的旧照片，眼含泪花"
+      fadeIn
+      fadeOut
       onComplete={() => {
         setDialogueIndex(0);
-        setStage('postLinDialogue');
+        setStage('bridgeResumeReveal');
       }}
+    />}
+
+    {stage === 'bridgeResumeReveal' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('postLinDialogue')}
+    />}
+
+    {stage === 'jinSceneFadeOut' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('jinImage')}
     />}
 
     {stage === 'jinImage' && <EndingImageSequence
       key="lin-ending-jin-drink"
       src="./chapter-five/jin-ending.png"
       alt="金万山拒绝喝下孟婆汤"
+      fadeIn
+      fadeOut
       onComplete={() => {
         setDialogueIndex(0);
-        setStage('guDialogue');
+        setStage('guSceneReveal');
       }}
+    />}
+
+    {stage === 'guSceneReveal' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('guDialogue')}
+    />}
+
+    {stage === 'guSceneFadeOut' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('guImage')}
     />}
 
     {stage === 'guImage' && <EndingImageSequence
       key="lin-ending-gu-drink"
       src="./chapter-five/gu-ending.png"
       alt="顾沉端着孟婆汤，神情复杂"
+      fadeIn
+      fadeOut
       onComplete={() => {
         setDialogueIndex(0);
-        setStage('epilogueDialogue');
+        setStage('epilogueBackdropLoading');
       }}
     />}
 
-    {stage === 'epilogueDialogue' && <div className="cfive-epilogue-scene" aria-hidden="true"/>}
+    {showEpilogueBackdrop && <EpilogueBackdrop
+      onLoad={stage === 'epilogueBackdropLoading'
+        ? () => setStage('epilogueBackdropReveal')
+        : undefined}
+    />}
+
+    {stage === 'epilogueBackdropLoading' && <div className="scene-mask" aria-hidden="true"/>}
+
+    {stage === 'epilogueBackdropReveal' && <div
+      className="scene-mask scene-mask-in"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('epilogueDialogue')}
+    />}
 
     {stage === 'epilogueDialogue' && <DialoguePanel
       line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
-      openingFade={false}
+      openingFade={dialogueIndex === 0}
+      showLocation={false}
+    />}
+
+    {stage === 'epilogueBackdropFadeOut' && <div
+      className="scene-mask scene-mask-out"
+      aria-hidden="true"
+      onAnimationEnd={() => setStage('epilogueImage1')}
     />}
 
     {stage === 'epilogueImage1' && <EndingImageSequence
       key="lin-epilogue-1"
       src="./chapter-five/lin-epilogue-1.png"
       alt="转世后的林秀在桌前查看寻人资料"
+      fadeIn
+      fadeOut
       onComplete={() => setStage('epilogueImage2')}
     />}
 
@@ -170,13 +283,36 @@ export default function LinEndingChapter() {
       key="lin-epilogue-2"
       src="./chapter-five/lin-epilogue-2.png"
       alt="报纸上刊登着林秀老去的寻亲照片"
+      fadeIn
+      fadeOut
       onComplete={() => setStage('epilogueImage3')}
     />}
 
-    {stage === 'epilogueImage3' && <EndingImageSequence
+    {showFinalImage && <EndingImageSequence
       key="lin-epilogue-3"
       src="./chapter-five/lin-epilogue-3.png"
       alt="一双手捧着林秀老去的寻亲照片"
+      fadeIn
+      holdDuration={2000}
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('epilogueFinalDialogue');
+      }}
+    />}
+
+    {stage === 'epilogueFinalDialogue' && <DialoguePanel
+      line={currentLines[dialogueIndex]}
+      onAdvance={advanceDialogue}
+      openingFade={dialogueIndex === 0}
+      showLocation={false}
+      className="cfive-final-cg-dialogue"
+    />}
+
+    {stage === 'epilogueFinalFadeOut' && <EndingImageSequence
+      key="lin-epilogue-final-out"
+      src="./chapter-five/lin-epilogue-3.png"
+      alt=""
+      startFadingOut
       onComplete={() => setStage('ending')}
     />}
 

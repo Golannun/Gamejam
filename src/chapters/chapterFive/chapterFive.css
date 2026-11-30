@@ -9,11 +9,50 @@
   pointer-events: none;
 }
 
+.cfive-cg-stage {
+  position: absolute;
+  z-index: 29;
+  inset: 0;
+  overflow: hidden;
+  background: #050507;
+}
+
+.cfive-scene-still {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  background: #050507;
+}
+
+.cfive-scene-still-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .cfive-epilogue-scene {
   position: absolute;
   z-index: 5;
   inset: 0;
-  background: #111318 url('../../../public/chapter-five/lin-epilogue-backdrop.png') center / cover no-repeat;
+  overflow: hidden;
+  background: #111318;
+}
+
+.cfive-epilogue-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.vn-dialogue.cfive-final-cg-dialogue {
+  z-index: 35;
 }
 
 .cfive-no-fade :is(.vn-dialogue, .cfour-ending) {
