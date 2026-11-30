@@ -237,7 +237,8 @@ const interviews: Record<GhostId, InterviewScript> = {
     },
     closing: [
       { speaker: 'lin', text: '孟婆大人，我真的不能忘记她。只要还有机会，我就想再找找看。' },
-      { speaker: 'mengpo', text: '我明白了。你先在这里等一等吧。' },
+      { speaker: 'mengpo', text: '我明白了。请你先回去吧。' },
+      { speaker: 'narrator', text: '林秀离去后，金万山很快来到了引魂廊。' },
     ],
   },
   jin: {
@@ -252,7 +253,7 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'jin', text: '能有办法享受上辈子没能享受的家财，不管是谁都会激动的吧？' },
         { speaker: 'mengpo', text: '真的只是这么简单？' },
         { speaker: 'jin', text: '我看不出我的想法有什么问题，属于我的东西，我当然有权取回来，难道还应该大方地拱手让人吗？您是神仙，当然不懂，有的东西理所应当就该掌握在自己手里。' },
-        { speaker: 'mengpo', text: '（小孟婆内心：这听起来可不是财宝那么简单，他似乎话里有话。）' },
+        { speaker: 'mengpo', text: '（内心）这听起来可不是财宝那么简单，他似乎话里有话。' },
       ] },
       B: { text: '你看起来似乎相当在意自己留下的财富。', lines: [
         { speaker: 'mengpo', text: '你似乎把自己藏起来的财宝看得很重要。' },
@@ -265,8 +266,8 @@ const interviews: Record<GhostId, InterviewScript> = {
       ] },
     },
     closing: [
-      { speaker: 'jin', text: '孟婆大人，您可千万别把我的财宝当成身外之物。那可是我一辈子的心血！' },
-      { speaker: 'mengpo', text: '我知道了。你也先在这里等着吧。' },
+      { speaker: 'jin', text: '您可千万别把我的财宝当成身外之物，那可是我一辈子的心血！' },
+      { speaker: 'narrator', text: '金万山似乎还想再为自己争取一番，小孟婆制止了他欲言又止的话头，命他回去。不久后，顾沉便最后一个走进来。' },
     ],
   },
   gu: {
@@ -276,16 +277,17 @@ const interviews: Record<GhostId, InterviewScript> = {
     ],
     questions: {
       A: { text: '杀害你的人和你曾是亲密的朋友？', lines: [
-        { speaker: 'mengpo', text: '你说把他当作兄弟，你们以前关系很好吗？' },
+        { speaker: 'mengpo', text: '你说把他当作信任的兄弟，你们以前关系很好吗？' },
         { speaker: 'gu', text: '当然。我们一起经营事业，经历过不少事情。那时候，我很信任他，很多事情都愿意和他商量。' },
         { speaker: 'mengpo', text: '既然如此，你们理应不会走入当下这个结局吧？' },
         { speaker: 'gu', text: '您不知道，他是个交游很广的人，当初我们这个企业成立时，各方资源也多是他协调的。' },
         { speaker: 'gu', text: '从大学时起我就认识他了，他这个人一直都是这样，在人群里是风云人物，虽然善于交际，却总是不够谨慎，盲信他人。' },
-        { speaker: 'gu', text: '除了和我的企业，他在外也有许多投资项目，他杀害我的时候，我刚好打听到他手里的好几个项目都砸了，大概他对我动手，是因为接受不了自己如今和我之间的落差吧。' },
-        { speaker: 'mengpo', text: '所以你的意思是，你认为他是因为嫉妒才对你痛下杀手吗？' },
-        { speaker: 'gu', text: '我想是的。其实他手里砸的那几个项目，还不至于让他完全翻不了身，拿得到足够的流动资金的话，还是有机会盘活的。' },
+        { speaker: 'gu', text: '除了和我的企业，他在外也有许多投资项目，他杀害我的时候，我刚好打听到他手里的好几个项目都砸了，但我真的没想到……' },
+        { speaker: 'mengpo', text: '看来你对他会痛下杀手这件事完全没有预料。' },
+        { speaker: 'gu', text: '这是肯定的吧，他凭什么、怎么敢对我下手！（情绪骤然激动，许久才重新平复）……' },
         { speaker: 'gu', text: '如果不是因为嫉妒我，为什么要因为自己一时的失败就拉着我陪葬？' },
-        { speaker: 'mengpo', text: '（小孟婆内心：他在出事前打听了对方的经济状况，是巧合吗？）' },
+        { speaker: 'gu', text: '抱歉，我失态了。其实他手里砸的那几个项目，还不至于让他完全翻不了身，拿得到足够的流动资金的话，还是有机会盘活的，他为什么就非要因为自己一时的失败拉着我陪葬？' },
+        { speaker: 'mengpo', text: '（内心）他在出事前打听了对方的经济状况，是巧合吗？' },
       ] },
       B: { text: '杀害你的人有表现出为什么要杀你吗？', lines: [
         { speaker: 'mengpo', text: '你们明明是一起经营事业的伙伴，你死了，对公司的经营应该没有好处。' },
@@ -307,10 +309,10 @@ const interviews: Record<GhostId, InterviewScript> = {
 
 const chapterTwoSummary: StoryLine[] = [
   { speaker: 'mengpo', text: '（内心）林秀对女儿的思念是真的，但她身边的环境导致她对寻亲的态度变得很复杂，这会对她有所影响吗？' },
-  { speaker: 'mengpo', text: '（内心）金万山对财宝的执着远超寻常，话里话外又暗藏玄机，他真的只藏起了财宝吗？' },
-  { speaker: 'mengpo', text: '（内心）顾沉始终强调自己的无辜，却又避开了谈起行凶当晚的事，遭到了背叛，他所说的背叛恐怕有隐情。' },
-  { speaker: 'mengpo', text: '（内心）他们说的似乎都有道理，可我总觉得，他们并没有说出全部实情。' },
-  { speaker: 'mengpo', text: '（内心）仅凭这些只言片语，我还无法判断他们究竟隐瞒了什么。虽然这样会辛苦很多，但我必须亲自看看他们的记忆了。' },
+  { speaker: 'mengpo', text: '金万山对财宝的执着远超寻常，话里话外又暗藏玄机，他真的只藏起了财宝吗？' },
+  { speaker: 'mengpo', text: '顾沉始终强调自己的无辜，却又避开了谈起行凶当晚的事，遭到了背叛，他所说的背叛恐怕有隐情。' },
+  { speaker: 'mengpo', text: '他们说的似乎都有道理，可我总觉得，他们并没有说出全部实情。' },
+  { speaker: 'mengpo', text: '仅凭这些只言片语，我还无法判断他们究竟隐瞒了什么。虽然这样会辛苦很多，但我必须亲自看看他们的记忆了。' },
   { speaker: 'narrator', text: '小孟婆施展法术，悄无声息在三人的记忆中走了一遭。' },
 ];
 
@@ -457,7 +459,7 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
   </>;
 }
 
-function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', narratorEyebrow = '忘川', showPortrait = true, showCharacterRoles = true, openingFade = false }: { line: StoryLine; onAdvance: () => void; eyebrow?: string; narratorEyebrow?: string; showPortrait?: boolean; showCharacterRoles?: boolean; openingFade?: boolean }) {
+function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', narratorEyebrow = '孟婆亭', showPortrait = true, showCharacterRoles = true, openingFade = false }: { line: StoryLine; onAdvance: () => void; eyebrow?: string; narratorEyebrow?: string; showPortrait?: boolean; showCharacterRoles?: boolean; openingFade?: boolean }) {
   const voice = voiceMeta[line.speaker];
   const isNarrator = line.speaker === 'narrator';
   const isGhost = line.speaker === 'lin' || line.speaker === 'jin' || line.speaker === 'gu';
@@ -823,8 +825,6 @@ function App() {
         setFadeTarget('chapterTwoSummary');
         setSceneFade('out');
       } else {
-        const nextPerson = (['lin', 'jin', 'gu'] as GhostId[]).find((id) => !done.includes(id)) ?? null;
-        setChapterTwoPerson(nextPerson);
         setChapterTwoLines([]);
         setChapterTwoStage('betweenInterviews');
         setFadeTarget('chapterTwoWitness');
@@ -876,6 +876,8 @@ function App() {
       } else if (fadeTarget === 'chapterTwoIntro') {
         beginChapterTwo();
       } else if (fadeTarget === 'chapterTwoWitness') {
+        const nextInterviewee = (['lin', 'jin', 'gu'] as GhostId[]).find((id) => !interviewed.includes(id)) ?? null;
+        setChapterTwoPerson(nextInterviewee);
         setChapterTwoStage('walk');
         setChapterOnePlayerReset((value) => value + 1);
         setSceneFade('in');
