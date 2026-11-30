@@ -332,7 +332,7 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
   const ghostX: Record<GhostId, number> = chapterTwo
     ? interviewPerson === 'lin' ? { lin: 310, jin: 1080, gu: 1290 }
       : interviewPerson === 'jin' ? { lin: 310, jin: 310, gu: 1290 }
-        : interviewPerson === 'gu' ? { lin: 90, jin: 300, gu: 690 }
+        : interviewPerson === 'gu' ? { lin: 90, jin: 300, gu: 310 }
           : heardCount === 0 ? { lin: 310, jin: 1080, gu: 1290 }
             : { lin: 110, jin: 720, gu: 1250 }
     : npcsSpread ? { lin: 760, jin: 610, gu: 460 } : { lin: 755, jin: 620, gu: 480 };
@@ -354,12 +354,14 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
 
   useEffect(() => {
     if (!playerResetSignal) return;
-    position.current = 890;
-    facing.current = 'left';
+    const initialPosition = chapterTwo ? 430 : 890;
+    const initialFacing = chapterTwo ? 'left' : 'right';
+    position.current = initialPosition;
+    facing.current = initialFacing;
     direction.current = 0;
     if (player.current) {
-      player.current.style.left = '890px';
-      player.current.style.transform = 'translateX(-50%)';
+      player.current.style.left = `${initialPosition}px`;
+      player.current.style.transform = `translateX(-50%)${chapterTwo ? ' scaleX(-1)' : ''}`;
       player.current.classList.remove('walking');
     }
   }, [playerResetSignal]);
@@ -508,7 +510,7 @@ function App() {
   const [argumentIndex, setArgumentIndex] = useState(0);
   const [argumentFinished, setArgumentFinished] = useState(false);
   const [sceneFade, setSceneFade] = useState<'idle' | 'out' | 'in'>('idle');
-  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo' | 'chapterTwoSummary' | 'chapterTwoEnding'>('prologue');
+  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo' | 'chapterTwoSummary' | 'chapterTwoEnding' | 'linMemory'>('prologue');
   const [chapterOnePlayerReset, setChapterOnePlayerReset] = useState(0);
   const [chapterOneLaunchState, setChapterOneLaunchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const soupRefusalPlayed = useRef(false);
@@ -767,6 +769,15 @@ function App() {
     return () => window.clearTimeout(transitionTimer);
   }, [phase]);
 
+  useEffect(() => {
+    if (phase !== 'chapterTwoEnding') return;
+    const transitionTimer = window.setTimeout(() => {
+      setFadeTarget('linMemory');
+      setSceneFade('out');
+    }, 3000);
+    return () => window.clearTimeout(transitionTimer);
+  }, [phase]);
+
   const startInterview = (id: GhostId) => {
     if (phase !== 'chapterTwo' || chapterTwoStage !== 'walk' || interviewed.includes(id)) return;
     if (id !== chapterTwoAvailablePeople[0]) return;
@@ -807,7 +818,6 @@ function App() {
       setInterviewed(done);
       setChapterTwoIndex(0);
       if (done.length === 3) {
-        setChapterTwoPerson(null);
         setChapterTwoLines([]);
         setChapterTwoStage('summaryTransition');
         setFadeTarget('chapterTwoSummary');
@@ -821,7 +831,6 @@ function App() {
         setSceneFade('out');
       }
     } else if (chapterTwoStage === 'summary') {
-      setChapterTwoStage('summaryTransition');
       setFadeTarget('chapterTwoEnding');
       setSceneFade('out');
     }
@@ -868,11 +877,13 @@ function App() {
         beginChapterTwo();
       } else if (fadeTarget === 'chapterTwoWitness') {
         setChapterTwoStage('walk');
+        setChapterOnePlayerReset((value) => value + 1);
         setSceneFade('in');
       } else if (fadeTarget === 'chapterTwo') {
         setChapterTwoStage('walk');
         setSceneFade('in');
       } else if (fadeTarget === 'chapterTwoSummary') {
+        setChapterTwoPerson(null);
         setChapterTwoLines(chapterTwoSummary);
         setChapterTwoIndex(0);
         setChapterTwoStage('summary');
@@ -881,6 +892,9 @@ function App() {
       } else if (fadeTarget === 'chapterTwoEnding') {
         setPhase('chapterTwoEnding');
         setSceneFade('idle');
+      } else if (fadeTarget === 'linMemory') {
+        setPhase('linMemory');
+        setSceneFade('in');
       } else if (fadeTarget === 'argument') {
         setArgumentIndex(0);
         setChapterOnePlayerReset((value) => value + 1);
@@ -889,7 +903,7 @@ function App() {
         setPrologueIndex(0);
         setPhase('prologue');
       }
-      if (fadeTarget !== 'ending' && fadeTarget !== 'chapterTwoOpening' && fadeTarget !== 'chapterTwoWitness' && fadeTarget !== 'chapterTwo' && fadeTarget !== 'chapterTwoIntro' && fadeTarget !== 'chapterTwoSummary' && fadeTarget !== 'chapterTwoEnding') setSceneFade('in');
+      if (fadeTarget !== 'ending' && fadeTarget !== 'chapterTwoOpening' && fadeTarget !== 'chapterTwoWitness' && fadeTarget !== 'chapterTwo' && fadeTarget !== 'chapterTwoIntro' && fadeTarget !== 'chapterTwoSummary' && fadeTarget !== 'chapterTwoEnding' && fadeTarget !== 'linMemory') setSceneFade('in');
     } else if (sceneFade === 'in') {
       if (phase === 'chapterTwo' && chapterTwoStage === 'sceneReveal') setChapterTwoStage('intro');
       setSceneFade('idle');
