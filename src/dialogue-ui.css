@@ -13,8 +13,6 @@
   --dialogue-gold: #ceb48a;
   --dialogue-grain: repeating-linear-gradient(107deg, #fff8e603 0 1px, transparent 1px 4px);
   --dialogue-surface: linear-gradient(to bottom, transparent, #171615fc 24px, #141312);
-  --choice-surface: var(--dialogue-grain) #38332e;
-  --choice-selected: var(--dialogue-grain) #dec69e;
 }
 
 .app :is(.vn-dialogue, .gu-dialogue, .cf-vn-dialogue) {
@@ -168,81 +166,113 @@
 }
 .app .cf-stage-direction::before { content: none; }
 
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cf-verdict-panel) {
-  font-family: var(--dialogue-kai);
-  color: var(--dialogue-ink);
-  position: relative;
-  z-index: 13;
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-panel) {
+  position: absolute;
+  z-index: 51;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(680px, calc(100% - 32px));
+  max-height: calc(100% - 24px);
+  padding: 8px;
+  overflow: auto;
   border: 0;
   background: none;
   box-shadow: none;
+  color: var(--dialogue-ink);
+  font-family: var(--dialogue-kai);
+  text-shadow: 0 2px 5px #100c09;
   animation: dialogue-fade-in .24s ease-out both;
 }
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cf-verdict-panel) :is(h2, strong, .eyebrow, small, button, b, span, i) {
-  font-family: var(--dialogue-kai);
-}
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice) {
-  position: absolute;
-}
 
-.app :is(.explore-screen, .jin-frame, .lin-memory-demo, .gu-chapter):has(> :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice))::before,
-.app .cf-menu-screen:has(.cf-verdict-panel)::before {
+.app :is(.explore-screen, .jin-frame, .lin-memory-demo, .gu-chapter, .cfour-chapter):has(
+  :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-panel)
+)::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 12;
-  background: #100e0bc2;
-  backdrop-filter: blur(5px);
+  background: #18151036;
+  backdrop-filter: blur(3px);
   pointer-events: none;
-  animation: mask-fade-in var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+  animation: mask-fade-in .24s ease-out both;
 }
 
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) {
-  top: 50%;
-  transform: translate(-50%, -50%);
-  max-height: calc(100% - 24px);
-  overflow-y: auto;
-  padding: clamp(10px, 2vw, 20px);
+.app :is(.explore-screen, .jin-frame, .lin-memory-demo, .gu-chapter, .cfour-chapter):has(
+  :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-panel)
+) > .chapter-tools :is(.task-guide, .chapter-dock button[aria-expanded]) {
+  visibility: hidden;
 }
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options) > button,
-.app .cf-verdict-options > .cf-verdict-card {
-  color: var(--dialogue-ink);
-  border: 1px solid #b29c765e;
-  border-radius: 0;
-  background: var(--choice-surface);
-  box-shadow: none;
-  transform: none;
-  transition: background-color .24s, color .24s, border-color .24s;
+
+.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-panel)
+  :is(h2, strong, small, button, b, span, i) {
+  font-family: var(--dialogue-kai);
 }
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) > button {
-  grid-template-columns: minmax(58px, 1fr) minmax(0, 3fr) auto;
+
+.app :is(.interview-choice-duo, .cfour-choice-stack) {
   display: grid;
-  align-items: center;
-  gap: clamp(6px, 1.2vw, 14px);
-  min-height: 44px;
-  padding: 7px 10px;
+  width: 100%;
+  gap: 10px;
 }
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) > button > :is(b, i) {
+.app .interview-choice-duo {
+  aspect-ratio: auto;
+  padding: 0;
+  grid-template-rows: none;
+  background: none;
+  filter: none;
+  container-type: normal;
+}
+.app .interview-choice-heading { margin: 0 0 10px; }
+.app .cfour-choice-panel { width: min(520px, calc(100% - 32px)); display: block; }
+
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button {
+  --tag-shape: polygon(0 50%, 26px 8%, 38px 0, calc(100% - 38px) 0, calc(100% - 26px) 8%, 100% 50%, calc(100% - 26px) 92%, calc(100% - 38px) 100%, 38px 100%, 26px 92%);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px clamp(29px, 5vw, 54px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #211a16;
+  text-shadow: none;
+  filter: none;
+  transform: none;
+  overflow-wrap: anywhere;
+}
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button::before,
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  clip-path: var(--tag-shape);
+}
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button::before {
+  z-index: -2;
+  inset: 0;
+  background: #49372b;
+}
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button::after {
+  z-index: -1;
+  inset: 2px 3px;
+  background: var(--dialogue-grain), repeating-linear-gradient(27deg, transparent 0 13px, #54392312 14px, transparent 16px 29px), linear-gradient(100deg, #7e9aa9, #b7b3a5 35%, #cbb398 63%, #b16e53);
+  transition: filter .18s ease;
+}
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button:is(:hover, :focus-visible)::after {
+  filter: brightness(1.17);
+}
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button:focus-visible {
+  outline: 2px solid #e6cfa7;
+  outline-offset: 1px;
+}
+.app :is(.interview-choice-duo, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-stack) > button > :is(b, strong, span, i) {
   position: static;
   transform: none;
-}
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options) > button > :is(b, span, i),
-.app .cf-verdict-card > :is(small, strong, span, b) {
   color: inherit;
-  font-size: clamp(12px, 1.2vw, 16px);
-  line-height: 1.45;
+  font-size: clamp(14px, 1.5vw, 19px);
+  line-height: 1.4;
 }
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice) > button > i { font-size: 11px; }
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options) > button:is(:hover, :focus-visible, :active),
-.app .cf-verdict-options > .cf-verdict-card:is(:hover, :focus-visible, :active, .is-selected) {
-  color: #2a2118;
-  border-color: #e6cfa7;
-  background: var(--choice-selected);
-}
-.app :is(.interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .gu-choice, .lin-departure-panel, .jin-departure-options, .cf-verdict-options) > button:focus-visible {
-  outline: 2px solid #e6cfa7;
-  outline-offset: 2px;
-}
+.app .interview-choice-duo > button { grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
 
 @keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mask-fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -298,7 +328,34 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app :is(.vn-dialogue, .gu-dialogue, .cf-vn-dialogue, .interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cf-verdict-panel) {
+  .app :is(.vn-dialogue, .gu-dialogue, .cf-vn-dialogue, .interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cfour-choice-panel) {
     animation: none;
   }
 }
+
+.app :is(.chapter-two-scoreboard, .lin-zone-caption, .gu-timer) {
+  --hud-frame-ink: #f0dfb7;
+  font-family: var(--dialogue-kai);
+  border-color: var(--hud-frame-ink);
+}
+
+.app .chapter-two-scoreboard { background-color: #17161d1a; }
+.app .lin-zone-caption { background-color: #201d201a; }
+.app .gu-timer { position: relative; background-color: #18171d1a; }
+
+.app :is(.chapter-two-scoreboard, .lin-zone-caption, .gu-timer)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--hud-frame-ink);
+  outline: 1px solid var(--hud-frame-ink);
+  outline-offset: -4px;
+  pointer-events: none;
+}
+
+.app :is(.chapter-two-scoreboard, .lin-zone-caption) > strong,
+.app .gu-timer > b {
+  font-family: var(--dialogue-kai);
+}
+
+.app .gu-timer > b { font-variant-numeric: tabular-nums; }
