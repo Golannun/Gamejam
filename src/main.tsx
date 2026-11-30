@@ -1020,7 +1020,7 @@ function App() {
       {phase === 'prologue' && activeLine && (prologueIndex > 0 || sceneFade === 'idle') && <VisualNovelDialogue key={`prologue-${prologueIndex}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false} openingFade={prologueIndex === 0}/>}
       {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue key={`explore-${speaker}-${dialoguePage}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false}/>}
       {phase === 'argument' && !argumentFinished && activeLine && sceneFade === 'idle' && <VisualNovelDialogue key={`argument-${argumentIndex}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" openingFade={activeLine.openingFade}/>}
-      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} openingFade={chapterTwoStage === 'intro' && chapterTwoIndex === 0} eyebrow={chapterTwoInFirstScene ? '奈何桥' : '引魂廊'}/>}
+      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} openingFade={chapterTwoStage === 'intro' && chapterTwoIndex === 0} eyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'}/>}
     </section>}
 
     {phase === 'ending' && <section className="chapter-end chapter-one-ending">
@@ -1035,7 +1035,7 @@ function App() {
       <span className="end-rule"/>
       <p className="chapter-one-ending-note">记忆是很奇妙的东西，当记忆被摊开，它骗得了自己，却骗不了别人。</p>
     </section>}
-    {phase === 'soupRefusal' && <SoupRefusalCutscene active={sceneFade === 'idle'} onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="奈何桥" showPortrait={false}/>}/>}
+    {phase === 'soupRefusal' && <SoupRefusalCutscene active={sceneFade === 'idle'} onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="孟婆亭" showPortrait={false}/>}/>}
     {phase === 'chapterFour' && <ChapterFour
       onContinue={(winner) => setPhase(winner === 'lin' ? 'linEnding' : winner === 'jin' ? 'jinEnding' : 'guEnding')}
       walkSpeed={config.chapter_four_walk_speed?.value ?? 100}
