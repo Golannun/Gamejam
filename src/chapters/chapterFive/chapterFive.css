@@ -9,11 +9,11 @@
   pointer-events: none;
 }
 
-.cfive-white-scene {
+.cfive-epilogue-scene {
   position: absolute;
   z-index: 5;
   inset: 0;
-  background: #fff;
+  background: #111318 url('../../../public/chapter-five/lin-epilogue-backdrop.png') center / cover no-repeat;
 }
 
 .cfive-no-fade :is(.vn-dialogue, .cfour-ending) {

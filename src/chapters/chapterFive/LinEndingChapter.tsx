@@ -151,7 +151,7 @@ export default function LinEndingChapter() {
       }}
     />}
 
-    {stage === 'epilogueDialogue' && <div className="cfive-white-scene" aria-hidden="true"/>}
+    {stage === 'epilogueDialogue' && <div className="cfive-epilogue-scene" aria-hidden="true"/>}
 
     {stage === 'epilogueDialogue' && <DialoguePanel
       line={currentLines[dialogueIndex]}
