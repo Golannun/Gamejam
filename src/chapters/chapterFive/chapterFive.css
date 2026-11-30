@@ -1,0 +1,43 @@
+.cfive-ending-image {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+
+.cfive-ending-image.is-revealing {
+  animation: cfive-image-in var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+.cfive-sequence-mask {
+  position: absolute;
+  z-index: 39;
+  inset: 0;
+  pointer-events: none;
+  background: #000;
+}
+
+.cfive-sequence-mask.is-closing {
+  animation: cfour-ending-close var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+.cfive-sequence-mask.is-revealing {
+  opacity: 1;
+  animation: cfour-ending-open var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+@keyframes cfive-image-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfive-ending-image,
+  .cfive-sequence-mask {
+    animation-duration: .01ms !important;
+  }
+}

@@ -1018,9 +1018,9 @@ function App() {
       onContinue={(winner) => setPhase(winner === 'lin' ? 'linEnding' : winner === 'jin' ? 'jinEnding' : 'guEnding')}
       walkSpeed={config.chapter_four_walk_speed?.value ?? 100}
     />}
-    {phase === 'linEnding' && <LinEndingChapter onExit={() => setPhase('menu')}/>}
-    {phase === 'jinEnding' && <JinEndingChapter onExit={() => setPhase('menu')}/>}
-    {phase === 'guEnding' && <GuEndingChapter onExit={() => setPhase('menu')}/>}
+    {phase === 'linEnding' && <LinEndingChapter/>}
+    {phase === 'jinEnding' && <JinEndingChapter/>}
+    {phase === 'guEnding' && <GuEndingChapter/>}
     {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')}/>}
     {phase === 'linMemory' && <LinMemoryChapter onExit={() => setPhase('menu')} chaseSpeed={config.lin_chase_speed?.value ?? 90}/>}
     {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} settings={{

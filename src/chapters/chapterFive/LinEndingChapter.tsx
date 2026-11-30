@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
+import EndingImageSequence from './EndingImageSequence';
 import '../chapterFour/chapterFour.css';
+import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'mengpo' | GhostId;
-type Stage = 'reveal' | 'dialogue' | 'fadeOut' | 'ending';
+type Stage = 'reveal' | 'dialogue' | 'imageSequence' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -37,7 +39,7 @@ function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance
       <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>
       <div className="vn-box">
         <div className="vn-nameplate">
-          <span className="eyebrow">奈何桥 · 最终裁定</span>
+          <span className="eyebrow">奈何桥头</span>
           <strong>{speaker.name}</strong>
           {line.speaker === 'mengpo' && <small>{speaker.role}</small>}
         </div>
@@ -47,7 +49,7 @@ function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance
   </>;
 }
 
-export default function LinEndingChapter({ onExit }: { onExit: () => void }) {
+export default function LinEndingChapter() {
   const [stage, setStage] = useState<Stage>('reveal');
   const [dialogueIndex, setDialogueIndex] = useState(0);
 
@@ -56,7 +58,7 @@ export default function LinEndingChapter({ onExit }: { onExit: () => void }) {
       setDialogueIndex((index) => index + 1);
       return;
     }
-    setStage('fadeOut');
+    setStage('imageSequence');
   };
 
   return <section className={`cfour-chapter cfour-stage-${stage} cfour-lin-ending`} aria-label="第五章 · 林秀结局">
@@ -85,16 +87,18 @@ export default function LinEndingChapter({ onExit }: { onExit: () => void }) {
       openingFade={dialogueIndex === 0}
     />}
 
-    {(stage === 'fadeOut' || stage === 'ending') && <div
-      className={`cfour-ending-mask${stage === 'ending' ? ' is-visible' : ''}`}
-      aria-hidden="true"
-      onAnimationEnd={stage === 'fadeOut' ? () => setStage('ending') : undefined}
+    {stage === 'imageSequence' && <EndingImageSequence
+      src="./chapter-five/lin-ending.png"
+      alt="林秀紧紧攥着女儿的旧照片，眼含泪花"
+      revealScene
+      onComplete={() => setStage('ending')}
     />}
+
+    {stage === 'ending' && <div className="cfour-ending-mask is-visible" aria-hidden="true"/>}
 
     {stage === 'ending' && <section className="cfour-ending chapter-end">
       <EndSeal/>
       <h2>第五章终了</h2>
-      <button className="cfour-ending-return" onClick={onExit}>返回主页面</button>
     </section>}
   </section>;
 }
