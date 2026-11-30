@@ -19,5 +19,6 @@
   "bgm_main": { "value": "./audio/main-menu-loop.mp3", "type": "audio", "label": "开屏BGM" },
   "bgm_chapter_one": { "value": "./audio/wangchuan-chapter-one.mp3", "type": "audio", "label": "第一章BGM" },
   "bgm_chapter_two": { "value": "./audio/wangchuan-variation-chapter-two.mp3", "type": "audio", "label": "第二章BGM" },
-  "bgm_chapter_four": { "value": "./audio/wangchuan-chapter-four.mp3", "type": "audio", "label": "第四章BGM" }
+  "bgm_chapter_four": { "value": "./audio/wangchuan-chapter-four.mp3", "type": "audio", "label": "第四章BGM" },
+  "bgm_lin_memory": { "value": "./audio/lin-memory-loop.mp3", "type": "audio", "label": "林秀回忆BGM" }
 }

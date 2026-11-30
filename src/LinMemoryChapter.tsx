@@ -125,10 +125,17 @@ const clueMeta: Record<ClueId, Clue> = {
 export default function LinMemoryChapter({
   onExit,
   chaseSpeed = 90,
+  bgmSrc = './audio/lin-memory-loop.mp3',
+  musicEnabled = true,
+  bgmVolume = .45,
 }: {
   onExit: () => void;
   chaseSpeed?: number;
+  bgmSrc?: string;
+  musicEnabled?: boolean;
+  bgmVolume?: number;
 }) {
+  const bgmRef = useRef<HTMLAudioElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
@@ -157,6 +164,23 @@ export default function LinMemoryChapter({
   const [responseChoice, setResponseChoice] = useState<'A' | 'B' | null>(null);
   const [location, setLocation] = useState<Location>('memory');
   const chaseDuration = Math.max(1600, Math.round((655 - 470) / Math.max(20, chaseSpeed) * 1000));
+
+  useEffect(() => {
+    const audio = bgmRef.current;
+    if (!audio) return;
+    audio.volume = Math.min(1, Math.max(0, bgmVolume));
+    audio.currentTime = 0;
+    if (!musicEnabled) {
+      audio.pause();
+      return;
+    }
+    if (audio.readyState === 0) audio.load();
+    void audio.play().catch((error) => console.warn('[BGM] Lin memory playback failed', error));
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, [bgmSrc, musicEnabled, bgmVolume]);
 
   modeRef.current = mode;
   progressRef.current = progress;
@@ -331,6 +355,7 @@ export default function LinMemoryChapter({
   const zoneNames = ['街巷 · 女儿刚走失', '记忆碎片之路', '寻亲节目 · 公众关注', '记忆碎片之路', '旧居与办公室 · 未拆的信'];
   const progressTitle = progress === 0 ? '记忆片段一 · 寻找刚刚开始' : progress === 1 ? '记忆片段二 · 镜头前的林秀' : '记忆片段三 · 没有拆开的线索';
   return <section className="lin-memory-demo">
+    <audio ref={bgmRef} src={bgmSrc} loop preload="auto" autoPlay={musicEnabled} hidden/>
     <div className={`lin-memory-viewport ${location === 'bridge' ? 'lin-bridge-viewport' : ''}`} ref={viewportRef} aria-label={location === 'bridge' ? '第一章奈何桥场景' : '林秀的连续记忆地图'}>
       {location === 'memory' ? <>
       <div className="lin-memory-world" ref={worldRef} style={{ width: MAP_WIDTH }}>

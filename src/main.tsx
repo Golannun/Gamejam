@@ -55,6 +55,7 @@ type Config = {
   bgm_chapter_one?: { value: string };
   bgm_chapter_two?: { value: string };
   bgm_chapter_four?: { value: string };
+  bgm_lin_memory?: { value: string };
   image_diary_backdrop?: { value: string };
   image_ui_dialogue?: { value: string };
   image_ui_option?: { value: string };
@@ -535,6 +536,7 @@ function App() {
   const chapterOneBgmSrc = config.bgm_chapter_one?.value ?? './audio/wangchuan-chapter-one.mp3';
   const chapterTwoBgmSrc = config.bgm_chapter_two?.value ?? './audio/wangchuan-variation-chapter-two.mp3';
   const chapterFourBgmSrc = config.bgm_chapter_four?.value ?? './audio/wangchuan-chapter-four.mp3';
+  const linMemoryBgmSrc = config.bgm_lin_memory?.value ?? './audio/lin-memory-loop.mp3';
   const chapterEndingBackdropSrc = config.image_diary_backdrop?.value || defaultChapterEndingBackdrop;
 
   useEffect(() => {
@@ -994,7 +996,6 @@ function App() {
           detail: selected ? `问题 ${selected}` : interviewed.includes(person.id) ? '已询问' : '待询问',
         };
       })}/>}
-      {phase === 'chapterTwo' && chapterTwoStage === 'summary' && <aside className="chapter-two-scoreboard"><span className="eyebrow">问询记录</span><strong>三人的回答</strong><ul>{people.map((person) => <li key={person.id}><b>{person.name}</b><span>已询问问题 {interviewChoices[person.id]}</span></li>)}</ul><small>他们已经说出了各自的执念</small></aside>}
       {phase === 'chapterTwo' && chapterTwoStage === 'choice' && chapterTwoPerson && <InterviewQuestionPanel personId={chapterTwoPerson} onSelect={chooseInterviewQuestion}/>}
       {phase === 'prologue' && activeLine && (prologueIndex > 0 || sceneFade === 'idle') && <VisualNovelDialogue key={`prologue-${prologueIndex}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false} openingFade={prologueIndex === 0}/>}
       {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue key={`explore-${speaker}-${dialoguePage}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false}/>}
@@ -1023,7 +1024,13 @@ function App() {
     {phase === 'jinEnding' && <JinEndingChapter/>}
     {phase === 'guEnding' && <GuEndingChapter/>}
     {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')}/>}
-    {phase === 'linMemory' && <LinMemoryChapter onExit={() => setPhase('menu')} chaseSpeed={config.lin_chase_speed?.value ?? 90}/>}
+    {phase === 'linMemory' && <LinMemoryChapter
+      onExit={() => setPhase('menu')}
+      chaseSpeed={config.lin_chase_speed?.value ?? 90}
+      bgmSrc={linMemoryBgmSrc}
+      musicEnabled={config.audio_music_enabled?.value ?? true}
+      bgmVolume={config.bgm_volume?.value ?? .45}
+    />}
     {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} settings={{
       hapticEnabled: config.gu_vibration_enabled?.value ?? true,
       screenShakeEnabled: config.gu_shake_enabled?.value ?? true,
