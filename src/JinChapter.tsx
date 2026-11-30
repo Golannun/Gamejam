@@ -11,6 +11,7 @@ type Prop = { id: string; label: string; kind: string; x: number; y: number; clu
 type Tile = { x: number; y: number };
 const GRID_COLUMNS = 20;
 const GRID_ROWS = 12;
+const WALK_BOUNDS = { minX: 1, maxX: 18, minY: 3, maxY: 11 };
 type Facing = 'left' | 'right' | 'up' | 'down';
 const art = './chapter-three';
 const propArt: Record<string, string> = {
@@ -205,7 +206,10 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
 
   const step = (dx: number, dy: number) => {
     if (locked.current || movementLock.current || scene === 'bridge') return;
-    const next = { x: Math.max(1, Math.min(18, position.x + dx)), y: Math.max(2, Math.min(10, position.y + dy)) };
+    const next = {
+      x: Math.max(WALK_BOUNDS.minX, Math.min(WALK_BOUNDS.maxX, position.x + dx)),
+      y: Math.max(WALK_BOUNDS.minY, Math.min(WALK_BOUNDS.maxY, position.y + dy)),
+    };
     if (next.x === position.x && next.y === position.y) return;
     if (props[scene].some((prop) => prop.x === next.x && prop.y === next.y)) return;
     if (exitProp && next.x === exitProp.x && next.y === exitProp.y) {
@@ -217,9 +221,9 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
     setWalkFrame(nextWalkFrame.current);
     nextWalkFrame.current = (nextWalkFrame.current + 1) % 4;
     if (stopWalkTimer.current !== null) window.clearTimeout(stopWalkTimer.current);
-    stopWalkTimer.current = window.setTimeout(() => setWalkFrame(null), 150);
+    stopWalkTimer.current = window.setTimeout(() => setWalkFrame(null), 220);
     setPosition(next);
-    window.setTimeout(() => { movementLock.current = false; }, 98);
+    window.setTimeout(() => { movementLock.current = false; }, 185);
   };
 
   const toggleInventory = () => { if (scene !== 'bridge' && !dialogueRef.current && !bridgeFinished) setInventoryOpen((open) => !open); };
@@ -247,8 +251,8 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
     actionRef.current.step(dx, dy);
     repeatTimer.current = window.setTimeout(() => {
       actionRef.current.step(dx, dy);
-      repeatTimer.current = window.setInterval(() => actionRef.current.step(dx, dy), 116);
-    }, 210);
+      repeatTimer.current = window.setInterval(() => actionRef.current.step(dx, dy), 195);
+    }, 250);
   };
 
   actionRef.current = { step, inspect, advance: advanceDialogue, toggleInventory, exit: onExit };

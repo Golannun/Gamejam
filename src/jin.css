@@ -40,7 +40,9 @@
 .jin-actor {
   position: absolute; z-index: 5; width: 8.6%; aspect-ratio: 1 / 2;
   transform: translate(-50%, -95.3125%); pointer-events: none;
-  transition: left .095s linear, top .095s linear;
+  transition:
+    left .18s cubic-bezier(.22, .61, .36, 1),
+    top .18s cubic-bezier(.22, .61, .36, 1);
 }
 .jin-player-art { position: absolute; inset: 0; background-repeat: no-repeat; filter: drop-shadow(0 2px 1px #1d150ea0); }
 .jin-young > img { width: 100%; height: 95%; object-fit: contain; object-position: center bottom; }
