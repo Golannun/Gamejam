@@ -83,9 +83,10 @@ async function playBeat(layers: Partial<Record<Layer, HTMLImageElement>>, beat: 
   });
 }
 
-export default function SoupRefusalCutscene({ onFinish, renderDialogue }: {
+export default function SoupRefusalCutscene({ onFinish, renderDialogue, active = true }: {
   onFinish: () => void;
   renderDialogue: (line: Line, index: number, total: number, advance: () => void) => ReactNode;
+  active?: boolean;
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const playback = useRef<AbortController>(null);
@@ -104,6 +105,7 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue }: {
   };
 
   useEffect(() => {
+    if (!active) return;
     const controller = new AbortController();
     playback.current = controller;
     const { signal } = controller;
@@ -162,10 +164,6 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue }: {
           await play({ hold: timing.finalHold });
           await play({ motions: [move('offer', offer, below(offer), timing.withdraw)] });
           await speak(4);
-          await play({ motions: [
-            move('table', table, { ...table, ...hidden }, timing.fade),
-            move('bowl', restingBowl, { ...restingBowl, ...hidden }, timing.fade),
-          ] });
         } else {
           await play({ motions: [
             move('offer', offer, below(offer), timing.withdraw),
@@ -188,7 +186,7 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue }: {
       controller.abort();
       advanceRef.current?.();
     };
-  }, []);
+  }, [active]);
 
   const advance = () => advanceRef.current?.();
   return <section className="soup-refusal" aria-label="第二章开场 · 递汤" onKeyDown={(event) => {
@@ -207,6 +205,6 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue }: {
       </div>
       {lineIndex !== null && renderDialogue(lines[lineIndex], lineIndex, lines.length, advance)}
     </div>
-    <button type="button" className="soup-refusal-skip" onClick={finish}>跳过演出</button>
+    {active && <button type="button" className="soup-refusal-skip" onClick={finish}>跳过演出</button>}
   </section>;
 }

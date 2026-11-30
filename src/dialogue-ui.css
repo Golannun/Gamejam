@@ -244,6 +244,35 @@
   outline-offset: 2px;
 }
 
+.app .interview-choice-panel .interview-choice-duo {
+  gap: clamp(8px, 1.4vh, 13px);
+  background: none;
+}
+
+.app .interview-choice-panel .interview-choice-duo > button {
+  min-height: clamp(54px, 8vh, 66px);
+  padding: 9px 16px;
+  display: grid;
+  grid-template-columns: clamp(28px, 3.5vw, 40px) minmax(0, 1fr);
+  gap: clamp(9px, 1.6vw, 18px);
+  border: 1px solid #bda77d73;
+  background: #070708f2;
+  box-shadow: inset 0 0 0 3px #ffffff05, 0 7px 22px #0009;
+  color: #f1e7d6;
+  text-shadow: none;
+}
+
+.app .interview-choice-panel .interview-choice-duo > button:is(:hover, :focus-visible, :active) {
+  border-color: #e0c594;
+  background: #111013f2;
+  color: #f1e7d6;
+}
+
+.app .interview-choice-panel .interview-choice-duo > button > :is(b, span) {
+  color: inherit;
+  font-family: var(--dialogue-kai);
+}
+
 @keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mask-fade-in { from { opacity: 0; } to { opacity: 1; } }
 

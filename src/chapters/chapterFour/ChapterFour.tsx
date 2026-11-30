@@ -6,7 +6,7 @@ import './chapterFour.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'narrator' | 'mengpo' | GhostId;
-type Stage = 'reveal' | 'dialogue' | 'choice' | 'cg' | 'fadeOut' | 'ending';
+type Stage = 'reveal' | 'dialogue' | 'choice' | 'cg' | 'fadeOut' | 'ending' | 'endingOut';
 type Line = { speaker: Speaker; text: string; inner?: boolean };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -51,7 +51,7 @@ function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; o
       {!isNarrator && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
-          <span className="eyebrow">{isNarrator ? '忘川' : '奈何桥'}</span>
+          <span className="eyebrow">奈何桥头</span>
           <strong>{isNarrator ? '旁白' : speaker.name}</strong>
           {showRole && <small>{speaker.role}</small>}
         </div>
@@ -61,7 +61,7 @@ function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; o
   </>;
 }
 
-export default function ChapterFour({ onExit, onContinue }: { onExit: () => void; onContinue: (winner: GhostId) => void; walkSpeed?: number }) {
+export default function ChapterFour({ onContinue }: { onContinue: (winner: GhostId) => void; walkSpeed?: number }) {
   const [stage, setStage] = useState<Stage>('reveal');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [winner, setWinner] = useState<GhostId | null>(null);
@@ -73,10 +73,10 @@ export default function ChapterFour({ onExit, onContinue }: { onExit: () => void
   }, [stage]);
 
   useEffect(() => {
-    if (stage !== 'ending' || !winner) return;
-    const timer = window.setTimeout(() => onContinue(winner), 4200);
+    if (stage !== 'ending') return;
+    const timer = window.setTimeout(() => setStage('endingOut'), 3000);
     return () => window.clearTimeout(timer);
-  }, [onContinue, stage, winner]);
+  }, [stage]);
 
   const advanceDialogue = () => {
     if (dialogueIndex < dialogueLines.length - 1) {
@@ -134,17 +134,19 @@ export default function ChapterFour({ onExit, onContinue }: { onExit: () => void
       <div className="cfour-cg-shade" aria-hidden="true"/>
     </section>}
 
-    {(stage === 'fadeOut' || stage === 'ending') && <div
+    {(stage === 'fadeOut' || stage === 'ending' || stage === 'endingOut') && <div
       className={`cfour-ending-mask${stage === 'ending' ? ' is-visible' : ''}`}
       aria-hidden="true"
-      onAnimationEnd={stage === 'fadeOut' ? () => setStage('ending') : undefined}
+      onAnimationEnd={stage === 'fadeOut'
+        ? () => setStage('ending')
+        : stage === 'endingOut' && winner
+          ? () => onContinue(winner)
+          : undefined}
     />}
 
-    {stage === 'ending' && <section className="cfour-ending chapter-end">
+    {(stage === 'ending' || stage === 'endingOut') && <section className="cfour-ending chapter-end">
       <EndSeal/>
       <h2>第四章终了</h2>
-      <button className="cfour-ending-return" onClick={() => winner && onContinue(winner)}>进入第五章</button>
-      <button className="cfour-ending-return is-secondary" onClick={onExit}>返回主页面</button>
     </section>}
   </section>;
 }

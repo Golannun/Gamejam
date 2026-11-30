@@ -68,7 +68,7 @@
 
 .title-panel {
   position: absolute; left: 3.1%; top: 49%; width: 31%; max-height: 48%;
-  overflow: auto; padding: .9cqw 1.2cqw; border: 1px solid #a8895a;
+  overflow: visible; padding: .9cqw 1.2cqw; border: 1px solid #a8895a;
   background: #221a16f5; box-shadow: 0 .5cqw 1.3cqw #0008;
 }
 .title-panel h2 { font: 600 1.55cqw/1.3 KaiTi, STKaiti, SimSun, serif; margin: 0 0 .55cqw; letter-spacing: .12em; }
@@ -83,6 +83,66 @@
 .title-chapters small { display: block; font-size: .76cqw; margin-bottom: .2cqw; color: #dfb477; }
 .title-back { margin-top: .6cqw; }
 .title-panel button:hover { background: #684533; }
+
+.title-chapter-hover {
+  position: relative;
+  min-width: 0;
+}
+
+.title-chapter-hover-trigger {
+  width: 100%;
+  height: 100%;
+}
+
+.title-chapter-submenu {
+  position: absolute;
+  z-index: 8;
+  left: calc(100% + .5cqw);
+  top: 0;
+  width: max(168px, 13.5cqw);
+  padding: .45cqw;
+  display: grid;
+  gap: .3cqh;
+  border: 1px solid #b99a6d99;
+  background: #17110e;
+  box-shadow: 0 .45cqw 1.1cqw #000a;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-.35cqw);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s;
+}
+
+.title-chapter-hover:hover .title-chapter-submenu,
+.title-chapter-hover:focus-within .title-chapter-submenu {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.title-chapter-submenu button {
+  min-height: max(34px, 5.2cqh);
+  padding: .42cqw .55cqw;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0;
+  border-color: #b99a6d52;
+  background: #211814;
+  color: #ecd3aa;
+  cursor: pointer;
+}
+
+.title-chapter-submenu button:hover {
+  background: #30221b;
+}
+
+.title-chapter-submenu span {
+  color: inherit;
+  font-size: 1em;
+  white-space: nowrap;
+}
 
 .chapter-one-loader {
   position: absolute;

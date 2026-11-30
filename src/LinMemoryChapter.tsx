@@ -393,7 +393,7 @@ export default function LinMemoryChapter({
     </div>
     </>}
     {mode === 'dialogue' && activeLine && <>
-      <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning} hint={transitioning ? '回忆中…' : '点击继续'}/>
+      <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning} hint={transitioning ? '回忆中……' : '点击继续'}/>
       <div className={`vn-dialogue voice-${activeLine.speaker}`}>
         {cast[activeLine.speaker].portrait
           ? <img className="vn-bust" src={`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`} alt="" draggable={false}/>

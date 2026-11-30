@@ -4,7 +4,9 @@ import JinChapter from './JinChapter';
 import LinMemoryChapter from './LinMemoryChapter';
 import GuMemoryChapter from './GuMemoryChapter';
 import ChapterFour from './chapters/chapterFour/ChapterFour';
-import ChapterFiveEntry from './chapters/chapterFive/ChapterFiveEntry';
+import LinEndingChapter from './chapters/chapterFive/LinEndingChapter';
+import JinEndingChapter from './chapters/chapterFive/JinEndingChapter';
+import GuEndingChapter from './chapters/chapterFive/GuEndingChapter';
 import SoupRefusalCutscene from './cutscenes/SoupRefusalCutscene';
 import EndSeal from './components/EndSeal';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
@@ -24,12 +26,17 @@ const chapterEntries = [
   ['chapterFour', '第四章', '审判'],
   ['chapterFive', '第五章', '轮回'],
 ] as const;
+const chapterFiveChoices = [
+  { id: 'lin', name: '林秀', note: '痴念未了' },
+  { id: 'jin', name: '金万山', note: '贪念不息' },
+  { id: 'gu', name: '顾沉', note: '嗔怨不断' },
+] as const;
 
 type ChapterEntry = typeof chapterEntries[number][0];
 const checkpointKey = 'wangchuan.lastChapter';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'diary' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFour' | 'chapterFive';
+type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'diary' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
 type Config = {
   ui_background?: { value: string };
   ui_panel?: { value: string };
@@ -59,7 +66,7 @@ type StoryLine = { speaker: VoiceId; text: string; openingFade?: boolean };
 type QuestionId = 'A' | 'B';
 type InterviewQuestion = { text: string; lines: StoryLine[] };
 type InterviewScript = { opening: StoryLine[]; questions: Record<QuestionId, InterviewQuestion>; closing: StoryLine[] };
-type ChapterTwoStage = 'intro' | 'walk' | 'opening' | 'choice' | 'branch' | 'closing' | 'summary';
+type ChapterTwoStage = 'sceneReveal' | 'intro' | 'transition' | 'walk' | 'opening' | 'choice' | 'branch' | 'closing' | 'betweenInterviews' | 'summary';
 const chapterOnePhases = new Set<Phase>(['diary', 'prologue', 'explore', 'argument', 'ending']);
 
 const diaryText = '　　守在忘川边，我端起那碗孟婆汤待人接过——一日一日，我在人类执念的间隙，听过许多他人的故事。\n\n　　一碗汤下肚，讲述者归于沉默，故事也随之淡忘，接下来只需将亡魂一一引渡——凡人的人生随着神明的一天落下帷幕，简单而繁琐。\n\n　　忘川平静依旧，无望首尾，汤锅里的汤却不知不觉减少着。\n\n　　生命投入忘川，如同热汤灌入脏腑，最终消逝，了无痕迹。';
@@ -148,9 +155,8 @@ const argumentLines: StoryLine[] = [
   { speaker: 'gu', text: '（内心）我没有理由把这个机会让给别人。' },
   { speaker: 'mengpo', text: '请三位依次上前，告知我你们想要投票的对象。' },
   { speaker: 'narrator', text: '三人分别上前附耳。' },
-  { speaker: 'mengpo', text: '......果然，你们都将票投给了自己。' },
+  { speaker: 'mengpo', text: '……果然，你们都将票投给了自己。' },
   { speaker: 'mengpo', text: '僵持不下的话，就由我来决定吧。还请三位请暂时留在这里。在作出裁定之前，我需要详细了解你们的过往。' },
-  { speaker: 'narrator', text: '不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。' },
 ];
 
 const voiceMeta: Record<VoiceId, { name: string; role: string; portrait?: string }> = {
@@ -191,7 +197,8 @@ const chapterTwoIntro: StoryLine[] = [
   { speaker: 'jin', text: '要一个一个问？有什么话不能当着大家的面说？' },
   { speaker: 'mengpo', text: '如果你愿意在所有人面前谈起你的宝藏的话，一起问询也没有问题。' },
   { speaker: 'jin', text: '（噤声）' },
-  { speaker: 'mengpo', text: '没有异议的话，按照来到奈何桥的顺序开始吧。\n（小孟婆示意林秀先跟随自己来到引魂廊，另外两位留在孟婆亭等候。）' },
+  { speaker: 'mengpo', text: '没有异议的话，按照来到奈何桥的顺序开始吧。' },
+  { speaker: 'narrator', text: '小孟婆示意林秀先跟随自己来到引魂廊，另外两位留在孟婆亭等候。' },
 ];
 
 const interviews: Record<GhostId, InterviewScript> = {
@@ -209,10 +216,10 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'lin', text: '是的，有一档寻亲节目看到了我发的寻人启事，主动提出邀请我上节目，还负担了我的勤务费用，甚至无偿帮我募捐。' },
         { speaker: 'lin', text: '也是多亏这份善举，我才撑过了经济困难期，得以有心力供养父母、负担自己的食宿、继续寻找女儿。' },
         { speaker: 'mengpo', text: '你已经十分困难，却依旧要养活全家人吗？' },
-        { speaker: 'lin', text: '是的......我父母都是农村人，老了腿脚不好收入也近乎于无，所以我很感谢第一个找到我的那档寻亲节目。' },
+        { speaker: 'lin', text: '是的……我父母都是农村人，老了腿脚不好收入也近乎于无，所以我很感谢第一个找到我的那档寻亲节目。' },
         { speaker: 'lin', text: '多亏他们的宣传，我才得以被许多好心人看见、结识了许多无偿协助寻人的公益组织。' },
-        { speaker: 'lin', text: '而且自从我得到了资助，我父母和我的争吵也减少了，大概是他们不希望我成为拖累吧。' },
-        { speaker: 'mengpo', text: '（小孟婆内心：她明明遭遇了种种阻碍，却还是始终不愿放弃吗，支撑着她的究竟是？）' },
+  { speaker: 'lin', text: '而且自从我得到了资助，我父母和我的争吵也减少了，我身上还负担着为他们养老的责任，大概是他们不希望我一生都被这一件事拖累吧。' },
+        { speaker: 'mengpo', text: '（内心）她明明遭遇了种种阻碍，却还是始终不愿放弃吗，支撑着她的究竟是？' },
       ] },
       B: { text: '你花了很长时间寻找女儿吧。', lines: [
         { speaker: 'mengpo', text: '你花了多长时间找你的女儿呢？' },
@@ -220,7 +227,7 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'mengpo', text: '你似乎一直带着那张照片，这么多年，应该有不少人看过这张照片吧？' },
         { speaker: 'lin', text: '是啊，这样也方便我随时向人问起我女儿。不过数十年的时光，她的容颜怎么可能没有改变，我想，我更多是想要自己别忘了她吧。' },
         { speaker: 'mengpo', text: '你如此执着，难道还会忘记吗？' },
-        { speaker: 'lin', text: '我......我肯定不愿意忘了她，可好像除了我，就没有人记得她了......我必须、必须要记得她！' },
+        { speaker: 'lin', text: '我……我肯定不愿意忘了她，可好像除了我，就没有人记得她了……我必须、必须要记得她！' },
         { speaker: 'mengpo', text: '（小孟婆内心：她的坚持里，似乎有某种超越思念的执念。）' },
       ] },
     },
@@ -278,7 +285,7 @@ const interviews: Record<GhostId, InterviewScript> = {
       ] },
       B: { text: '杀害你的人有表现出为什么要杀你吗？', lines: [
         { speaker: 'mengpo', text: '你们明明是一起经营事业的伙伴，你死了，对公司的经营应该没有好处。' },
-        { speaker: 'gu', text: '别说您了，我对此也很不解。但我之前隐约听到一点风声......' },
+        { speaker: 'gu', text: '别说您了，我对此也很不解。但我之前隐约听到一点风声……' },
         { speaker: 'mengpo', text: '什么风声？' },
         { speaker: 'gu', text: '他在外的资金链似乎出了问题，背上了大笔债务。' },
         { speaker: 'mengpo', text: '这似乎与你没有关系？' },
@@ -302,13 +309,13 @@ const chapterTwoSummary: StoryLine[] = [
   { speaker: 'mengpo', text: '（小孟婆内心：仅凭这些只言片语，我还无法判断他们究竟隐瞒了什么。虽然这样会辛苦很多，但我必须亲自看看他们的记忆了。）' },
 ];
 
-function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0 }: { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number }) {
+function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0, onlyPerson = null }: { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number; onlyPerson?: GhostId | null }) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLDivElement>(null);
   const direction = useRef(0);
-  const position = useRef(chapterTwo ? 310 : 890);
-  const facing = useRef<'left' | 'right'>(chapterTwo ? 'right' : 'left');
+  const position = useRef(chapterTwo ? 430 : 890);
+  const facing = useRef<'left' | 'right'>('left');
   const nearbyRef = useRef<GhostId | null>(null);
   const speedRef = useRef(speed);
   const blockedRef = useRef(blocked);
@@ -318,10 +325,10 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
   blockedRef.current = blocked;
   callbacks.current = { onTalk };
   const ghostX: Record<GhostId, number> = chapterTwo
-    ? interviewPerson === 'lin' ? { lin: 430, jin: 1080, gu: 1290 }
-      : interviewPerson === 'jin' ? { lin: 90, jin: 690, gu: 1290 }
-        : interviewPerson === 'gu' ? { lin: 90, jin: 300, gu: 1290 }
-          : heardCount === 0 ? { lin: 430, jin: 1080, gu: 1290 }
+    ? interviewPerson === 'lin' ? { lin: 310, jin: 1080, gu: 1290 }
+      : interviewPerson === 'jin' ? { lin: 310, jin: 310, gu: 1290 }
+        : interviewPerson === 'gu' ? { lin: 90, jin: 300, gu: 690 }
+          : heardCount === 0 ? { lin: 310, jin: 1080, gu: 1290 }
             : { lin: 110, jin: 720, gu: 1250 }
     : npcsSpread ? { lin: 760, jin: 610, gu: 460 } : { lin: 755, jin: 620, gu: 480 };
   const allowedPeople = availablePeople ?? ['lin', 'jin', 'gu'];
@@ -351,6 +358,18 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
       player.current.classList.remove('walking');
     }
   }, [playerResetSignal]);
+
+  useEffect(() => {
+    if (!chapterTwo) return;
+    position.current = 430;
+    facing.current = 'left';
+    direction.current = 0;
+    if (player.current) {
+      player.current.style.left = '430px';
+      player.current.style.transform = 'translateX(-50%) scaleX(-1)';
+      player.current.classList.remove('walking');
+    }
+  }, [chapterTwo]);
 
   useEffect(() => {
     const pressed = new Set<string>();
@@ -415,12 +434,12 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
 
   return <>
     <div className="world-viewport" ref={host} aria-label="奈何桥横版场景">
-      <div className={`world-layer${chapterTwo ? ' world-layer-corridor' : ''}`} ref={world} style={{ width: 1400, backgroundColor }}>
+      <div className={`world-layer${chapterTwo ? ' world-layer-corridor' : ''}${onlyPerson ? ' world-layer-corridor-initial' : ''}`} ref={world} style={{ width: 1400, backgroundColor }}>
         {chapterTwo ? <div className="bridge-corridor" /> : <>
           <div className="bridge-upper" />
           <div className="bridge-lower" />
         </>}
-        {people.map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
+        {people.filter((entry) => !onlyPerson || entry.id === onlyPerson).map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
           <img className="ghost-sprite" src={`./art-test/${entry.id}-standing.png`} alt="" draggable={false}/>
         </div>)}
         <div className="world-player" ref={player}>
@@ -431,7 +450,7 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
   </>;
 }
 
-function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', showPortrait = true, showCharacterRoles = true, openingFade = false }: { line: StoryLine; onAdvance: () => void; eyebrow?: string; showPortrait?: boolean; showCharacterRoles?: boolean; openingFade?: boolean }) {
+function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', narratorEyebrow = '忘川', showPortrait = true, showCharacterRoles = true, openingFade = false }: { line: StoryLine; onAdvance: () => void; eyebrow?: string; narratorEyebrow?: string; showPortrait?: boolean; showCharacterRoles?: boolean; openingFade?: boolean }) {
   const voice = voiceMeta[line.speaker];
   const isNarrator = line.speaker === 'narrator';
   const isGhost = line.speaker === 'lin' || line.speaker === 'jin' || line.speaker === 'gu';
@@ -441,7 +460,7 @@ function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', showPortr
     <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
     {showPortrait && !isNarrator && voice.portrait && <img className="vn-bust" src={`./art-test/${voice.portrait}-portrait.png`} alt="" draggable={false}/>}
     <div className="vn-box">
-      <div className="vn-nameplate"><span className="eyebrow">{isNarrator ? '忘川' : eyebrow}</span><strong>{voice.name}</strong>{!isNarrator && (!isGhost || showCharacterRoles) && <small>{voice.role}</small>}</div>
+      <div className="vn-nameplate"><span className="eyebrow">{isNarrator ? narratorEyebrow : eyebrow}</span><strong>{voice.name}</strong>{!isNarrator && (!isGhost || showCharacterRoles) && <small>{voice.role}</small>}</div>
       <p className={`vn-text${textDensity}`}>{line.text}</p>
     </div>
     </div>
@@ -453,7 +472,6 @@ function InterviewQuestionPanel({ personId, onSelect }: { personId: GhostId; onS
   const questions = interviews[personId].questions;
   return <section className="interview-choice-panel" aria-label={`${person.name}的问题选择`}>
     <header className="interview-choice-heading">
-      <small>单次问询 · 选择一个问题</small>
       <h2>你想了解什么？</h2>
     </header>
     <div className="interview-choice-duo">
@@ -471,7 +489,7 @@ function App() {
   const [lastChapter, setLastChapter] = useState<ChapterEntry | null>(() => {
     try {
       const saved = localStorage.getItem(checkpointKey);
-      return chapterEntries.find(([entry]) => entry === saved)?.[0] ?? null;
+      return chapterEntries.find(([entry]) => entry === saved && entry !== 'chapterFive')?.[0] ?? null;
     } catch {
       return null;
     }
@@ -484,9 +502,8 @@ function App() {
   const [prologueIndex, setPrologueIndex] = useState(0);
   const [argumentIndex, setArgumentIndex] = useState(0);
   const [argumentFinished, setArgumentFinished] = useState(false);
-  const [chapterFourWinner, setChapterFourWinner] = useState<GhostId | null>(null);
   const [sceneFade, setSceneFade] = useState<'idle' | 'out' | 'in'>('idle');
-  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending'>('prologue');
+  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo'>('prologue');
   const [chapterOnePlayerReset, setChapterOnePlayerReset] = useState(0);
   const [chapterOneLaunchState, setChapterOneLaunchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const soupRefusalPlayed = useRef(false);
@@ -619,11 +636,12 @@ function App() {
   useEffect(() => {
     const audio = chapterFourBgmRef.current;
     if (!audio) return;
-    const active = phase === 'chapterFour' && (config.audio_music_enabled?.value ?? true);
+    const chapterFourLike = phase === 'chapterFour' || phase === 'linEnding' || phase === 'jinEnding' || phase === 'guEnding';
+    const active = chapterFourLike && (config.audio_music_enabled?.value ?? true);
 
     if (!active) {
       audio.pause();
-      if (phase !== 'chapterFour') audio.currentTime = 0;
+      if (!chapterFourLike) audio.currentTime = 0;
       return;
     }
 
@@ -662,7 +680,7 @@ function App() {
       ? argumentLines[argumentIndex]
       : phase === 'explore' && interviewLine
         ? { speaker: interviewLine.speaker === 'npc' ? speaker! : 'mengpo', text: interviewLine.text }
-        : phase === 'chapterTwo' && chapterTwoStage !== 'walk' && chapterTwoStage !== 'choice'
+        : phase === 'chapterTwo' && chapterTwoStage !== 'sceneReveal' && chapterTwoStage !== 'transition' && chapterTwoStage !== 'walk' && chapterTwoStage !== 'choice'
           ? chapterTwoLine
           : undefined;
 
@@ -693,7 +711,7 @@ function App() {
 
   const openChapter = (entry: ChapterEntry) => {
     setMenuPanel('title');
-    if (entry === 'chapterFive') setChapterFourWinner(null);
+    if (entry === 'chapterFive') return;
     if (entry === 'diary') {
       void beginGame();
       return;
@@ -715,31 +733,36 @@ function App() {
     setChapterTwoPerson(null);
     setChapterTwoLines(chapterTwoIntro);
     setChapterTwoIndex(0);
-    setChapterTwoStage('intro');
+    setChapterTwoStage('sceneReveal');
     setInterviewed([]);
     setInterviewChoices({});
     setPhase('chapterTwo');
+    setSceneFade('in');
   };
 
   const continueToChapterTwo = () => {
     if (soupRefusalPlayed.current) beginChapterTwo();
-    else setPhase('soupRefusal');
+    else {
+      setFadeTarget('chapterTwoOpening');
+      setSceneFade('out');
+    }
   };
 
   const finishSoupRefusal = () => {
     soupRefusalPlayed.current = true;
-    beginChapterTwo();
+    setFadeTarget('chapterTwoIntro');
+    setSceneFade('out');
   };
 
   useEffect(() => {
     if (phase !== 'ending') return;
-    const transitionTimer = window.setTimeout(continueToChapterTwo, 5000);
+    const transitionTimer = window.setTimeout(continueToChapterTwo, 3000);
     return () => window.clearTimeout(transitionTimer);
   }, [phase]);
 
   const startInterview = (id: GhostId) => {
     if (phase !== 'chapterTwo' || chapterTwoStage !== 'walk' || interviewed.includes(id)) return;
-    if (interviewed.length === 0 && id !== 'lin') return;
+    if (id !== chapterTwoAvailablePeople[0]) return;
     setChapterTwoPerson(id);
     setChapterTwoLines(interviews[id].opening);
     setChapterTwoIndex(0);
@@ -762,7 +785,9 @@ function App() {
     }
     if (chapterTwoStage === 'intro') {
       setChapterTwoLines([]);
-      setChapterTwoStage('walk');
+      setChapterTwoStage('transition');
+      setFadeTarget('chapterTwo');
+      setSceneFade('out');
     } else if (chapterTwoStage === 'opening') {
       setChapterTwoLines([]);
       setChapterTwoStage('choice');
@@ -773,14 +798,18 @@ function App() {
     } else if (chapterTwoStage === 'closing' && chapterTwoPerson) {
       const done = [...interviewed, chapterTwoPerson];
       setInterviewed(done);
-      setChapterTwoPerson(null);
       setChapterTwoIndex(0);
       if (done.length === 3) {
+        setChapterTwoPerson(null);
         setChapterTwoLines(chapterTwoSummary);
         setChapterTwoStage('summary');
       } else {
+        const nextPerson = (['lin', 'jin', 'gu'] as GhostId[]).find((id) => !done.includes(id)) ?? null;
+        setChapterTwoPerson(nextPerson);
         setChapterTwoLines([]);
-        setChapterTwoStage('walk');
+        setChapterTwoStage('betweenInterviews');
+        setFadeTarget('chapterTwoWitness');
+        setSceneFade('out');
       }
     } else if (chapterTwoStage === 'summary') {
       setPhase('chapterTwoEnding');
@@ -821,6 +850,17 @@ function App() {
       if (fadeTarget === 'ending') {
         setPhase('ending');
         setSceneFade('idle');
+      } else if (fadeTarget === 'chapterTwoOpening') {
+        setPhase('soupRefusal');
+        setSceneFade('in');
+      } else if (fadeTarget === 'chapterTwoIntro') {
+        beginChapterTwo();
+      } else if (fadeTarget === 'chapterTwoWitness') {
+        setChapterTwoStage('walk');
+        setSceneFade('in');
+      } else if (fadeTarget === 'chapterTwo') {
+        setChapterTwoStage('walk');
+        setSceneFade('in');
       } else if (fadeTarget === 'argument') {
         setArgumentIndex(0);
         setChapterOnePlayerReset((value) => value + 1);
@@ -829,16 +869,17 @@ function App() {
         setPrologueIndex(0);
         setPhase('prologue');
       }
-      if (fadeTarget !== 'ending') setSceneFade('in');
+      if (fadeTarget !== 'ending' && fadeTarget !== 'chapterTwoOpening' && fadeTarget !== 'chapterTwoWitness' && fadeTarget !== 'chapterTwo' && fadeTarget !== 'chapterTwoIntro') setSceneFade('in');
     } else if (sceneFade === 'in') {
+      if (phase === 'chapterTwo' && chapterTwoStage === 'sceneReveal') setChapterTwoStage('intro');
       setSceneFade('idle');
     }
   };
-  const chapterTwoAvailablePeople: GhostId[] = interviewed.length === 0
-    ? ['lin']
-    : (['lin', 'jin', 'gu'] as GhostId[]).filter((id) => !interviewed.includes(id));
+  const chapterTwoAvailablePeople: GhostId[] = (['lin', 'jin', 'gu'] as GhostId[]).filter((id) => !interviewed.includes(id));
+  const chapterTwoVisiblePerson = chapterTwoPerson ?? chapterTwoAvailablePeople[0] ?? null;
   const chapterOneGuideOrder: GhostId[] = ['lin', 'gu', 'jin'];
   const diaryParagraphs = diaryText.split('\n\n').map((paragraph) => Array.from(paragraph));
+  const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition');
 
   return <ChapterSettingsContext.Provider value={{ speed, updateSpeed, returnToTitle: () => setPhase('menu') }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
     <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" autoPlay hidden />
@@ -861,7 +902,31 @@ function App() {
       {menuPanel === 'chapters' && <section className="title-panel" aria-label="章节回顾">
         <h2>章节回顾</h2>
         <div className="title-chapters">
-          {chapterEntries.map(([entry, chapter, name]) => <button key={entry} onClick={() => openChapter(entry)}><small>{chapter}</small>{name}</button>)}
+          {chapterEntries.map(([entry, chapter, name]) => entry === 'chapterFive'
+            ? <div className="title-chapter-hover" key={entry}>
+                <button
+                  type="button"
+                  className="title-chapter-hover-trigger"
+                  aria-haspopup="true"
+                  aria-label="第五章轮回，悬停查看人物入口"
+                  onClick={(event) => event.preventDefault()}
+                >
+                  <small>{chapter}</small>{name}
+                </button>
+                <div className="title-chapter-submenu" role="group" aria-label="第五章人物入口">
+                  {chapterFiveChoices.map((choice) => <button
+                    type="button"
+                    key={choice.id}
+                    onClick={() => {
+                      setMenuPanel('title');
+                      setPhase(choice.id === 'lin' ? 'linEnding' : choice.id === 'jin' ? 'jinEnding' : 'guEnding');
+                    }}
+                  >
+                    <span>{choice.name}——{choice.note}</span>
+                  </button>)}
+                </div>
+              </div>
+            : <button key={entry} onClick={() => openChapter(entry)}><small>{chapter}</small>{name}</button>)}
         </div>
         <button className="title-back" onClick={() => setMenuPanel('title')}>返回主菜单</button>
       </section>}
@@ -899,15 +964,15 @@ function App() {
       </div>
     </section>}
 
-    {(['prologue', 'explore', 'argument', 'chapterTwo'] as Phase[]).includes(phase) && <section className={`explore-screen${phase !== 'chapterTwo' ? ' chapter-one-screen' : ''}`}>
-      <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={phase === 'chapterTwo' ? interviewed.length : heard.length} blocked={phase === 'chapterTwo' ? chapterTwoStage !== 'walk' : phase !== 'explore' || Boolean(speaker) || heard.length === 3 || sceneFade !== 'idle'} npcsSpread={phase === 'chapterTwo' ? true : npcsSpread} onTalk={phase === 'chapterTwo' ? startInterview : startConversation} chapterTwo={phase === 'chapterTwo'} interviewPerson={chapterTwoPerson} availablePeople={phase === 'chapterTwo' ? chapterTwoStage === 'walk' ? chapterTwoAvailablePeople : [] : undefined} playerResetSignal={chapterOnePlayerReset}/>
+    {(['prologue', 'explore', 'argument', 'chapterTwo'] as Phase[]).includes(phase) && <section className={`explore-screen${chapterTwoInFirstScene || phase !== 'chapterTwo' ? ' chapter-one-screen' : ''}`}>
+      <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={phase === 'chapterTwo' ? interviewed.length : heard.length} blocked={phase === 'chapterTwo' ? chapterTwoStage !== 'walk' : phase !== 'explore' || Boolean(speaker) || heard.length === 3 || sceneFade !== 'idle'} npcsSpread={phase === 'chapterTwo' ? true : npcsSpread} onTalk={phase === 'chapterTwo' ? startInterview : startConversation} chapterTwo={phase === 'chapterTwo' && !chapterTwoInFirstScene} interviewPerson={chapterTwoPerson} availablePeople={phase === 'chapterTwo' ? chapterTwoStage === 'walk' ? chapterTwoAvailablePeople : [] : undefined} playerResetSignal={chapterOnePlayerReset} onlyPerson={phase === 'chapterTwo' && !chapterTwoInFirstScene ? chapterTwoVisiblePerson : null}/>
       {phase !== 'chapterTwo' && <TaskGuide ready={phase === 'explore' && !speaker && sceneFade === 'idle'} key="chapter-one" eyebrow="本章目标" title="听听三位亡魂的故事" description="请和林秀、顾沉、金万山分别对话，了解他们的人生经历。" items={chapterOneGuideOrder.map((id) => people.find((person) => person.id === id)!).map((person) => ({
         id: person.id,
         label: person.name,
         complete: heard.includes(person.id),
         detail: heard.includes(person.id) ? '已了解' : '待交谈',
       }))}/>}
-      {phase === 'chapterTwo' && <TaskGuide ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="第二章目标" title="逐一了解他们的执念" description={interviewed.length === 0 ? '先与林秀单独谈谈。每个人只能选择一个问题。' : '继续询问金万山与顾沉，每人只能选择一个问题的答案。'} items={people.map((person) => {
+      {phase === 'chapterTwo' && <TaskGuide ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="本章目标" title="逐一了解他们的执念" description={interviewed.length === 0 ? '先与林秀单独谈谈。每个人只能选择一个问题。' : '继续询问金万山与顾沉，每人只能选择一个问题的答案。'} items={people.map((person) => {
         const selected = interviewChoices[person.id];
         return {
           id: person.id,
@@ -916,30 +981,29 @@ function App() {
           detail: selected ? `问题 ${selected}` : interviewed.includes(person.id) ? '已询问' : '待询问',
         };
       })}/>}
-      {phase === 'chapterTwo' && chapterTwoStage === 'summary' && <aside className="chapter-two-scoreboard"><span className="eyebrow">第二章 · 问询记录</span><strong>三人的回答</strong><ul>{people.map((person) => <li key={person.id}><b>{person.name}</b><span>已询问问题 {interviewChoices[person.id]}</span></li>)}</ul><small>他们已经说出了各自的执念</small></aside>}
+      {phase === 'chapterTwo' && chapterTwoStage === 'summary' && <aside className="chapter-two-scoreboard"><span className="eyebrow">问询记录</span><strong>三人的回答</strong><ul>{people.map((person) => <li key={person.id}><b>{person.name}</b><span>已询问问题 {interviewChoices[person.id]}</span></li>)}</ul><small>他们已经说出了各自的执念</small></aside>}
       {phase === 'chapterTwo' && chapterTwoStage === 'choice' && chapterTwoPerson && <InterviewQuestionPanel personId={chapterTwoPerson} onSelect={chooseInterviewQuestion}/>}
-      {phase === 'prologue' && activeLine && (prologueIndex > 0 || sceneFade === 'idle') && <VisualNovelDialogue key={`prologue-${prologueIndex}`} line={activeLine} onAdvance={advanceStory} showCharacterRoles={false} openingFade={prologueIndex === 0}/>}
-      {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue key={`explore-${speaker}-${dialoguePage}`} line={activeLine} onAdvance={advanceStory} showCharacterRoles={false}/>}
-      {phase === 'argument' && !argumentFinished && activeLine && sceneFade === 'idle' && <VisualNovelDialogue key={`argument-${argumentIndex}`} line={activeLine} onAdvance={advanceStory} openingFade={activeLine.openingFade}/>}
-      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} eyebrow={chapterTwoStage === 'summary' ? '第二章 · 小孟婆的判断' : '引魂廊 · 单独问询'}/>}
+      {phase === 'prologue' && activeLine && (prologueIndex > 0 || sceneFade === 'idle') && <VisualNovelDialogue key={`prologue-${prologueIndex}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false} openingFade={prologueIndex === 0}/>}
+      {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue key={`explore-${speaker}-${dialoguePage}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false}/>}
+      {phase === 'argument' && !argumentFinished && activeLine && sceneFade === 'idle' && <VisualNovelDialogue key={`argument-${argumentIndex}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" openingFade={activeLine.openingFade}/>}
+      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} openingFade={chapterTwoStage === 'intro' && chapterTwoIndex === 0} eyebrow={chapterTwoInFirstScene ? '奈何桥' : '引魂廊'}/>}
     </section>}
 
-    {phase === 'ending' && <section className="chapter-end chapter-one-ending"><EndSeal/><h2>第一章终了</h2><span className="end-rule"/></section>}
+    {phase === 'ending' && <section className="chapter-end chapter-one-ending">
+      <EndSeal/>
+      <h2>第一章终了</h2>
+      <span className="end-rule"/>
+      <p className="chapter-one-ending-note">不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。</p>
+    </section>}
     {phase === 'chapterTwoEnding' && <section className="chapter-end"><EndSeal/><h2>第二章终了</h2><span className="end-rule"/></section>}
-    {phase === 'soupRefusal' && <SoupRefusalCutscene onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="第二章 · 执念" showPortrait={false}/>}/>}
+    {phase === 'soupRefusal' && <SoupRefusalCutscene active={sceneFade === 'idle'} onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="奈何桥" showPortrait={false}/>}/>}
     {phase === 'chapterFour' && <ChapterFour
-      onExit={() => setPhase('menu')}
-      onContinue={(winner) => {
-        setChapterFourWinner(winner);
-        setPhase('chapterFive');
-      }}
+      onContinue={(winner) => setPhase(winner === 'lin' ? 'linEnding' : winner === 'jin' ? 'jinEnding' : 'guEnding')}
       walkSpeed={config.chapter_four_walk_speed?.value ?? 100}
     />}
-    {phase === 'chapterFive' && <ChapterFiveEntry
-      onExit={() => setPhase('menu')}
-      initialWinner={chapterFourWinner}
-      autoStart={Boolean(chapterFourWinner)}
-    />}
+    {phase === 'linEnding' && <LinEndingChapter onExit={() => setPhase('menu')}/>}
+    {phase === 'jinEnding' && <JinEndingChapter onExit={() => setPhase('menu')}/>}
+    {phase === 'guEnding' && <GuEndingChapter onExit={() => setPhase('menu')}/>}
     {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')}/>}
     {phase === 'linMemory' && <LinMemoryChapter onExit={() => setPhase('menu')} chaseSpeed={config.lin_chase_speed?.value ?? 90}/>}
     {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} settings={{
@@ -948,7 +1012,6 @@ function App() {
       earlyInterval: config.gu_early_shake_interval?.value ?? 2.5,
       earlyStrength: config.gu_early_shake_strength?.value ?? 12,
     }}/>}
-    {phase === 'chapterTwo' && <div className="chapter-two-fade" aria-hidden="true"/>}
     {sceneFade !== 'idle' && <div className={`scene-mask scene-mask-${sceneFade} scene-mask-target-${fadeTarget}`} aria-hidden="true" onAnimationEnd={completeSceneMask}/>}
   </main></ChapterSettingsContext.Provider>;
 }

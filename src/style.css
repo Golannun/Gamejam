@@ -156,6 +156,7 @@ button { cursor: pointer; }
 .world-layer-corridor { --corridor-ground: 112px; }
 .world-layer-corridor :is(.world-player, .world-ghost) { bottom: var(--corridor-ground); }
 .world-ghost { width: calc(var(--actor-height) * .65); transition: left .85s cubic-bezier(.18,.76,.25,1); }
+.world-layer-corridor-initial .world-ghost { transition: none; }
 .world-ghost { isolation: isolate; }
 .ghost-lin { height: calc(var(--actor-height) * .93); }
 .ghost-jin { height: calc(var(--actor-height) * 1.06); }
@@ -181,13 +182,12 @@ button { cursor: pointer; }
 .interview-choice-heading { margin: 0 8% clamp(5px, .8vh, 9px); text-align: center; filter: drop-shadow(0 2px 5px #070608d9); }
 .interview-choice-heading > small { color: #d0b98f; font-size: clamp(8px, 1.15vw, 10px); letter-spacing: .18em; }
 .interview-choice-heading h2 { margin: 3px 0 0; color: #f0e7d6; font: 500 clamp(18px, 2.6vw, 29px) 'Songti SC', serif; letter-spacing: .08em; }
-.interview-choice-duo { position: relative; width: 100%; aspect-ratio: 4 / 3; padding: 5.7% 10.5% 5.1%; display: grid; grid-template-rows: 1fr 1fr; background-color: transparent; background-image: url('../public/ui/chapter-two-dual-choice.png'); background-repeat: no-repeat; background-position: center; background-size: 100% 100%; filter: drop-shadow(0 16px 30px #030304ad); container-type: size; }
-.interview-choice-duo > button { position: relative; width: 100%; min-height: 0; margin: 0; padding: 0 clamp(18px, 4.2cqw, 44px) 0 clamp(38px, 7.6cqw, 70px); display: grid; grid-template-columns: clamp(23px, 3.6cqw, 38px) minmax(0, 1fr) auto; align-items: center; gap: clamp(9px, 2cqw, 20px); border: 0; background: transparent; color: var(--ink); text-align: left; text-shadow: 0 1px 3px #050506e6; }
+.interview-choice-duo { position: relative; width: 100%; display: grid; grid-template-columns: 1fr; gap: clamp(8px, 1.4vh, 13px); background: none; filter: none; }
+.interview-choice-duo > button { position: relative; width: 100%; min-height: clamp(54px, 8vh, 66px); margin: 0; padding: 9px 16px; display: grid; grid-template-columns: clamp(28px, 3.5vw, 40px) minmax(0, 1fr); align-items: center; gap: clamp(9px, 1.6vw, 18px); border: 1px solid #bda77d73; background: #070708f2; color: var(--ink); text-align: left; text-shadow: none; }
 .interview-choice-duo > button:hover,
-.interview-choice-duo > button:focus-visible { outline: 0; background: transparent; filter: brightness(1.14); }
-.interview-choice-duo > button b { color: #d9c18f; font: 500 clamp(13px, 2.25cqw, 20px) 'Songti SC', serif; }
-.interview-choice-duo > button span { color: #f0e9dd; font: clamp(10px, 1.9cqw, 17px)/1.55 'Songti SC', serif; }
-.interview-choice-duo > button i { align-self: end; padding-bottom: 8%; color: #bcae92; font-size: clamp(8px, 1.4cqw, 12px); font-style: normal; white-space: nowrap; }
+.interview-choice-duo > button:focus-visible { outline: 1px solid #e0c594; outline-offset: 2px; background: #111013f2; }
+.interview-choice-duo > button b { color: #d9c18f; font: 500 clamp(13px, 1.6vw, 18px) var(--dialogue-kai, 'Game Dialogue Kai', 'KaiTi', serif); }
+.interview-choice-duo > button span { color: #f0e9dd; font: 400 clamp(11px, 1.4vw, 17px)/1.55 var(--dialogue-kai, 'Game Dialogue Kai', 'KaiTi', serif); }
 .chapter-two-scoreboard { position: absolute; z-index: 4; top: 72px; right: 18px; width: min(270px, 28vw); padding: 13px 15px 11px; border: 1px solid #ffffff28; background: #17161de8; box-shadow: 0 6px 24px #0003; }
 .chapter-two-scoreboard > .eyebrow { font-size: 8px; }
 .chapter-two-scoreboard > strong { display: block; margin: 7px 0 5px; font: 500 14px 'Songti SC', 'SimSun', serif; }
@@ -259,12 +259,11 @@ button { cursor: pointer; }
 .ending-page .text-back { margin-top: 5px; }
 .chapter-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #050507; background-image: linear-gradient(180deg, #08090bb8, #08090b66 45%, #050507d9), var(--diary-backdrop-image); background-size: cover; background-position: center; color: #d7cbb1; }
 .chapter-one-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
+.chapter-one-ending-note { width: min(720px, 72%); margin: clamp(18px, 3.2vh, 30px) 0 0; color: #c5b79f; font: 500 clamp(14px, 1.35vw, 19px)/1.75 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .08em; text-align: center; }
 @keyframes chapter-one-ending-in { from { opacity: 0; } to { opacity: 1; } }
 .end-seal { width: 44px; height: 44px; margin-bottom: 17px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 11px/1 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: horizontal-tb; }
 .chapter-end h2 { margin: 0; color: #dfd3b9; font: 500 clamp(28px, 4vw, 44px) 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .3em; text-indent: .3em; }
 .end-rule { width: min(150px, 24vw); height: 1px; margin-top: 21px; background: #a9967050; }
-.chapter-two-fade { position: absolute; z-index: 30; inset: 0; pointer-events: none; background: #000; animation: chapter-two-reveal var(--mask-motion-duration) var(--mask-motion-ease) both; }
-@keyframes chapter-two-reveal { from { opacity: 1; } to { opacity: 0; } }
 .scene-mask { position: absolute; z-index: 40; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 46%, #111116 0, #050507 72%); }
 .scene-mask-out { animation: scene-mask-close var(--mask-motion-duration) var(--mask-motion-ease) both; }
 .scene-mask-in { animation: scene-mask-open var(--mask-motion-duration) var(--mask-motion-ease) both; }
