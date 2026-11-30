@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
+import EndingImageSequence from './EndingImageSequence';
 import '../chapterFour/chapterFour.css';
 import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'mengpo' | 'narrator' | GhostId;
-type Stage = 'bridgeDialogue' | 'servingDialogue' | 'jinResistDialogue' | 'afterlifeDialogue' | 'ending';
+type Stage = 'bridgeDialogue' | 'guImage' | 'servingDialogue' | 'linImage'
+  | 'jinResistDialogue' | 'jinImage' | 'afterlifeDialogue' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -95,17 +97,20 @@ export default function GuEndingChapter() {
     }
     if (stage === 'bridgeDialogue') {
       setDialogueIndex(0);
-      setStage('servingDialogue');
+      setStage('guImage');
     } else if (stage === 'servingDialogue') {
       setDialogueIndex(0);
-      setStage('jinResistDialogue');
+      setStage('linImage');
     } else if (stage === 'jinResistDialogue') {
       setDialogueIndex(0);
-      setStage('afterlifeDialogue');
+      setStage('jinImage');
     } else if (stage === 'afterlifeDialogue') {
       setStage('ending');
     }
   };
+
+  const showDialogue = stage === 'bridgeDialogue' || stage === 'servingDialogue'
+    || stage === 'jinResistDialogue' || stage === 'afterlifeDialogue';
 
   return <section className={`cfour-chapter cfour-stage-${stage} cfour-gu-ending cfive-no-fade`} aria-label="第五章 · 顾沉结局">
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
@@ -125,10 +130,40 @@ export default function GuEndingChapter() {
       </div>
     </div>
 
-    {stage !== 'ending' && <DialoguePanel
+    {showDialogue && <DialoguePanel
       line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
       openingFade={false}
+    />}
+
+    {stage === 'guImage' && <EndingImageSequence
+      key="gu-ending-opening"
+      src="./chapter-five/gu-opening.png"
+      alt="顾沉得知自己被选中保留记忆，神情复杂"
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('servingDialogue');
+      }}
+    />}
+
+    {stage === 'linImage' && <EndingImageSequence
+      key="gu-ending-lin-grief"
+      src="./chapter-five/jin-lin-grief.jpg"
+      alt="林秀含泪看着女儿的旧照片和孟婆汤"
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('jinResistDialogue');
+      }}
+    />}
+
+    {stage === 'jinImage' && <EndingImageSequence
+      key="gu-ending-jin-resist"
+      src="./chapter-five/jin-ending.png"
+      alt="金万山伸手拒绝喝下孟婆汤"
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('afterlifeDialogue');
+      }}
     />}
 
     {stage === 'ending' && <div className="cfour-ending-mask is-visible" aria-hidden="true"/>}
