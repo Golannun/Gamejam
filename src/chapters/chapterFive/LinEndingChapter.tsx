@@ -7,7 +7,8 @@ import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'mengpo' | 'narrator' | GhostId;
-type Stage = 'dialogue' | 'linImage' | 'postLinDialogue' | 'jinImage' | 'guDialogue' | 'guImage' | 'ending';
+type Stage = 'dialogue' | 'linImage' | 'postLinDialogue' | 'jinImage' | 'guDialogue' | 'guImage'
+  | 'epilogueDialogue' | 'epilogueImage1' | 'epilogueImage2' | 'epilogueImage3' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -48,6 +49,11 @@ const guDialogueLines: Line[] = [
   { speaker: 'gu', text: '（顾沉饮下孟婆汤，面上复杂的情绪逐渐褪去了。）' },
 ];
 
+const epilogueLines: Line[] = [
+  { speaker: 'narrator', text: '林秀带着前世的记忆转世。她终于不再被沉重的过往束缚，也幸而不曾忘记自己所爱之人。' },
+  { speaker: 'narrator', text: '这一世，她只能从头开始寻找，但她最不缺少的便是忍耐的能力。' },
+];
+
 function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance: () => void; openingFade: boolean }) {
   const speaker = cast[line.speaker];
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
@@ -76,7 +82,9 @@ export default function LinEndingChapter() {
       ? postLinDialogueLines
       : stage === 'guDialogue'
         ? guDialogueLines
-        : [];
+        : stage === 'epilogueDialogue'
+          ? epilogueLines
+          : [];
 
   const advanceDialogue = () => {
     if (dialogueIndex < currentLines.length - 1) {
@@ -86,6 +94,7 @@ export default function LinEndingChapter() {
     if (stage === 'dialogue') setStage('linImage');
     else if (stage === 'postLinDialogue') setStage('jinImage');
     else if (stage === 'guDialogue') setStage('guImage');
+    else if (stage === 'epilogueDialogue') setStage('epilogueImage1');
   };
 
   return <section className={`cfour-chapter cfour-stage-${stage} cfour-lin-ending cfive-no-fade`} aria-label="第五章 · 林秀结局">
@@ -113,6 +122,7 @@ export default function LinEndingChapter() {
     />}
 
     {stage === 'linImage' && <EndingImageSequence
+      key="lin-ending-reaction"
       src="./chapter-five/lin-ending.png"
       alt="林秀紧紧攥着女儿的旧照片，眼含泪花"
       onComplete={() => {
@@ -122,6 +132,7 @@ export default function LinEndingChapter() {
     />}
 
     {stage === 'jinImage' && <EndingImageSequence
+      key="lin-ending-jin-drink"
       src="./chapter-five/jin-ending.png"
       alt="金万山拒绝喝下孟婆汤"
       onComplete={() => {
@@ -131,8 +142,41 @@ export default function LinEndingChapter() {
     />}
 
     {stage === 'guImage' && <EndingImageSequence
+      key="lin-ending-gu-drink"
       src="./chapter-five/gu-ending.png"
       alt="顾沉端着孟婆汤，神情复杂"
+      onComplete={() => {
+        setDialogueIndex(0);
+        setStage('epilogueDialogue');
+      }}
+    />}
+
+    {stage === 'epilogueDialogue' && <div className="cfive-white-scene" aria-hidden="true"/>}
+
+    {stage === 'epilogueDialogue' && <DialoguePanel
+      line={currentLines[dialogueIndex]}
+      onAdvance={advanceDialogue}
+      openingFade={false}
+    />}
+
+    {stage === 'epilogueImage1' && <EndingImageSequence
+      key="lin-epilogue-1"
+      src="./chapter-five/lin-epilogue-1.png"
+      alt="转世后的林秀在桌前查看寻人资料"
+      onComplete={() => setStage('epilogueImage2')}
+    />}
+
+    {stage === 'epilogueImage2' && <EndingImageSequence
+      key="lin-epilogue-2"
+      src="./chapter-five/lin-epilogue-2.png"
+      alt="报纸上刊登着林秀老去的寻亲照片"
+      onComplete={() => setStage('epilogueImage3')}
+    />}
+
+    {stage === 'epilogueImage3' && <EndingImageSequence
+      key="lin-epilogue-3"
+      src="./chapter-five/lin-epilogue-3.png"
+      alt="一双手捧着林秀老去的寻亲照片"
       onComplete={() => setStage('ending')}
     />}
 
