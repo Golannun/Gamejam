@@ -3,7 +3,7 @@ import { createContext, useContext, useId, useRef, useState } from 'react';
 type ChapterSettings = {
   speed: number;
   updateSpeed: (speed: number) => void;
-  returnToTitle: () => void;
+  returnToMainMenu: () => void;
 };
 
 export const ChapterSettingsContext = createContext<ChapterSettings | null>(null);
@@ -71,8 +71,8 @@ export default function TaskGuide({ eyebrow, title, description, items, ready }:
         <button type="button" className="chapter-settings__paper" onClick={() => settingsDialog.current?.close()}>返回游戏</button>
         <button type="button" className="chapter-settings__paper" onClick={() => {
           settingsDialog.current?.close();
-          settings.returnToTitle();
-        }}>返回标题</button>
+          settings.returnToMainMenu();
+        }}>返回主菜单</button>
       </div>
     </dialog>}
   </div>;

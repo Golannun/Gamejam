@@ -121,6 +121,20 @@
   padding-inline-start: clamp(18px, 5vw, 65px);
 }
 
+.app .vn-dialogue.is-no-portrait > .vn-box {
+  padding-inline: clamp(18px, 5vw, 65px);
+}
+
+.app .vn-dialogue.is-no-portrait .vn-nameplate {
+  justify-content: flex-end;
+}
+
+.app .vn-dialogue.is-no-portrait .vn-text {
+  width: 100%;
+  max-width: none;
+  text-align: right;
+}
+
 .app .gu-dialogue.voice-narrator .gu-dialogue-box {
   padding-inline-start: clamp(14px, 5vw, 65px);
 }

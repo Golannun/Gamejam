@@ -460,7 +460,7 @@ function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', narratorE
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance}/>
-    <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
+    <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${!showPortrait ? ' is-no-portrait' : ''}${openingFade ? ' is-opening-line' : ''}`}>
     {showPortrait && !isNarrator && voice.portrait && <img className="vn-bust" src={`./art-test/${voice.portrait}-portrait.png`} alt="" draggable={false}/>}
     <div className="vn-box">
       <div className="vn-nameplate"><span className="eyebrow">{isNarrator ? narratorEyebrow : eyebrow}</span><strong>{voice.name}</strong>{!isNarrator && (!isGhost || showCharacterRoles) && <small>{voice.role}</small>}</div>
@@ -588,6 +588,18 @@ function App() {
     if (!audio) return;
     if (audio.readyState === 0) audio.load();
     void audio.play().catch((error) => console.warn('[BGM] menu playback failed', error));
+  };
+
+  const returnToMainMenu = () => {
+    setMenuPanel('title');
+    const audio = menuBgmRef.current;
+    if (audio && (config.audio_music_enabled?.value ?? true)) {
+      audio.pause();
+      audio.currentTime = 0;
+      if (audio.readyState === 0) audio.load();
+      void audio.play().catch((error) => console.warn('[BGM] menu playback failed', error));
+    }
+    setPhase('menu');
   };
 
   useEffect(() => {
@@ -895,7 +907,7 @@ function App() {
   const chapterOneGuideOrder: GhostId[] = ['lin', 'gu', 'jin'];
   const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition' || chapterTwoStage === 'summary');
 
-  return <ChapterSettingsContext.Provider value={{ speed, updateSpeed, returnToTitle: () => setPhase('menu') }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
+  return <ChapterSettingsContext.Provider value={{ speed, updateSpeed, returnToMainMenu }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
     <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" autoPlay hidden />
     <audio ref={chapterOneBgmRef} src={chapterOneBgmSrc} loop preload="auto" hidden />
     <audio ref={chapterTwoBgmRef} src={chapterTwoBgmSrc} loop preload="auto" hidden />
