@@ -524,10 +524,9 @@ function App() {
   useEffect(() => {
     if (phase !== 'chapterOneOpening') return;
     const timer = window.setTimeout(() => {
-      setPrologueIndex(0);
-      setSceneFade('in');
-      setPhase('prologue');
-    }, 3600);
+      setFadeTarget('prologue');
+      setSceneFade('out');
+    }, 2700);
     return () => window.clearTimeout(timer);
   }, [phase]);
   const menuBgmSrc = config.bgm_main?.value ?? './audio/main-menu-loop.mp3';
@@ -952,8 +951,8 @@ function App() {
       </section>}
       {chapterOneLaunchState !== 'idle' && <section className={`chapter-one-loader is-${chapterOneLaunchState}`} role="status" aria-live="polite">
         <span className="chapter-one-loader-mark" aria-hidden="true"/>
-        <strong>{chapterOneLaunchState === 'error' ? '手记载入失败' : '正在展开手记'}</strong>
-        <p>{chapterOneLaunchState === 'error' ? '第一章资源未能完成加载。' : '正在加载第一幕场景、人物与纸张。'}</p>
+        <strong>{chapterOneLaunchState === 'error' ? '第一章载入失败' : '正在展开第一幕'}</strong>
+        <p>{chapterOneLaunchState === 'error' ? '第一章资源未能完成加载。' : '正在加载第一幕场景与人物。'}</p>
         {chapterOneLaunchState === 'error' && <button onClick={() => { void beginGame(); }}>重新加载</button>}
       </section>}
     </section>}

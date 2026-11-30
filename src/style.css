@@ -303,12 +303,11 @@ button { cursor: pointer; }
   font-synthesis: weight;
   -webkit-text-stroke: 0.035em currentColor;
   letter-spacing: .12em;
-  animation: chapter-one-opening-reveal 3.6s ease-in-out both;
+  animation: chapter-one-opening-reveal var(--mask-motion-duration) var(--mask-motion-ease) both;
 }
 @keyframes chapter-one-opening-reveal {
-  0%, 9% { opacity: 0; }
-  33%, 77% { opacity: 1; }
-  100% { opacity: 0; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chapter-one-opening p { animation: none; }
