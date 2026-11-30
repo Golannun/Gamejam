@@ -340,12 +340,6 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
           </div>
         </div>
         <header className="jin-hud"><button className="jin-back" onClick={onExit}>← 返回章节</button><button className="jin-bag-button" onClick={() => setInventoryOpen(true)}>背包 <b>{inventory.length}</b></button></header>
-        {!leaveOptions && <TaskGuide eyebrow="调查线索" title={scene === 'home' ? '他为何走上邪术之路？' : '仪式背后还有什么代价？'} description={scene === 'home' ? '调查屋内三处物件，开启通往山洞的路。' : '调查祭坛、刻痕与名册，还原契约真相。'} items={currentProps.map((prop) => ({
-          id: prop.id,
-          label: prop.label,
-          complete: examined.includes(prop.id),
-          detail: examined.includes(prop.id) ? '已调查' : '待调查',
-        }))}/>}
         {!leaveOptions && <div className="jin-hint">方向键 / WASD 逐格移动　·　E 调查　·　I 背包</div>}
         <div className="jin-controls">{(['left', 'up', 'down', 'right'] as const).map((dir) => {
           const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
@@ -363,6 +357,13 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
         {!activeLine && !bridgeFinished && <section className="bridge-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你会如何回应金万山？</h2><button onClick={() => chooseResponse(1)}><b>质问他</b><span>你明明知道会伤害无辜的人，却还是一次次献祭。</span></button><button onClick={() => chooseResponse(2)}><b>理解他的恐惧</b><span>你害怕契约惩罚，我能理解；但不能把别人的性命交出去。</span></button></section>}
         {bridgeFinished && <section className="bridge-finished"><small>金万山 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><button onClick={onExit}>返回章节选择</button></section>}
       </>}
+
+      <TaskGuide ready={!introActive && !activeLine} eyebrow="调查线索"
+        title={scene === 'home' ? '他为何走上邪术之路？' : scene === 'cave' ? '仪式背后还有什么代价？' : '回应金万山'}
+        description={scene === 'home' ? '调查屋内三处物件，开启通往山洞的路。' : scene === 'cave' ? '调查祭坛、刻痕与名册，还原契约真相。' : '听完他的回应，作出自己的选择。'}
+        items={scene === 'bridge' ? [{ id: 'response', label: '回应金万山', complete: bridgeFinished }] : currentProps.map((prop) => ({
+          id: prop.id, label: prop.label, complete: examined.includes(prop.id), detail: examined.includes(prop.id) ? '已调查' : '待调查',
+        }))}/>
 
       {scene === 'cave' && leaveOptions && !activeLine && <aside className="jin-departure-options"><small>调查完成</small><strong>接下来要？</strong><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回去了</span></button><button onClick={() => chooseDeparture(false)}><b>再调查一下</b><span>还是再调查一下吧</span></button></aside>}
 

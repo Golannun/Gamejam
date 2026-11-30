@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
+import TaskGuide from '../../components/TaskGuide';
 import './chapterFour.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
@@ -112,6 +113,11 @@ export default function ChapterFour({ onExit, onContinue }: { onExit: () => void
     </div>
 
     {stage === 'reveal' && <div className="cfour-scene-reveal" aria-hidden="true" onAnimationEnd={() => setStage('dialogue')}/>}
+
+    <TaskGuide ready={stage === 'choice'} eyebrow="第四章目标" title="裁定谁能保留前世记忆" description="听完奈何桥上的交谈，然后选出一位保留记忆的亡魂。" items={[
+      { id: 'listen', label: '听完奈何桥上的交谈', complete: stage !== 'reveal' && stage !== 'dialogue', detail: stage === 'reveal' || stage === 'dialogue' ? '待听完' : '已听完' },
+      { id: 'verdict', label: '作出最终裁定', complete: winner !== null, detail: winner ? '已裁定' : '待裁定' },
+    ]}/>
 
     {stage === 'dialogue' && <DialoguePanel line={dialogueLines[dialogueIndex]} onAdvance={advanceDialogue} openingFade={dialogueIndex === 0}/>}
 

@@ -92,19 +92,45 @@ button { cursor: pointer; }
 .intro-screen .text-back { margin: 10px auto 0; }
 
 /* Typewritten diary */
-.diary-screen { position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(10px, 2.2vh, 24px); background-color: #090a0d; background-image: linear-gradient(90deg, #090a0dcc, #090a0d22 24% 76%, #090a0dcc), linear-gradient(0deg, #090a0d73, transparent 28%, #090a0d33), var(--diary-backdrop-image); background-size: cover; background-position: center; }
-.diary-sheet { position: relative; isolation: isolate; width: min(90vw, 66dvh, 700px); aspect-ratio: 3 / 4; padding: 5.1% 9.8% 7.1%; display: flex; flex-direction: column; border: 0; background: none; box-shadow: none; container-type: size; }
-.diary-sheet::before { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; background-image: linear-gradient(180deg, #15141414, #11101238), var(--diary-paper-image); background-size: 100% 100%; background-repeat: no-repeat; mix-blend-mode: lighten; }
+.diary-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  --diary-screen-gap: calc(clamp(12px, 4dvh, 32px) + min(25px, 7dvh) + min(30px, 8dvh));
+  padding: var(--diary-screen-gap) 8px;
+  background: #000;
+}
+.diary-sheet {
+  --diary-width: min(90vw, calc((100dvh - 2 * var(--diary-screen-gap)) * .75), 700px);
+  position: relative;
+  isolation: isolate;
+  width: var(--diary-width);
+  aspect-ratio: 3 / 4;
+  padding: calc(var(--diary-width) * .075) calc(var(--diary-width) * .08);
+  display: flex;
+  flex-direction: column;
+  container-type: size;
+}
+.diary-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--diary-paper-image) center / 100% 100% no-repeat;
+}
 .diary-sheet > * { position: relative; z-index: 1; }
-.diary-heading { display: flex; align-items: baseline; padding-bottom: clamp(3px, .8cqh, 8px); color: #d2c09f; font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .16em; }
-.diary-title { font-size: clamp(14px, 3.3cqw, 24px); line-height: 1.2; }
-.diary-copy { flex: 1; min-height: 0; padding: clamp(10px, 3.1cqh, 30px) 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; color: #ece2cc; font: 500 clamp(14px, 3.7cqw, 28px)/1.7 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .035em; text-shadow: 0 1px 2px #08090999; }
-.diary-copy.complete { justify-content: space-between; }
+.diary-heading { display: flex; align-items: baseline; color: #592a21; font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .16em; }
+.diary-title { font-size: clamp(23px, calc(3.7cqw + 9px), 36px); line-height: 1.2; }
+.diary-copy { flex: 1; min-height: 0; padding: clamp(7px, 1.8cqh, 16px) 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(4px, 1.35cqh, 13px); color: #201910; font: 500 clamp(16px, calc(min(90vw, 70dvh, 700px) * .03034 + 2px), 30px)/1.6 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .035em; }
+.diary-unrevealed { visibility: hidden; }
+.diary-caret-anchor { position: relative; }
+.diary-caret-anchor .diary-caret { position: absolute; left: 0; top: .15em; pointer-events: none; }
 .diary-copy > p { margin: 0; }
 .diary-caret { display: inline-block; width: 8px; height: 1em; margin-left: 2px; vertical-align: -.15em; background: var(--accent); animation: caret-blink .8s steps(2, start) infinite; }
 @keyframes caret-blink { to { visibility: hidden; } }
 .diary-footer { min-height: clamp(28px, 4.4cqh, 44px); padding-top: clamp(5px, 1.1cqh, 10px); display: flex; justify-content: flex-end; align-items: center; }
-.diary-auto-note { color: #d6c5a6; font: clamp(9px, 1.55cqw, 13px) 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .18em; opacity: 0; transform: translateY(3px); transition: opacity .4s ease, transform .4s ease; }
+.diary-auto-note { color: #302318; font: clamp(11px, calc(min(90vw, 70dvh, 700px) * .01271 + 2px), 15px) 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .18em; opacity: 0; transform: translateY(3px); transition: opacity .4s ease, transform .4s ease; }
 .diary-auto-note.visible { opacity: .78; transform: translateY(0); }
 
 /* Walkable bridge scene */
@@ -300,4 +326,31 @@ button { cursor: pointer; }
   .menu-actions { gap: 3px; }
   .quiet-button { min-height: 30px; }
   .menu-controls { margin-top: 7px; font-size: 7px; }
+}
+
+.chapter-one-opening {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #000;
+  color: #b3382c;
+  text-align: center;
+}
+.chapter-one-opening p {
+  margin: 0;
+  font: 900 clamp(19px, 3.1vw, 45px)/1.65 'Songti SC', SimSun, serif;
+  font-synthesis: weight;
+  -webkit-text-stroke: 0.035em currentColor;
+  letter-spacing: .12em;
+  animation: chapter-one-opening-reveal 3.6s ease-in-out both;
+}
+@keyframes chapter-one-opening-reveal {
+  0%, 9% { opacity: 0; }
+  33%, 77% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-one-opening p { animation: none; }
 }

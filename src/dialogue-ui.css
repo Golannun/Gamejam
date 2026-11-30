@@ -37,6 +37,36 @@
   font-family: var(--dialogue-kai);
 }
 
+.app :is(.vn-dialogue, .gu-dialogue) {
+  inset-inline: 0;
+  bottom: 0;
+  width: auto;
+}
+
+.app :is(.vn-dialogue, .gu-dialogue) {
+  --portrait-frame-width: min(100vw, calc(100dvh * 16 / 9));
+  --portrait-frame-height: min(100dvh, 56.25vw);
+  --dialogue-portrait-width: min(340px, calc(var(--portrait-frame-width) * .26));
+  --dialogue-portrait-height: min(552px, calc(var(--portrait-frame-height) * .655));
+  --dialogue-text-inset: max(calc(var(--dialogue-portrait-width) + 12px), min(380px, calc(var(--portrait-frame-width) * .29)));
+}
+
+.app :is(.vn-dialogue, .gu-dialogue) > img.vn-bust {
+  width: var(--dialogue-portrait-width);
+  height: var(--dialogue-portrait-height);
+}
+
+.app .gu-dialogue.voice-friend {
+  --friend-bust-width: min(476px, calc(var(--portrait-frame-width) * .364));
+}
+
+.app :is(.vn-box, .gu-dialogue-box) {
+  padding-top: 41px;
+  background: linear-gradient(to bottom, transparent, #171615cc 24px, #141312cc);
+}
+
+
+
 .app .cf-vn-dialogue::before { content: none; }
 .app .soup-refusal .vn-dialogue { grid-template-rows: auto; }
 .app .vn-dialogue.is-narrator .vn-box {
@@ -73,6 +103,44 @@
 .app :is(.vn-dialogue.is-narrator .vn-text, .gu-dialogue.voice-narrator .gu-dialogue-box > p, .cf-vn-dialogue.cf-vn-narrator .cf-vn-text) {
   width: calc(100% - 2em);
 }
+.app :is(.vn-box, .gu-dialogue-box) {
+  height: clamp(150px, 25vh, 205px);
+  padding-bottom: clamp(8px, 1.6vh, 15px);
+  padding-inline-start: var(--dialogue-text-inset);
+}
+
+.app :is(.vn-dialogue.is-narrator .vn-box, .gu-dialogue.voice-narrator .gu-dialogue-box, .gu-dialogue.voice-friend .gu-dialogue-box, .cfour-chapter .vn-dialogue.is-narrator .vn-box) {
+  padding-inline-start: var(--dialogue-text-inset);
+}
+
+.app :is(.vn-box .vn-nameplate, .gu-dialogue-box .gu-name) {
+  flex: 0 0 27px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.app :is(.vn-box .vn-text, .gu-dialogue-box > p) {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  overflow-y: auto;
+  text-align: left;
+  white-space: pre-line;
+}
+
+.app .vn-dialogue.is-narrator .vn-text,
+.app .gu-dialogue.voice-narrator .gu-dialogue-box > p {
+  width: 100%;
+}
+
+.app :is(.vn-box .vn-footer, .gu-dialogue-box footer) { flex-shrink: 0; }
+
+@media (max-height: 520px) {
+  .app :is(.vn-box, .gu-dialogue-box) { padding-top: 31px; }
+}
+
 .app :is(.vn-footer, .gu-dialogue-box footer, .cf-vn-footer) {
   min-height: 0;
   padding-top: 3px;
