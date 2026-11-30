@@ -2,14 +2,16 @@ import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
 import '../chapterFour/chapterFour.css';
+import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Speaker = 'mengpo' | GhostId;
-type Stage = 'reveal' | 'dialogue' | 'fadeOut' | 'ending';
+type Speaker = 'mengpo' | 'narrator' | GhostId;
+type Stage = 'bridgeDialogue' | 'servingDialogue' | 'jinResistDialogue' | 'afterlifeDialogue' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
   mengpo: { name: '小孟婆', role: '新任引渡人' },
+  narrator: { name: '旁白', role: '' },
   lin: { name: '林秀', role: '寻女的母亲' },
   jin: { name: '金万山', role: '藏财的商人' },
   gu: { name: '顾沉', role: '死于背叛的人' },
@@ -21,7 +23,7 @@ const ghosts: Array<{ id: GhostId; left: string }> = [
   { id: 'lin', left: '44%' },
 ];
 
-const dialogueLines: Line[] = [
+const bridgeDialogueLines: Line[] = [
   { speaker: 'mengpo', text: '我选择顾沉作为保留记忆的人。' },
   { speaker: 'gu', text: '看来，您最终更相信我。' },
   { speaker: 'mengpo', text: '我作出这个决定，并不意味着你所做的一切都可以被抹去。' },
@@ -32,13 +34,37 @@ const dialogueLines: Line[] = [
   { speaker: 'gu', text: '那是我的事。' },
 ];
 
+const servingDialogueLines: Line[] = [
+  { speaker: 'narrator', text: '（小孟婆端起两碗孟婆汤，分别递给林秀和金万山。）' },
+  { speaker: 'lin', text: '（看着汤碗，眼眶泛红）我真的……再也记不起女儿了吗？' },
+  { speaker: 'mengpo', text: '饮下这碗汤，你便可以放下前尘，重新开始。' },
+  { speaker: 'lin', text: '（轻轻抚摸手中的旧照片）我只希望……她以后能好好的。' },
+  { speaker: 'narrator', text: '（林秀饮下孟婆汤，忘却女儿的模样与寻找她的经历。）' },
+];
+
+const jinResistDialogueLines: Line[] = [
+  { speaker: 'jin', text: '（看着汤碗，双手微微颤抖）不……我不能喝！' },
+  { speaker: 'jin', text: '（声音发颤）那场交易还没有结束！我要是忘了那些仪式，下一世就再也无法继续供奉它了！' },
+  { speaker: 'mengpo', text: '你应该清楚，决定已然做出，你没有后悔的权利。' },
+  { speaker: 'jin', text: '（情急之下眼神盯住汤碗，露出孤注一掷的神情）不，我已经害了那么多条性命，我决不能承担这份后果！' },
+  { speaker: 'narrator', text: '（小孟婆躲过抢夺汤碗的手，施法强迫金万山喝下了孟婆汤。）' },
+  { speaker: 'narrator', text: '（金万山饮下孟婆汤，手中的汤碗缓缓落下，眼神逐渐失去神采。）' },
+];
+
+const afterlifeDialogueLines: Line[] = [
+  { speaker: 'narrator', text: '顾沉带着前世的记忆转世。他没有忘记朋友的面孔，也没有忘记自己死去的那一刻。' },
+  { speaker: 'narrator', text: '当他重新回到熟悉的、曾属于自己的公司大楼下时，心中竟说不出是疲惫还是快意。' },
+  { speaker: 'narrator', text: '第二日，某知名企业董事长遇意外身亡的新闻登上了经济版和法律版的头条，警方找尽了线索，却始终无法确定有逻辑的杀人动机。最终，顾沉因为过失杀人被判处有期徒刑。' },
+  { speaker: 'narrator', text: '仇恨最终还是得到了终结，但罪恶或许并未随之消失。' },
+];
+
 function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance: () => void; openingFade: boolean }) {
   const speaker = cast[line.speaker];
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
-    <div className={`vn-dialogue voice-${line.speaker}${openingFade ? ' is-opening-line' : ''}`}>
-      <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>
+    <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
+      {line.speaker !== 'narrator' && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
           <span className="eyebrow">奈何桥头</span>
@@ -52,18 +78,36 @@ function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance
 }
 
 export default function GuEndingChapter() {
-  const [stage, setStage] = useState<Stage>('reveal');
+  const [stage, setStage] = useState<Stage>('bridgeDialogue');
   const [dialogueIndex, setDialogueIndex] = useState(0);
+  const currentLines = stage === 'bridgeDialogue'
+    ? bridgeDialogueLines
+    : stage === 'servingDialogue'
+      ? servingDialogueLines
+      : stage === 'jinResistDialogue'
+        ? jinResistDialogueLines
+        : afterlifeDialogueLines;
 
   const advanceDialogue = () => {
-    if (dialogueIndex < dialogueLines.length - 1) {
+    if (dialogueIndex < currentLines.length - 1) {
       setDialogueIndex((index) => index + 1);
       return;
     }
-    setStage('fadeOut');
+    if (stage === 'bridgeDialogue') {
+      setDialogueIndex(0);
+      setStage('servingDialogue');
+    } else if (stage === 'servingDialogue') {
+      setDialogueIndex(0);
+      setStage('jinResistDialogue');
+    } else if (stage === 'jinResistDialogue') {
+      setDialogueIndex(0);
+      setStage('afterlifeDialogue');
+    } else if (stage === 'afterlifeDialogue') {
+      setStage('ending');
+    }
   };
 
-  return <section className={`cfour-chapter cfour-stage-${stage} cfour-gu-ending`} aria-label="第五章 · 顾沉结局">
+  return <section className={`cfour-chapter cfour-stage-${stage} cfour-gu-ending cfive-no-fade`} aria-label="第五章 · 顾沉结局">
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
       <img className="cfour-scene-art" src="./chapter-four/bridge-scene.png" alt="" draggable={false}/>
       <div className="cfour-scene-shade" aria-hidden="true"/>
@@ -81,19 +125,13 @@ export default function GuEndingChapter() {
       </div>
     </div>
 
-    {stage === 'reveal' && <div className="cfour-scene-reveal" aria-hidden="true" onAnimationEnd={() => setStage('dialogue')}/>}
-
-    {stage === 'dialogue' && <DialoguePanel
-      line={dialogueLines[dialogueIndex]}
+    {stage !== 'ending' && <DialoguePanel
+      line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
-      openingFade={dialogueIndex === 0}
+      openingFade={false}
     />}
 
-    {(stage === 'fadeOut' || stage === 'ending') && <div
-      className={`cfour-ending-mask${stage === 'ending' ? ' is-visible' : ''}`}
-      aria-hidden="true"
-      onAnimationEnd={stage === 'fadeOut' ? () => setStage('ending') : undefined}
-    />}
+    {stage === 'ending' && <div className="cfour-ending-mask is-visible" aria-hidden="true"/>}
 
     {stage === 'ending' && <section className="cfour-ending chapter-end">
       <EndSeal/>
