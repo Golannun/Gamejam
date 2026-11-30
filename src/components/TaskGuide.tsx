@@ -21,37 +21,39 @@ type TaskGuideProps = {
   description: string;
   items: TaskGuideItem[];
   ready: boolean;
+  variant?: 'default' | 'chapter-one';
 };
 
-export default function TaskGuide({ eyebrow, title, description, items, ready }: TaskGuideProps) {
+export default function TaskGuide({ eyebrow, title, description, items, ready, variant = 'default' }: TaskGuideProps) {
   const settings = useContext(ChapterSettingsContext);
   const [collapsed, setCollapsed] = useState(false);
   const [showSpeed, setShowSpeed] = useState(false);
   const taskButton = useRef<HTMLButtonElement>(null);
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const boardId = useId();
+  const chapterOne = variant === 'chapter-one';
   const expanded = ready && !collapsed;
   const completed = items.filter((item) => item.complete).length;
 
   return <div className="chapter-tools">
     <nav className="chapter-dock" aria-label="局内菜单">
-      <button ref={taskButton} type="button" aria-controls={expanded ? boardId : undefined} aria-expanded={expanded} aria-disabled={!ready} onClick={() => {
+      {!chapterOne && <button ref={taskButton} type="button" aria-controls={expanded ? boardId : undefined} aria-expanded={expanded} aria-disabled={!ready} onClick={() => {
         if (ready) setCollapsed(false);
-      }}>任务</button>
+      }}>任务</button>}
       {settings && <button type="button" aria-haspopup="dialog" onClick={() => {
         setShowSpeed(false);
         settingsDialog.current?.showModal();
       }}>设置</button>}
     </nav>
-    {expanded && <aside id={boardId} className="task-guide" aria-label={`${eyebrow}：${title}`}>
-      <header className="task-guide__header">
+    {expanded && <aside id={boardId} className={`task-guide${chapterOne ? ' task-guide--chapter-one' : ''}`} aria-label={chapterOne ? title : `${eyebrow}：${title}`}>
+      {!chapterOne && <header className="task-guide__header">
         <span className="task-guide__eyebrow">{eyebrow}</span>
         <span className="task-guide__count" aria-label={`已完成 ${completed} 项，共 ${items.length} 项`}>{completed} / {items.length}</span>
         <button type="button" className="task-guide__collapse" onClick={() => {
           setCollapsed(true);
           taskButton.current?.focus();
         }}>收起</button>
-      </header>
+      </header>}
       <h2 className="task-guide__title">{title}</h2>
       <p className="task-guide__description">{description}</p>
       <ul className="task-guide__steps" aria-label="任务进度">

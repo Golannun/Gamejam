@@ -904,7 +904,7 @@ function App() {
   };
   const chapterTwoAvailablePeople: GhostId[] = (['lin', 'jin', 'gu'] as GhostId[]).filter((id) => !interviewed.includes(id));
   const chapterTwoVisiblePerson = chapterTwoPerson ?? chapterTwoAvailablePeople[0] ?? null;
-  const chapterOneGuideOrder: GhostId[] = ['lin', 'gu', 'jin'];
+  const chapterOneGuideOrder: GhostId[] = ['lin', 'jin', 'gu'];
   const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition' || chapterTwoStage === 'summary');
 
   return <ChapterSettingsContext.Provider value={{ speed, updateSpeed, returnToMainMenu }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
@@ -977,7 +977,7 @@ function App() {
 
     {(['prologue', 'explore', 'argument', 'chapterTwo'] as Phase[]).includes(phase) && <section className={`explore-screen${chapterTwoInFirstScene || phase !== 'chapterTwo' ? ' chapter-one-screen' : ''}`}>
       <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={phase === 'chapterTwo' ? interviewed.length : heard.length} blocked={phase === 'chapterTwo' ? chapterTwoStage !== 'walk' : phase !== 'explore' || Boolean(speaker) || heard.length === 3 || sceneFade !== 'idle'} npcsSpread={phase === 'chapterTwo' ? true : npcsSpread} onTalk={phase === 'chapterTwo' ? startInterview : startConversation} chapterTwo={phase === 'chapterTwo' && !chapterTwoInFirstScene} interviewPerson={chapterTwoPerson} availablePeople={phase === 'chapterTwo' ? chapterTwoStage === 'walk' ? chapterTwoAvailablePeople : [] : undefined} playerResetSignal={chapterOnePlayerReset} onlyPerson={phase === 'chapterTwo' && !chapterTwoInFirstScene ? chapterTwoVisiblePerson : null}/>
-      {phase !== 'chapterTwo' && <TaskGuide ready={phase === 'explore' && !speaker && sceneFade === 'idle'} key="chapter-one" eyebrow="本章目标" title="听听三位亡魂的故事" description="请和林秀、顾沉、金万山分别对话，了解他们的人生经历。" items={chapterOneGuideOrder.map((id) => people.find((person) => person.id === id)!).map((person) => ({
+      {phase !== 'chapterTwo' && <TaskGuide variant="chapter-one" ready={phase === 'explore' && !speaker && sceneFade === 'idle'} key="chapter-one" eyebrow="本章目标" title="聆听逝者的过往" description="请与三位亡魂分别交谈，知悉他们的经历与诉求" items={chapterOneGuideOrder.map((id) => people.find((person) => person.id === id)!).map((person) => ({
         id: person.id,
         label: person.name,
         complete: heard.includes(person.id),

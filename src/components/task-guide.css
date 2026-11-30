@@ -20,15 +20,38 @@
   pointer-events: auto;
 }
 .chapter-dock button {
+  position: relative;
   min-height: 36px;
   padding: 2px 7px;
-  border: 1px solid transparent;
+  border: 0;
   background: none;
   color: #efdbb9;
   font: 700 clamp(18px, 2.3vw, 32px)/1 var(--dialogue-kai, KaiTi, serif);
   text-shadow: 0 2px 4px #0a0806;
+  transition: color .2s ease, text-shadow .2s ease, transform .2s ease;
 }
-.chapter-dock button:is(:hover, :focus-visible) { border-color: #c89b6d; color: #f7e4c8; }
+.chapter-dock button::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e4c99f 22% 78%, transparent);
+  opacity: 0;
+  transform: scaleX(.35);
+  transform-origin: center;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.chapter-dock button:is(:hover, :focus-visible) {
+  color: #fff4e2;
+  text-shadow: 0 2px 5px #0a0806, 0 0 12px #e7c99a4d;
+  transform: translateY(-1px);
+}
+.chapter-dock button:is(:hover, :focus-visible)::after {
+  opacity: .9;
+  transform: scaleX(1);
+}
 .chapter-dock button:focus-visible, .chapter-settings button:focus-visible { outline: 2px solid #f0ce9a; outline-offset: 3px; }
 
 .task-guide {
