@@ -7,7 +7,7 @@ import './chapterFive.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'mengpo' | 'narrator' | GhostId;
-type Stage = 'reveal' | 'dialogue' | 'linImage' | 'postLinDialogue' | 'jinImage' | 'guDialogue' | 'guImage' | 'ending';
+type Stage = 'dialogue' | 'linImage' | 'postLinDialogue' | 'jinImage' | 'guDialogue' | 'guImage' | 'ending';
 type Line = { speaker: Speaker; text: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -68,7 +68,7 @@ function DialoguePanel({ line, onAdvance, openingFade }: { line: Line; onAdvance
 }
 
 export default function LinEndingChapter() {
-  const [stage, setStage] = useState<Stage>('reveal');
+  const [stage, setStage] = useState<Stage>('dialogue');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const currentLines = stage === 'dialogue'
     ? dialogueLines
@@ -88,7 +88,7 @@ export default function LinEndingChapter() {
     else if (stage === 'guDialogue') setStage('guImage');
   };
 
-  return <section className={`cfour-chapter cfour-stage-${stage} cfour-lin-ending`} aria-label="第五章 · 林秀结局">
+  return <section className={`cfour-chapter cfour-stage-${stage} cfour-lin-ending cfive-no-fade`} aria-label="第五章 · 林秀结局">
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
       <img className="cfour-scene-art" src="./chapter-four/bridge-scene.png" alt="" draggable={false}/>
       <div className="cfour-scene-shade" aria-hidden="true"/>
@@ -106,8 +106,6 @@ export default function LinEndingChapter() {
       </div>
     </div>
 
-    {stage === 'reveal' && <div className="cfour-scene-reveal" aria-hidden="true" onAnimationEnd={() => setStage('dialogue')}/>}
-
     {(stage === 'dialogue' || stage === 'postLinDialogue' || stage === 'guDialogue') && <DialoguePanel
       line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
@@ -117,7 +115,6 @@ export default function LinEndingChapter() {
     {stage === 'linImage' && <EndingImageSequence
       src="./chapter-five/lin-ending.png"
       alt="林秀紧紧攥着女儿的旧照片，眼含泪花"
-      revealScene
       onComplete={() => {
         setDialogueIndex(0);
         setStage('postLinDialogue');
@@ -127,7 +124,6 @@ export default function LinEndingChapter() {
     {stage === 'jinImage' && <EndingImageSequence
       src="./chapter-five/jin-ending.png"
       alt="金万山拒绝喝下孟婆汤"
-      revealScene
       onComplete={() => {
         setDialogueIndex(0);
         setStage('guDialogue');
@@ -137,7 +133,6 @@ export default function LinEndingChapter() {
     {stage === 'guImage' && <EndingImageSequence
       src="./chapter-five/gu-ending.png"
       alt="顾沉端着孟婆汤，神情复杂"
-      revealScene={false}
       onComplete={() => setStage('ending')}
     />}
 
