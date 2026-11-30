@@ -50,7 +50,7 @@ const roomArt = [
 const cast: Record<Speaker, { name: string; role: string; portrait: string }> = {
   mengpo: { name: '小孟婆', role: '新任引渡人', portrait: 'mengpo' },
   jin: { name: '金万山', role: '记忆中的商人', portrait: 'jin' },
-  evil: { name: '邪神', role: '契约之主', portrait: 'jin' },
+  evil: { name: '邪神', role: '契约之主', portrait: 'evil' },
 };
 
 const arrivalLines: Line[] = [
@@ -127,7 +127,7 @@ const props: Record<'home' | 'cave', Prop[]> = {
 };
 const clueById: Record<string, Clue> = Object.fromEntries(Object.values(props).flatMap((scene) => scene.flatMap((prop) => prop.clue ? [[prop.clue.id, prop.clue]] : [])));
 
-export default function JinChapter({ onExit }: { onExit: () => void }) {
+export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () => void; onMemoryComplete: () => void }) {
   const [scene, setScene] = useState<SceneId>('home');
   const [position, setPosition] = useState<Tile>({ x: 16, y: 8 });
   const [facing, setFacing] = useState<Facing>('left');
@@ -353,7 +353,7 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
         </div>
         <header className="bridge-memory-header"><span>奈何桥 · 第一章</span></header>
         {!activeLine && !bridgeFinished && <section className="bridge-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你会如何回应金万山？</h2><button onClick={() => chooseResponse(1)}><b>质问他</b><span>你明明知道会伤害无辜的人，却还是一次次献祭。</span></button><button onClick={() => chooseResponse(2)}><b>理解他的恐惧</b><span>你害怕契约惩罚，我能理解；但不能把别人的性命交出去。</span></button></section>}
-        {bridgeFinished && <section className="bridge-finished"><small>金万山 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><button onClick={onExit}>返回章节选择</button></section>}
+        {bridgeFinished && <section className="bridge-finished"><small>金万山 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
       </>}
 
       <TaskGuide variant="chapter-one" ready={!introActive && !activeLine} eyebrow="调查线索"

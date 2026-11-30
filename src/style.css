@@ -312,3 +312,61 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .chapter-one-opening p { animation: none; }
 }
+
+.memory-corridor-enter {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 13px;
+  border: 1px solid #d5b785;
+  background: #211c19e8;
+  color: #f0d8ac;
+  font: 600 17px/1.3 var(--dialogue-kai, KaiTi, serif);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.memory-corridor-judgment { bottom: calc(var(--corridor-ground) + 78px); z-index: 3; }
+.memory-corridor-enter:is(:hover, :focus-visible) { background: #514032; }
+
+.memory-corridor-movement {
+  position: absolute;
+  z-index: 4;
+  bottom: 18px;
+  left: 18px;
+  display: none;
+  gap: 10px;
+}
+.memory-corridor-movement button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid #d5b785;
+  background: #211c19d9;
+  color: #f0d8ac;
+  touch-action: none;
+}
+@media (any-pointer: coarse) {
+  .memory-corridor-movement { display: flex; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-mask:is(.scene-mask-target-memoryCorridor, .scene-mask-target-jinChapter, .scene-mask-target-guMemory, .scene-mask-target-chapterFour) {
+    right: -9%;
+    clip-path: polygon(0 0, 94% 0, 97% 12%, 95% 19%, 99% 30%, 96% 42%, 100% 54%, 96% 64%, 98% 72%, 94% 84%, 97% 92%, 94% 100%, 0 100%);
+    background: #211b17 repeating-linear-gradient(105deg, #d8b7860b 0 1px, transparent 1px 5px);
+    animation: memory-paper-cover .7s ease-in-out both;
+  }
+  .scene-mask.scene-mask-in:is(.scene-mask-target-memoryCorridor, .scene-mask-target-jinChapter, .scene-mask-target-guMemory, .scene-mask-target-chapterFour) {
+    animation-name: memory-paper-reveal;
+  }
+}
+@keyframes memory-paper-cover {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes memory-paper-reveal {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}

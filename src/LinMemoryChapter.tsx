@@ -124,12 +124,14 @@ const clueMeta: Record<ClueId, Clue> = {
 
 export default function LinMemoryChapter({
   onExit,
+  onMemoryComplete,
   chaseSpeed = 90,
   bgmSrc = './audio/lin-memory-loop.mp3',
   musicEnabled = true,
   bgmVolume = .45,
 }: {
   onExit: () => void;
+  onMemoryComplete: () => void;
   chaseSpeed?: number;
   bgmSrc?: string;
   musicEnabled?: boolean;
@@ -427,7 +429,7 @@ export default function LinMemoryChapter({
     </>}
     {mode === 'departure' && location === 'memory' && <section className="lin-departure-panel"><small>记忆调查完成</small><h2>要回奈何桥了吗？</h2><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回到奈何桥，听听林秀怎么说。</span></button><button onClick={() => chooseDeparture(false)}><b>再等等</b><span>再看看这些记忆，也许我还需要想一想。</span></button></section>}
     {mode === 'choice' && location === 'bridge' && <section className="lin-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你想如何回应林秀？</h2><button onClick={() => chooseResponse('A')}><b>安慰她</b><span>我相信你没有忘记女儿。只是这么多年过去，你始终不愿放弃找到她的希望。</span></button><button onClick={() => chooseResponse('B')}><b>质问她</b><span>如果下一世不再有人因为你的寻亲经历而关注你，你还愿意继续寻找吗？</span></button></section>}
-    {mode === 'ending' && <section className="lin-ending"><small>林秀 · 记忆调查完成</small><h2>{responseChoice === 'A' ? '她仍想记得女儿' : '她也害怕失去帮助'}</h2><p>{responseChoice === 'A' ? '“哪怕转世之后一切都要重新开始，我也想再找她一次。”' : '“要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？”'}</p><button onClick={onExit}>回到章节选择</button></section>}
+    {mode === 'ending' && <section className="lin-ending"><small>林秀 · 记忆调查完成</small><h2>{responseChoice === 'A' ? '她仍想记得女儿' : '她也害怕失去帮助'}</h2><p>{responseChoice === 'A' ? '“哪怕转世之后一切都要重新开始，我也想再找她一次。”' : '“要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？”'}</p><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
   </section>;
 }
 

@@ -133,7 +133,7 @@ const responseLines: Record<'A' | 'B', Line[]> = {
     { speaker: 'gu', text: '……至少你承认，他确实杀了我。可我做的那些事，真的就不能被原谅吗？' },
   ],
 };
-export default function GuMemoryChapter({ onExit, settings }: { onExit: () => void; settings: GuMemorySettings }) {
+export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: { onExit: () => void; onMemoryComplete: () => void; settings: GuMemorySettings }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const officeDeskRef = useRef<HTMLDivElement>(null);
@@ -502,7 +502,7 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
     </>}
     {mode === 'choice' && <section className="gu-choice"><small>真相揭露 · 顾沉</small><h2>你要如何回应他？</h2><button onClick={() => selectResponse('A')}><b>指出他的过错</b><span>你先侵吞财产，又想杀人灭口。你真的觉得自己只是一个被背叛的人吗？</span></button><button onClick={() => selectResponse('B')}><b>承认他受到的伤害</b><span>他确实杀死了你，这件事不能因此被抹去。但你也不能把自己先前的所作所为一并忘掉。</span></button></section>}
     {mode === 'collapsed' && <section className="gu-result"><small>记忆空间崩塌</small><h2>线索还没来得及拼完整</h2><p>顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。</p><button onClick={() => enterStage(stageRef.current)}>重新进入记忆</button></section>}
-    {mode === 'ending' && <section className="gu-result gu-final"><small>顾沉 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><p>顾沉低下头，似乎仍不愿承认自己曾经起过杀心。</p><button onClick={onExit}>回到章节选择</button></section>}
+    {mode === 'ending' && <section className="gu-result gu-final"><small>顾沉 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><p>顾沉低下头，似乎仍不愿承认自己曾经起过杀心。</p><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
     {mode === 'walk' && <div className="gu-controls-hint">方向键 / A D 移动　·　靠近证据后按 F　·　收齐证据后从左侧出口离开</div>}
   </section>;
 }
