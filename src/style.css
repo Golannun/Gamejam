@@ -95,29 +95,28 @@ button { cursor: pointer; }
 .diary-screen {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  --diary-screen-gap: calc(clamp(12px, 4dvh, 32px) + min(25px, 7dvh) + min(30px, 8dvh));
-  padding: var(--diary-screen-gap) 8px;
   background: #000;
+  overflow: hidden;
 }
 .diary-sheet {
-  --diary-width: min(90vw, calc((100dvh - 2 * var(--diary-screen-gap)) * .75), 700px);
-  position: relative;
+  position: absolute;
+  inset: 0;
   isolation: isolate;
-  width: var(--diary-width);
-  aspect-ratio: 3 / 4;
-  padding: calc(var(--diary-width) * .075) calc(var(--diary-width) * .08);
+  width: 100%;
+  height: 100%;
+  padding: clamp(18px, 4.2vh, 38px) clamp(24px, 8vw, 110px);
   display: flex;
   flex-direction: column;
   container-type: size;
+  overflow: hidden;
 }
 .diary-sheet::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -1px;
   pointer-events: none;
-  background: var(--diary-paper-image) center / 100% 100% no-repeat;
+  background: var(--diary-paper-image) center / cover no-repeat;
+  transform: rotate(180deg) scale(1.12);
 }
 .diary-sheet > * { position: relative; z-index: 1; }
 .diary-heading { display: flex; align-items: baseline; color: #592a21; font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .16em; }
