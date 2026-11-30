@@ -339,13 +339,7 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
             }}/>
           </div>
         </div>
-        <header className="jin-hud"><button className="jin-back" onClick={onExit}>← 返回章节</button><button className="jin-bag-button" onClick={() => setInventoryOpen(true)}>背包 <b>{inventory.length}</b></button></header>
-        {!leaveOptions && <div className="jin-hint">方向键 / WASD 逐格移动　·　E 调查　·　I 背包</div>}
-        <div className="jin-controls">{(['left', 'up', 'down', 'right'] as const).map((dir) => {
-          const dx = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
-          const dy = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
-          return <button key={dir} className={`direction-${dir}`} aria-label={dir} onPointerDown={(event) => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); startMoveRepeat(`touch-${dir}`, dx, dy); }} onPointerUp={() => stopMoveRepeat(`touch-${dir}`)} onPointerCancel={() => stopMoveRepeat(`touch-${dir}`)} onLostPointerCapture={() => stopMoveRepeat(`touch-${dir}`)} onClick={(event) => { if (event.detail === 0) actionRef.current.step(dx, dy); }}>{dir === 'left' ? '←' : dir === 'right' ? '→' : dir === 'up' ? '↑' : '↓'}</button>;
-        })}</div>
+        <header className="jin-hud"><button className="jin-bag-button" onClick={() => setInventoryOpen(true)}>背包 <b>{inventory.length}</b></button></header>
       </> : <>
         <div className="bridge-memory" aria-label="第一章奈何桥场景">
           <div className="bridge-upper" style={{ height: '74%' }}/><div className="bridge-lower" style={{ top: '74%' }}/>
@@ -353,7 +347,7 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
           <div className="bridge-person bridge-jin"><img src="./art-test/jin-standing.png" alt="" draggable={false}/></div>
           <div className="bridge-caption">金万山的记忆已经结束</div>
         </div>
-        <header className="bridge-memory-header"><button className="jin-back" onClick={onExit}>← 返回章节</button><span>奈何桥 · 第一章</span></header>
+        <header className="bridge-memory-header"><span>奈何桥 · 第一章</span></header>
         {!activeLine && !bridgeFinished && <section className="bridge-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你会如何回应金万山？</h2><button onClick={() => chooseResponse(1)}><b>质问他</b><span>你明明知道会伤害无辜的人，却还是一次次献祭。</span></button><button onClick={() => chooseResponse(2)}><b>理解他的恐惧</b><span>你害怕契约惩罚，我能理解；但不能把别人的性命交出去。</span></button></section>}
         {bridgeFinished && <section className="bridge-finished"><small>金万山 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><button onClick={onExit}>返回章节选择</button></section>}
       </>}
