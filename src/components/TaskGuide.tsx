@@ -1,8 +1,6 @@
 import { createContext, useContext, useId, useRef, useState } from 'react';
 
 type ChapterSettings = {
-  speed: number;
-  updateSpeed: (speed: number) => void;
   returnToMainMenu: () => void;
 };
 
@@ -27,7 +25,6 @@ type TaskGuideProps = {
 export default function TaskGuide({ eyebrow, title, description, items, ready, variant = 'default' }: TaskGuideProps) {
   const settings = useContext(ChapterSettingsContext);
   const [collapsed, setCollapsed] = useState(false);
-  const [showSpeed, setShowSpeed] = useState(false);
   const taskButton = useRef<HTMLButtonElement>(null);
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const boardId = useId();
@@ -41,7 +38,6 @@ export default function TaskGuide({ eyebrow, title, description, items, ready, v
         if (ready) setCollapsed(false);
       }}>任务</button>}
       {settings && <button type="button" aria-haspopup="dialog" onClick={() => {
-        setShowSpeed(false);
         settingsDialog.current?.showModal();
       }}>设置</button>}
     </nav>
@@ -66,10 +62,6 @@ export default function TaskGuide({ eyebrow, title, description, items, ready, v
     </aside>}
     {settings && <dialog className="chapter-settings" ref={settingsDialog} aria-label="局内设置" onKeyDown={(event) => event.stopPropagation()}>
       <div className="chapter-settings__stack">
-        {showSpeed ? <label className="chapter-settings__speed">
-          <span>移动速度 <output>{settings.speed}</output></span>
-          <input type="range" min={120} max={360} step={10} value={settings.speed} onChange={(event) => settings.updateSpeed(event.currentTarget.valueAsNumber)}/>
-        </label> : <button type="button" className="chapter-settings__paper" onClick={() => setShowSpeed(true)}>移动速度</button>}
         <button type="button" className="chapter-settings__paper" onClick={() => settingsDialog.current?.close()}>返回游戏</button>
         <button type="button" className="chapter-settings__paper" onClick={() => {
           settingsDialog.current?.close();

@@ -13,8 +13,8 @@
 
 .chapter-dock {
   position: absolute;
-  top: 48px;
-  left: 54px;
+  top: 36px;
+  left: 38px;
   display: flex;
   gap: 12px;
   pointer-events: auto;
@@ -145,7 +145,7 @@
 }
 .chapter-settings::backdrop { background: #1e171443; backdrop-filter: blur(6px); }
 .chapter-settings__stack { display: grid; gap: 10px; }
-.chapter-settings__paper, .chapter-settings__speed {
+.chapter-settings__paper {
   background: repeating-linear-gradient(105deg, #2f160708 0 1px, transparent 1px 4px), #d4b38a;
   border: 0;
   padding: 10px 14px;
@@ -154,8 +154,6 @@
   text-align: center;
 }
 .chapter-settings__paper:is(:hover, :focus-visible) { background-color: #a56a47; color: #fff0d6; }
-.chapter-settings__speed { display: grid; gap: 8px; }
-.chapter-settings__speed input { min-width: 0; width: 100%; accent-color: #80523d; }
 
 .jin-frame:has(> .chapter-tools) .jin-hud { top: 0; }
 

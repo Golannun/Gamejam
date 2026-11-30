@@ -18,10 +18,10 @@ import './dialogue-ui.css';
 import './components/task-guide.css';
 
 const chapterEntries = [
-  ['diary', '第一章', '两碗孟婆汤'],
+  ['diary', '第一章', '争渡'],
   ['soupRefusal', '第二章', '执念'],
-  ['jinChapter', '第三章', '金万山的记忆'],
   ['linMemory', '第三章', '林秀的记忆'],
+  ['jinChapter', '第三章', '金万山的记忆'],
   ['guMemory', '第三章', '顾沉的记忆'],
   ['chapterFour', '第四章', '审判'],
   ['chapterFive', '第五章', '轮回'],
@@ -226,7 +226,7 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'lin', text: '是啊，这样也方便我随时向人问起我女儿。不过数十年的时光，她的容颜怎么可能没有改变，我想，我更多是想要自己别忘了她吧。' },
         { speaker: 'mengpo', text: '你如此执着，难道还会忘记吗？' },
         { speaker: 'lin', text: '我……我肯定不愿意忘了她，可好像除了我，就没有人记得她了……我必须、必须要记得她！' },
-        { speaker: 'mengpo', text: '（小孟婆内心：她的坚持里，似乎有某种超越思念的执念。）' },
+        { speaker: 'mengpo', text: '（内心）她的坚持里，似乎有某种超越思念的执念。' },
       ] },
     },
     closing: [
@@ -256,7 +256,7 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'jin', text: '我把财宝藏起来时，抱的不过是不愿便宜了别人的想法，我苦了那么多年，牺牲了那么多才得到的东西，怎么能让别人坐享其成？' },
         { speaker: 'mengpo', text: '牺牲？' },
         { speaker: 'jin', text: '我、我那都是靠自己赚来的，体力上的牺牲就不叫牺牲吗？总之那都是我的心血，我绝对不会松口的！' },
-        { speaker: 'mengpo', text: '（小孟婆内心：他似乎隐瞒了什么，难道那些钱财的来源有蹊跷？）' },
+        { speaker: 'mengpo', text: '（内心）他似乎隐瞒了什么，难道钱财的来源有蹊跷？' },
       ] },
     },
     closing: [
@@ -289,9 +289,10 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'mengpo', text: '什么风声？' },
         { speaker: 'gu', text: '他在外的资金链似乎出了问题，背上了大笔债务。' },
         { speaker: 'mengpo', text: '这似乎与你没有关系？' },
-        { speaker: 'gu', text: '大概是因为我是他最亲近的朋友吧，他本来是来找我商借资金的，还为此就公司的资金流动大吵一架，我拒绝借钱，他一怒之下就对我动了手。' },
-        { speaker: 'gu', text: '（顾沉嘴上不停，却避开小孟婆的目光。）' },
-        { speaker: 'mengpo', text: '（小孟婆内心：他似乎隐瞒了一些实情，看来这不是简单的受害与寻仇。）' },
+        { speaker: 'gu', text: '大概是因为我是他最亲近的朋友吧，他本来是来找我商借资金的，还为此和我就公司的资金流动问题大吵一架，我拒绝借钱，他一怒之下就对我动了手……' },
+        { speaker: 'gu', text: '到现在我也无法接受这件事，我们是那么多年的朋友了，有什么事情不能先找我商量，就要把我往死路上逼……' },
+        { speaker: 'gu', text: '（似乎意识到自己说错了话，顾沉面上不显，却避开小孟婆的目光。）' },
+        { speaker: 'mengpo', text: '（内心）他似乎隐瞒了一些实情，看来此事并不简单。' },
       ] },
     },
     closing: [
@@ -907,7 +908,7 @@ function App() {
   const chapterOneGuideOrder: GhostId[] = ['lin', 'jin', 'gu'];
   const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition' || chapterTwoStage === 'summary');
 
-  return <ChapterSettingsContext.Provider value={{ speed, updateSpeed, returnToMainMenu }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
+  return <ChapterSettingsContext.Provider value={{ returnToMainMenu }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
     <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" autoPlay hidden />
     <audio ref={chapterOneBgmRef} src={chapterOneBgmSrc} loop preload="auto" hidden />
     <audio ref={chapterTwoBgmRef} src={chapterTwoBgmSrc} loop preload="auto" hidden />
@@ -997,7 +998,7 @@ function App() {
       {phase === 'prologue' && activeLine && (prologueIndex > 0 || sceneFade === 'idle') && <VisualNovelDialogue key={`prologue-${prologueIndex}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false} openingFade={prologueIndex === 0}/>}
       {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue key={`explore-${speaker}-${dialoguePage}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" showCharacterRoles={false}/>}
       {phase === 'argument' && !argumentFinished && activeLine && sceneFade === 'idle' && <VisualNovelDialogue key={`argument-${argumentIndex}`} line={activeLine} onAdvance={advanceStory} eyebrow="孟婆亭" narratorEyebrow="孟婆亭" openingFade={activeLine.openingFade}/>}
-      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} openingFade={chapterTwoStage === 'intro' && chapterTwoIndex === 0} eyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'}/>}
+      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} openingFade={chapterTwoStage === 'intro' && chapterTwoIndex === 0} eyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'} narratorEyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'}/>}
     </section>}
 
     {phase === 'ending' && <section className="chapter-end chapter-one-ending">
