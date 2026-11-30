@@ -150,7 +150,7 @@
   border: 0;
   padding: 10px 14px;
   min-height: 43px;
-  font: 900 clamp(17px, 2vw, 27px)/1.2 'Chapter Hand', YouYuan, 'Microsoft YaHei', sans-serif;
+  font: 700 clamp(17px, 2vw, 27px)/1.25 var(--dialogue-kai, KaiTi, serif);
   text-align: center;
 }
 .chapter-settings__paper:is(:hover, :focus-visible) { background-color: #a56a47; color: #fff0d6; }

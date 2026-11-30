@@ -114,7 +114,7 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
 
     {stage === 'reveal' && <div className="cfour-scene-reveal" aria-hidden="true" onAnimationEnd={() => setStage('dialogue')}/>}
 
-    <TaskGuide ready={stage === 'choice'} eyebrow="第四章目标" title="裁定谁能保留前世记忆" description="听完奈何桥上的交谈，然后选出一位保留记忆的亡魂。" items={[
+    <TaskGuide variant="chapter-one" ready={stage === 'choice'} eyebrow="第四章目标" title="裁定谁能保留前世记忆" description="听完奈何桥上的交谈，然后选出一位保留记忆的亡魂。" items={[
       { id: 'listen', label: '听完奈何桥上的交谈', complete: stage !== 'reveal' && stage !== 'dialogue', detail: stage === 'reveal' || stage === 'dialogue' ? '待听完' : '已听完' },
       { id: 'verdict', label: '作出最终裁定', complete: winner !== null, detail: winner ? '已裁定' : '待裁定' },
     ]}/>

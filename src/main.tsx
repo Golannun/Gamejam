@@ -983,7 +983,7 @@ function App() {
         complete: heard.includes(person.id),
         detail: heard.includes(person.id) ? '已了解' : '待交谈',
       }))}/>}
-      {phase === 'chapterTwo' && <TaskGuide ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="本章目标" title="逐一了解他们的执念" description={interviewed.length === 0 ? '先与林秀单独谈谈。每个人只能选择一个问题。' : '继续询问金万山与顾沉，每人只能选择一个问题的答案。'} items={people.map((person) => {
+      {phase === 'chapterTwo' && <TaskGuide variant="chapter-one" ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="本章目标" title="逐一了解他们的执念" description={interviewed.length === 0 ? '先与林秀单独谈谈。每个人只能选择一个问题。' : '继续询问金万山与顾沉，每人只能选择一个问题的答案。'} items={people.map((person) => {
         const selected = interviewChoices[person.id];
         return {
           id: person.id,

@@ -358,7 +358,7 @@ export default function JinChapter({ onExit }: { onExit: () => void }) {
         {bridgeFinished && <section className="bridge-finished"><small>金万山 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><button onClick={onExit}>返回章节选择</button></section>}
       </>}
 
-      <TaskGuide ready={!introActive && !activeLine} eyebrow="调查线索"
+      <TaskGuide variant="chapter-one" ready={!introActive && !activeLine} eyebrow="调查线索"
         title={scene === 'home' ? '他为何走上邪术之路？' : scene === 'cave' ? '仪式背后还有什么代价？' : '回应金万山'}
         description={scene === 'home' ? '调查屋内三处物件，开启通往山洞的路。' : scene === 'cave' ? '调查祭坛、刻痕与名册，还原契约真相。' : '听完他的回应，作出自己的选择。'}
         items={scene === 'bridge' ? [{ id: 'response', label: '回应金万山', complete: bridgeFinished }] : currentProps.map((prop) => ({

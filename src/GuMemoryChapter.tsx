@@ -483,7 +483,7 @@ export default function GuMemoryChapter({ onExit, settings }: { onExit: () => vo
         </div>
       </div>
       <header className="gu-header"><button onClick={onExit}>← 返回章节</button><div className={`gu-timer ${remaining <= 12 ? 'urgent' : ''}`}><small>空间崩塌倒计时</small><b>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</b></div></header>
-      <TaskGuide ready={mode !== 'dialogue' && mode !== 'transition'} eyebrow="关键证据" title={stageNames[stage]} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
+      <TaskGuide variant="chapter-one" ready={mode !== 'dialogue' && mode !== 'transition'} eyebrow="关键证据" title={stageNames[stage]} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
         id: item.id,
         label: item.label,
         complete: collected.includes(item.id),

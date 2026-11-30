@@ -205,6 +205,6 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue, active =
       </div>
       {lineIndex !== null && renderDialogue(lines[lineIndex], lineIndex, lines.length, advance)}
     </div>
-    {active && <button type="button" className="soup-refusal-skip" onClick={finish}>跳过演出</button>}
+    {active && <button type="button" className="soup-refusal-skip" onClick={finish}>跳过</button>}
   </section>;
 }

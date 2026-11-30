@@ -30,13 +30,43 @@
 
 .soup-refusal-skip {
   position: absolute;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #cdb18399;
-  color: #f3eee5;
-  background: #211c1be8;
+  right: 54px;
+  bottom: auto;
+  top: 48px;
+  min-height: 36px;
+  padding: 2px 7px;
+  border: 0;
+  color: #efdbb9;
+  background: none;
+  font: 700 clamp(18px, 2.3vw, 32px)/1 var(--dialogue-kai, KaiTi, serif);
+  text-shadow: 0 2px 4px #0a0806;
+}
+
+.soup-refusal-skip::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e4c99f 22% 78%, transparent);
+  opacity: 0;
+  transform: scaleX(.35);
+  transform-origin: center;
+  transition: opacity .2s ease, transform .2s ease;
+}
+.soup-refusal-skip:is(:hover, :focus-visible) {
+  color: #fff4e2;
+  text-shadow: 0 2px 5px #0a0806, 0 0 12px #e7c99a4d;
+  transform: translateY(-1px);
+}
+.soup-refusal-skip:is(:hover, :focus-visible)::after {
+  opacity: .9;
+  transform: scaleX(1);
+}
+.soup-refusal-skip:focus-visible {
+  outline: 2px solid #f0ce9a;
+  outline-offset: 3px;
 }
 
 .chapter-end .ending-continue { right: 100px; color: var(--ink); }
@@ -48,6 +78,5 @@
 .soup-refusal .vn-box { padding: 8px 16px; }
 .soup-refusal .vn-text { min-height: 29px; }
 .soup-refusal .vn-footer { min-height: 34px; padding-top: 3px; }
-.soup-refusal-skip { top: max(12px, env(safe-area-inset-top)); bottom: auto; }
 .soup-refusal-jinReach { width: 29%; }
 .soup-refusal-guReach { width: 44%; }
