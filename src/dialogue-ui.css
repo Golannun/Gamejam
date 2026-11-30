@@ -51,7 +51,7 @@
   font-family: var(--dialogue-kai);
   font-size: clamp(16px, 1.6vw, 22px);
 }
-.app :is(.vn-nameplate, .gu-name, .cf-vn-nameplate) :is(small, .eyebrow, .dialogue-count, i, span) {
+.app :is(.vn-nameplate, .gu-name, .cf-vn-nameplate) :is(small, .eyebrow, i, span) {
   color: #b8aa98;
   font-size: clamp(10px, .9vw, 12px);
 }
@@ -62,6 +62,9 @@
   color: var(--dialogue-ink);
   font: 400 clamp(14px, 1.45vw, 20px)/1.55 var(--dialogue-kai);
   overflow-wrap: anywhere;
+}
+.app :is(.vn-box .vn-text, .gu-dialogue-box > p, .cf-vn-box .cf-vn-text, .cf-stage-direction > p, .cfour-dialogue-box > p) {
+  max-width: calc(100% - 2em);
 }
 .app :is(.vn-footer, .gu-dialogue-box footer, .cf-vn-footer) {
   min-height: 0;
@@ -167,6 +170,48 @@
 }
 
 @keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.dialogue-advance-layer {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d8c39d;
+  cursor: pointer;
+}
+
+.dialogue-advance-layer > span {
+  position: absolute;
+  right: clamp(30px, 5.2vw, 82px);
+  bottom: clamp(20px, 4.2vh, 44px);
+  color: inherit;
+  font: 600 clamp(14px, 1.35vw, 17px)/1.2 var(--dialogue-kai, KaiTi, serif);
+  letter-spacing: .12em;
+  text-shadow: 0 2px 8px #000c;
+}
+
+.dialogue-advance-layer:hover > span,
+.dialogue-advance-layer:focus-visible > span {
+  color: #f0ddba;
+}
+
+.dialogue-advance-layer:focus-visible {
+  outline: 1px solid #d8c39d99;
+  outline-offset: -5px;
+}
+
+.dialogue-advance-layer.is-locked {
+  cursor: wait;
+}
+
+.dialogue-advance-layer.is-locked > span {
+  color: #a89d8c;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .app :is(.vn-dialogue, .gu-dialogue, .cf-vn-dialogue, .interview-choice-panel, .bridge-choice-panel, .lin-choice-panel, .lin-departure-panel, .jin-departure-options, .gu-choice, .cf-verdict-panel) {
     animation: none;

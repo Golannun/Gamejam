@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react';
+import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
+import EndSeal from '../../components/EndSeal';
+import './chapterFour.css';
+
+type GhostId = 'lin' | 'jin' | 'gu';
+type Speaker = 'narrator' | 'mengpo' | GhostId;
+type Stage = 'intro' | 'dialogue' | 'choice' | 'cg' | 'ending';
+type Line = { speaker: Speaker; text: string; inner?: boolean };
+
+const cast: Record<Speaker, { name: string; role: string }> = {
+  narrator: { name: '忘川', role: '奈何桥头' },
+  mengpo: { name: '小孟婆', role: '新任引渡人' },
+  lin: { name: '林秀', role: '寻女的母亲' },
+  jin: { name: '金万山', role: '藏财的商人' },
+  gu: { name: '顾沉', role: '死于背叛的人' },
+};
+
+const ghosts: Array<{ id: GhostId; left: string }> = [
+  { id: 'gu', left: '24%' },
+  { id: 'jin', left: '34%' },
+  { id: 'lin', left: '44%' },
+];
+
+const dialogueLines: Line[] = [
+  { speaker: 'narrator', text: '忘川尽头，奈何桥静静伫立。' },
+  { speaker: 'narrator', text: '亡魂渡过忘川，走到奈何桥尾，便将踏入轮回。前世种种，也将在此画上句点。' },
+  { speaker: 'lin', text: '这里就是轮回的入口吗？' },
+  { speaker: 'jin', text: '您把我们带到这里，应该已经有结果了吧？' },
+  { speaker: 'gu', text: '既然已经查明了我们的过往，那就请您作出决定吧。' },
+  { speaker: 'mengpo', text: '是的。经过我的了解，我已经知晓了你们各自的经历，也明白了你们想要保留记忆的原因。' },
+  { speaker: 'mengpo', text: '究竟让谁保留记忆，我已经有了判断。' },
+  { speaker: 'mengpo', text: '这个机会，应当给那个人——', inner: true },
+];
+
+const choices: Array<{ id: GhostId; label: string }> = [
+  { id: 'lin', label: '林秀' },
+  { id: 'jin', label: '金万山' },
+  { id: 'gu', label: '顾沉' },
+];
+
+function DialoguePanel({ line, onAdvance }: { line: Line; onAdvance: () => void }) {
+  const speaker = cast[line.speaker];
+  const isNarrator = line.speaker === 'narrator';
+  const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
+  return <>
+    <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
+    <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${line.inner ? ' cfour-inner-dialogue' : ''}`}>
+      {!isNarrator && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
+      <div className="vn-box">
+        <div className="vn-nameplate">
+          <span className="eyebrow">{isNarrator ? '忘川' : '奈何桥'}</span>
+          <strong>{isNarrator ? '旁白' : speaker.name}</strong>
+          {!isNarrator && !line.inner && <small>{speaker.role}</small>}
+        </div>
+        <p className={`vn-text${textDensity}`}>{line.inner ? `（内心）${line.text}` : line.text}</p>
+      </div>
+    </div>
+  </>;
+}
+
+export default function ChapterFour({ onExit }: { onExit: () => void; walkSpeed?: number }) {
+  const [stage, setStage] = useState<Stage>('intro');
+  const [dialogueIndex, setDialogueIndex] = useState(0);
+  const [winner, setWinner] = useState<GhostId | null>(null);
+
+  useEffect(() => {
+    if (stage !== 'intro') return;
+    const timer = window.setTimeout(() => setStage('dialogue'), 1250);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage !== 'cg') return;
+    const timer = window.setTimeout(() => setStage('ending'), 5000);
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+
+  const advanceDialogue = () => {
+    if (dialogueIndex < dialogueLines.length - 1) {
+      setDialogueIndex((index) => index + 1);
+      return;
+    }
+    setStage('choice');
+  };
+
+  const chooseWinner = (id: GhostId) => {
+    setWinner(id);
+    setStage('cg');
+  };
+
+  const chosen = winner ? cast[winner] : null;
+
+  return <section className={`cfour-chapter cfour-stage-${stage}`} aria-label="第四章 · 审判">
+    <div className="cfour-scene" aria-label="第四章奈何桥场景">
+      <img className="cfour-scene-art" src="./chapter-four/bridge-scene.png" alt="" draggable={false}/>
+      <div className="cfour-scene-shade" aria-hidden="true"/>
+      <div className="cfour-parade" aria-label="小孟婆与三位亡魂">
+        {ghosts.map((ghost) => <div
+          className={`world-ghost ghost-${ghost.id} cfour-bridge-ghost`}
+          style={{ left: ghost.left }}
+          key={ghost.id}
+        >
+          <img className="ghost-sprite" src={`./art-test/${ghost.id}-standing.png`} alt="" draggable={false}/>
+        </div>)}
+        <div className="world-player cfour-bridge-player" aria-label="站在桥头前的小孟婆">
+          <i className="player-sprite"/>
+        </div>
+      </div>
+
+    </div>
+
+    {stage === 'dialogue' && <DialoguePanel line={dialogueLines[dialogueIndex]} onAdvance={advanceDialogue}/>}
+
+    {stage === 'choice' && <section className="cfour-choice-panel" aria-label="选择保留前世记忆的亡魂">
+      <div className="cfour-choice-stack">
+        {choices.map((choice) => <button className={`cfour-choice-option is-${choice.id}`} key={choice.id} onClick={() => chooseWinner(choice.id)}>
+          <strong>{choice.label}</strong>
+        </button>)}
+      </div>
+    </section>}
+
+    {stage === 'cg' && winner && chosen && <section className={`cfour-final-cg is-${winner}`} aria-label={`最终判定 CG：${chosen.name}保留前世记忆`}>
+      <img className="cfour-cg-art" src="./chapter-four/final-cg.png" alt="" draggable={false}/>
+      <div className="cfour-cg-shade" aria-hidden="true"/>
+    </section>}
+
+    {stage === 'ending' && <section className="cfour-ending chapter-end">
+      <EndSeal/>
+      <h2>第四章终了</h2>
+      <button className="cfour-ending-return" onClick={onExit}>返回主页面</button>
+    </section>}
+  </section>;
+}

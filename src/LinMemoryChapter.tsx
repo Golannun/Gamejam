@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
+import TaskGuide from './components/TaskGuide';
 import './lin-memory.css';
 
 type Speaker = 'mengpo' | 'lin' | 'passerby' | 'host' | 'staff';
@@ -122,11 +124,9 @@ const clueMeta: Record<ClueId, Clue> = {
 
 export default function LinMemoryChapter({
   onExit,
-  initialAffinity = 0,
   chaseSpeed = 90,
 }: {
   onExit: () => void;
-  initialAffinity?: number;
   chaseSpeed?: number;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -149,13 +149,12 @@ export default function LinMemoryChapter({
   const [progress, setProgress] = useState(0);
   const [investigated, setInvestigated] = useState<ClueId[]>([]);
   const [heardVignettes, setHeardVignettes] = useState<VignetteId[]>([]);
-  const [nearby, setNearby] = useState<TargetId | null>(null);
   const [zoneIndex, setZoneIndex] = useState(0);
   const zoneRef = useRef(0);
   const [linSceneOneX, setLinSceneOneX] = useState(470);
   const [linWalking, setLinWalking] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
-  const [score, setScore] = useState<number | null>(null);
+  const [responseChoice, setResponseChoice] = useState<'A' | 'B' | null>(null);
   const [location, setLocation] = useState<Location>('memory');
   const chaseDuration = Math.max(1600, Math.round((655 - 470) / Math.max(20, chaseSpeed) * 1000));
 
@@ -169,7 +168,6 @@ export default function LinMemoryChapter({
     setTransitioning(false);
     direction.current = 0;
     nearbyRef.current = null;
-    setNearby(null);
     setDialogueKind(kind);
     setDialogue(lines);
     setDialogueIndex(0);
@@ -233,7 +231,7 @@ export default function LinMemoryChapter({
       const key = event.key.toLowerCase();
       if (key === 'a' || key === 'arrowleft') { if (modeRef.current === 'walk') { direction.current = -1; event.preventDefault(); } }
       else if (key === 'd' || key === 'arrowright') { if (modeRef.current === 'walk') { direction.current = 1; event.preventDefault(); } }
-      else if (!event.repeat && (key === 'e' || key === ' ')) {
+      else if (!event.repeat && (key === 'f' || key === ' ')) {
         if (modeRef.current === 'dialogue') advanceRef.current();
         else if (modeRef.current === 'walk' && nearbyRef.current) interactRef.current(nearbyRef.current);
       } else if (key === 'escape' && modeRef.current !== 'ending') onExit();
@@ -291,7 +289,7 @@ export default function LinMemoryChapter({
         const near = targets.map((target) => ({ ...target, distance: Math.abs(playerX.current - target.x) }))
           .filter((target) => target.distance <= 112)
           .sort((left, right) => left.distance - right.distance)[0]?.id ?? null;
-        if (near !== nearbyRef.current) { nearbyRef.current = near; setNearby(near); }
+        nearbyRef.current = near;
       }
       frame = requestAnimationFrame(animate);
     };
@@ -313,7 +311,7 @@ export default function LinMemoryChapter({
   };
   const releaseMove = () => { direction.current = 0; };
   const chooseResponse = (choice: 'A' | 'B') => {
-    setScore(choice === 'A' ? 2 : 1);
+    setResponseChoice(choice);
     startSequence('response', responseLines[choice]);
   };
   const chooseDeparture = (leave: boolean) => {
@@ -332,11 +330,6 @@ export default function LinMemoryChapter({
   const flipNpcPortrait = activeLine?.speaker === 'passerby' || (activeLine?.speaker === 'staff' && activeVignette === 'donation');
   const zoneNames = ['街巷 · 女儿刚走失', '记忆碎片之路', '寻亲节目 · 公众关注', '记忆碎片之路', '旧居与办公室 · 未拆的信'];
   const progressTitle = progress === 0 ? '记忆片段一 · 寻找刚刚开始' : progress === 1 ? '记忆片段二 · 镜头前的林秀' : '记忆片段三 · 没有拆开的线索';
-  const nearbyLabel = nearby === 'lin' ? '记忆中的林秀'
-    : nearby === 'interview' ? '寻亲节目片段'
-      : nearby && (Object.keys(vignetteMeta) as VignetteId[]).includes(nearby as VignetteId) ? vignetteMeta[nearby as VignetteId].label
-        : nearby ? clueMeta[nearby as ClueId].label : '';
-
   return <section className="lin-memory-demo">
     <div className={`lin-memory-viewport ${location === 'bridge' ? 'lin-bridge-viewport' : ''}`} ref={viewportRef} aria-label={location === 'bridge' ? '第一章奈何桥场景' : '林秀的连续记忆地图'}>
       {location === 'memory' ? <>
@@ -344,22 +337,20 @@ export default function LinMemoryChapter({
         <div className="lin-memory-zone lin-zone-street" style={{ left: 0, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
           <BlockActor name="记忆中的林秀" role="lin" left={linSceneOneX} walking={linWalking} transitionDuration={chaseDuration}/><BlockActor name="路人" role="passerby" left={700} flip/>
-          <div className="memory-target-tag" style={{ left: 500 }}>记忆中的林秀 <b>E</b></div>
         </div>
         <div className="lin-street-road-art" style={{ left: SCENE_WIDTH - 180, width: ROAD_WIDTH + 180 }} aria-hidden="true"/>
         <div className="lin-memory-fragment-road road-one" style={{ left: SCENE_WIDTH, width: ROAD_WIDTH }} aria-label="连接记忆片段的碎忆长路">
-          <BlockActor name="林秀 · 寻人无果" role="lin" left={250}/><BlockActor name="邻居" role="neighbor" left={350} flip/><div className="memory-target-tag" style={{ left: 250 }}>寻人无果 <b>E</b></div>
-          <BlockActor name="林秀 · 接到邀请" role="lin" left={850}/><BlockActor name="节目工作人员" role="staff" left={960}/><div className="memory-target-tag" style={{ left: 850 }}>节目邀请 <b>E</b></div>
+          <BlockActor name="林秀 · 寻人无果" role="lin" left={250}/><BlockActor name="邻居" role="neighbor" left={350} flip/>
+          <BlockActor name="林秀 · 接到邀请" role="lin" left={850}/><BlockActor name="节目工作人员" role="staff" left={960}/>
         </div>
         <div className="lin-memory-zone lin-zone-studio" style={{ left: SCENE_TWO_START, width: ZONE_WIDTH }}>
           <div className="studio-banner">寻亲进行时</div><div className="memory-ground"/>
           <BlockActor name="林秀" role="lin" left={570}/><BlockActor name="主持人" role="host" left={750}/>
-          <div className="memory-target-tag" style={{ left: 650 }}>采访片段 <b>E</b></div>
         </div>
         <div className="lin-memory-fragment-road road-two" style={{ left: SCENE_TWO_START + SCENE_WIDTH, width: ROAD_WIDTH }} aria-label="连接记忆片段的碎忆长路">
           <div className="memory-ground"/><i className="memory-shard shard-four">节目邀约</i><i className="memory-shard shard-five">谢谢大家</i><i className="memory-shard shard-six">线索来信</i>
-          <BlockActor name="林秀 · 收到捐助" role="lin" left={320} flip/><BlockActor name="节目工作人员" role="staff" left={220} flip/><div className="memory-target-tag" style={{ left: 320 }}>酬劳与捐助 <b>E</b></div>
-          <BlockActor name="林秀 · 多年后" role="lin" left={850}/><BlockActor name="工作人员" role="staff" left={960}/><div className="memory-target-tag" style={{ left: 850 }}>活动与线索 <b>E</b></div>
+          <BlockActor name="林秀 · 收到捐助" role="lin" left={320} flip/><BlockActor name="节目工作人员" role="staff" left={220} flip/>
+          <BlockActor name="林秀 · 多年后" role="lin" left={850}/><BlockActor name="工作人员" role="staff" left={960}/>
         </div>
         <div className="lin-memory-zone lin-zone-office" style={{ left: SCENE_THREE_START, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
@@ -368,7 +359,7 @@ export default function LinMemoryChapter({
             <i>{investigated.includes(id) ? '✓' : '?'}</i><b>{clue.label}</b>
           </button>)}
         </div>
-        <div className="lin-player" ref={playerRef} aria-label="小孟婆"><i className="lin-mengpo-sprite"/><span>小孟婆</span></div>
+        <div className="lin-player" ref={playerRef} aria-label="小孟婆"><i className="lin-mengpo-sprite"/></div>
         {([
           ['studio', SCENE_TWO_START],
           ['fragment', SCENE_TWO_START + SCENE_WIDTH],
@@ -383,36 +374,41 @@ export default function LinMemoryChapter({
       </> : <div className="bridge-memory" aria-label="第一章奈何桥场景">
         <img className="bridge-upper lin-bridge-background lin-bridge-upper" src="./art-test/bridge-upper.jpg" alt="" draggable={false}/>
         <img className="bridge-lower lin-bridge-background lin-bridge-lower" src="./art-test/bridge-lower.jpg" alt="" draggable={false}/>
-        <div className="bridge-person bridge-mengpo"><i/><span>小孟婆</span></div>
-        <div className="bridge-person bridge-lin"><img src="./art-test/lin-standing.png" alt="" draggable={false}/><span>林秀</span></div>
+        <div className="bridge-person bridge-mengpo"><i/></div>
+        <div className="bridge-person bridge-lin"><img src="./art-test/lin-standing.png" alt="" draggable={false}/></div>
         <div className="bridge-caption">林秀的记忆 · 奈何桥</div>
       </div>}
     </div>
-    <header className="lin-memory-header"><button onClick={onExit}>← 返回章节</button><div><small>{location === 'bridge' ? '奈何桥 · 记忆之后' : '第三章 · 记忆调查'}</small><strong>{location === 'bridge' ? '林秀的回应' : '林秀的记忆'}</strong></div>{location === 'memory' && <span>无美术占位 Demo</span>}</header>
+    <header className="lin-memory-header"><button onClick={onExit}>← 返回章节</button></header>
     {location === 'memory' && <>
-    <aside className="lin-memory-objective"><small>记忆追踪</small><strong>{progressTitle}</strong><p>{progress === 0 ? '靠近记忆中的林秀并按 E 交互。' : progress === 1 ? '沿碎片路依次回看她从独自寻找、到决定借助媒体的片段。' : '沿碎片路继续前进，再调查旧照片、节目海报和积压资料。'}</p>{progress >= 2 && <div className="lin-clue-progress">{(Object.keys(clueMeta) as ClueId[]).map((id) => <span className={investigated.includes(id) ? 'complete' : ''} key={id}>{clueMeta[id].label}</span>)}</div>}</aside>
+    <TaskGuide eyebrow="记忆追踪" title={progressTitle} description={progress === 0 ? '靠近记忆中的林秀并按 F 交互。' : progress === 1 ? '沿碎片路依次回看她从独自寻找、到决定借助媒体的片段。' : '沿碎片路继续前进，再调查旧照片、节目海报和积压资料。'} items={[
+      { id: 'lin', label: '初见林秀', complete: progress >= 1, detail: progress >= 1 ? '已回看' : '待交谈' },
+      { id: 'journey', label: '寻亲经历', complete: progress >= 2, detail: progress >= 2 ? '已回看' : '待前行' },
+      { id: 'clues', label: '旧物线索', complete: investigated.length === Object.keys(clueMeta).length, detail: `${investigated.length} / ${Object.keys(clueMeta).length}` },
+    ]}/>
     <div className="lin-zone-caption" key={zoneIndex}><small>{zoneIndex === 1 || zoneIndex === 3 ? '记忆碎片路段' : `记忆场景 ${zoneIndex === 0 ? 1 : zoneIndex === 2 ? 2 : 3} / 3`}</small><strong>{zoneNames[zoneIndex]}</strong></div>
-    {nearby && mode === 'walk' && <button className="lin-interact-prompt" onClick={() => interactRef.current(nearby)}><span>{nearbyLabel}</span><b>交互 E ↗</b></button>}
     <div className="lin-touch-controls" onPointerLeave={releaseMove}>
       <button aria-label="向左移动" onPointerDown={pressMove(-1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>←</button>
       <button aria-label="向右移动" onPointerDown={pressMove(1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>→</button>
     </div>
     </>}
-    {mode === 'dialogue' && activeLine && <div className={`vn-dialogue voice-${activeLine.speaker}`}>
-      {cast[activeLine.speaker].portrait
-        ? <img className="vn-bust" src={`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`} alt="" draggable={false}/>
-        : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={`./lin-memory/${npcPortrait}-portrait.png`} alt="" draggable={false}/>}
-      <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' || dialogueKind === 'response' || dialogueKind === 'bridgeArrival' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small><span className="dialogue-count">{String(dialogueIndex + 1).padStart(2, '0')} / {String(dialogue.length).padStart(2, '0')}</span></div><p className="vn-text">{activeLine.text}</p><div className="vn-footer"><span>{transitioning ? '林秀走向路人……' : '点击继续'}</span><button className="primary" onClick={advanceDialogue} disabled={transitioning}>{transitioning ? '回忆中…' : '继续 →'}</button></div></div>
-    </div>}
+    {mode === 'dialogue' && activeLine && <>
+      <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning} hint={transitioning ? '回忆中…' : '点击继续'}/>
+      <div className={`vn-dialogue voice-${activeLine.speaker}`}>
+        {cast[activeLine.speaker].portrait
+          ? <img className="vn-bust" src={`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`} alt="" draggable={false}/>
+          : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={`./lin-memory/${npcPortrait}-portrait.png`} alt="" draggable={false}/>}
+        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' || dialogueKind === 'response' || dialogueKind === 'bridgeArrival' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small></div><p className="vn-text">{activeLine.text}</p></div>
+      </div>
+    </>}
     {mode === 'departure' && location === 'memory' && <section className="lin-departure-panel"><small>记忆调查完成</small><h2>要回奈何桥了吗？</h2><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回到奈何桥，听听林秀怎么说。</span></button><button onClick={() => chooseDeparture(false)}><b>再等等</b><span>再看看这些记忆，也许我还需要想一想。</span></button></section>}
-    {mode === 'choice' && location === 'bridge' && <section className="lin-choice-panel"><small>孟婆汤前 · 前章倾向 +{initialAffinity} · 最后的回应</small><h2>你想如何回应林秀？</h2><button onClick={() => chooseResponse('A')}><b>安慰她</b><span>我相信你没有忘记女儿。只是这么多年过去，你始终不愿放弃找到她的希望。</span><i>本次 +2</i></button><button onClick={() => chooseResponse('B')}><b>质问她</b><span>如果下一世不再有人因为你的寻亲经历而关注你，你还愿意继续寻找吗？</span><i>本次 +1</i></button></section>}
-    {mode === 'ending' && <section className="lin-ending"><small>本次 +{score} · 林秀累计倾向 +{initialAffinity + (score ?? 0)}</small><h2>{score === 2 ? '她仍想记得女儿' : '她也害怕失去帮助'}</h2><p>{score === 2 ? '“哪怕转世之后一切都要重新开始，我也想再找她一次。”' : '“要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？”'}</p><button onClick={onExit}>回到章节选择</button></section>}
+    {mode === 'choice' && location === 'bridge' && <section className="lin-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你想如何回应林秀？</h2><button onClick={() => chooseResponse('A')}><b>安慰她</b><span>我相信你没有忘记女儿。只是这么多年过去，你始终不愿放弃找到她的希望。</span></button><button onClick={() => chooseResponse('B')}><b>质问她</b><span>如果下一世不再有人因为你的寻亲经历而关注你，你还愿意继续寻找吗？</span></button></section>}
+    {mode === 'ending' && <section className="lin-ending"><small>林秀 · 记忆调查完成</small><h2>{responseChoice === 'A' ? '她仍想记得女儿' : '她也害怕失去帮助'}</h2><p>{responseChoice === 'A' ? '“哪怕转世之后一切都要重新开始，我也想再找她一次。”' : '“要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？”'}</p><button onClick={onExit}>回到章节选择</button></section>}
   </section>;
 }
 
 function BlockActor({ name, role, left, walking = false, transitionDuration, flip = false }: { name: string; role: 'lin' | 'passerby' | 'neighbor' | 'staff' | 'host'; left: number; walking?: boolean; transitionDuration?: number; flip?: boolean }) {
   return <div className={`memory-actor actor-${role} ${walking ? 'actor-walking' : ''}`} style={{ left, transitionDuration: transitionDuration === undefined ? undefined : `${transitionDuration}ms`, transitionTimingFunction: transitionDuration === undefined ? undefined : 'linear' }} aria-label={name}>
     <img className={`lin-memory-sprite${flip ? ' lin-sprite-flipped' : ''}`} src={`./lin-memory/${role === 'lin' ? 'lin-side' : role}-standing.png`} alt="" draggable={false}/>
-    <span>{name}</span>
   </div>;
 }

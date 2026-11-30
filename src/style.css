@@ -53,6 +53,8 @@ button { cursor: pointer; }
 .chapter-debug .chapter-index { color: #c6a97c; }
 .chapter-interview .chapter-index { color: #a9c8bf; }
 .chapter-lin-entry .chapter-index { color: #c5ad88; }
+.chapter-fourth { border-color: #b99a6b70; background: linear-gradient(90deg, #2b2727e8, #24232ce8); }
+.chapter-fourth .chapter-index { color: #d1b178; }
 .quiet-button { min-height: 38px; padding: 0 15px; border: 1px solid transparent; background: transparent; color: #c3bdba; font-size: 12px; letter-spacing: .1em; }
 .quiet-button span { color: var(--accent); margin-left: 18px; }
 .menu-controls { color: #77727c; font-size: 9px; letter-spacing: .14em; margin: 25px 0 0 4px; }
@@ -94,29 +96,16 @@ button { cursor: pointer; }
 .diary-sheet { position: relative; isolation: isolate; width: min(90vw, 66dvh, 700px); aspect-ratio: 3 / 4; padding: 5.1% 9.8% 7.1%; display: flex; flex-direction: column; border: 0; background: none; box-shadow: none; container-type: size; }
 .diary-sheet::before { content: ''; position: absolute; z-index: 0; inset: 0; pointer-events: none; background-image: linear-gradient(180deg, #15141414, #11101238), var(--diary-paper-image); background-size: 100% 100%; background-repeat: no-repeat; mix-blend-mode: lighten; }
 .diary-sheet > * { position: relative; z-index: 1; }
-.diary-heading { display: flex; align-items: baseline; padding-bottom: clamp(3px, .8cqh, 8px); border-bottom: 0; color: #d2c09f; font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .16em; }
+.diary-heading { display: flex; align-items: baseline; padding-bottom: clamp(3px, .8cqh, 8px); color: #d2c09f; font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .16em; }
 .diary-title { font-size: clamp(14px, 3.3cqw, 24px); line-height: 1.2; }
-.diary-copy { flex: 1; min-height: 0; padding: clamp(10px, 3.1cqh, 30px) 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; justify-content: flex-start; color: #ece2cc; font: 500 clamp(14px, 3.7cqw, 28px)/1.7 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .035em; text-shadow: 0 1px 2px #08090999; }
+.diary-copy { flex: 1; min-height: 0; padding: clamp(10px, 3.1cqh, 30px) 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-start; color: #ece2cc; font: 500 clamp(14px, 3.7cqw, 28px)/1.7 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .035em; text-shadow: 0 1px 2px #08090999; }
 .diary-copy.complete { justify-content: space-between; }
 .diary-copy > p { margin: 0; }
-.diary-copy::-webkit-scrollbar { display: none; }
 .diary-caret { display: inline-block; width: 8px; height: 1em; margin-left: 2px; vertical-align: -.15em; background: var(--accent); animation: caret-blink .8s steps(2, start) infinite; }
 @keyframes caret-blink { to { visibility: hidden; } }
-.diary-footer { min-height: clamp(34px, 5.4cqh, 52px); padding-top: clamp(5px, 1.1cqh, 10px); border-top: 0; display: flex; justify-content: flex-end; align-items: center; }
-.diary-footer .primary {
-  min-width: 0;
-  min-height: clamp(30px, 5cqh, 46px);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  color: #dfd0b2;
-  font-size: clamp(9px, 1.55cqw, 13px);
-  letter-spacing: .08em;
-  gap: clamp(8px, 1.3cqw, 15px);
-}
-.diary-footer .primary:hover { color: #f3e6cc; filter: none; }
-.diary-footer .primary:focus-visible { outline: 1px solid #c7b28c; outline-offset: 4px; }
+.diary-footer { min-height: clamp(28px, 4.4cqh, 44px); padding-top: clamp(5px, 1.1cqh, 10px); display: flex; justify-content: flex-end; align-items: center; }
+.diary-auto-note { color: #d6c5a6; font: clamp(9px, 1.55cqw, 13px) 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .18em; opacity: 0; transform: translateY(3px); transition: opacity .4s ease, transform .4s ease; }
+.diary-auto-note.visible { opacity: .78; transform: translateY(0); }
 
 /* Walkable bridge scene */
 .explore-screen {
@@ -141,10 +130,10 @@ button { cursor: pointer; }
 .world-layer-corridor { --corridor-ground: 112px; }
 .world-layer-corridor :is(.world-player, .world-ghost) { bottom: var(--corridor-ground); }
 .world-ghost { width: calc(var(--actor-height) * .65); transition: left .85s cubic-bezier(.18,.76,.25,1); }
+.world-ghost { isolation: isolate; }
 .ghost-lin { height: calc(var(--actor-height) * .93); }
 .ghost-jin { height: calc(var(--actor-height) * 1.06); }
 .world-player i { position: absolute; display: block; }
-.ghost-label { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); padding: 4px 7px; white-space: nowrap; background: #17161dcc; color: #eee8df; font-size: 10px; }
 .world-player { width: calc(var(--actor-height) * 48 / 77); z-index: 3; }
 .player-sprite {
   inset: 0;
@@ -160,19 +149,8 @@ button { cursor: pointer; }
 }
 .explore-screen:has(.vn-dialogue) .quest-tracker { visibility: hidden; }
 .ghost-sprite { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
-.walk-hud { position: absolute; top: 15px; left: 18px; min-height: 36px; padding: 0 12px; display: flex; align-items: center; gap: 9px; border: 1px solid #ffffff25; background: #17161de8; color: #c2bdba; font-size: 10px; letter-spacing: .07em; }
-.walk-hud b { color: var(--ink); font-weight: 500; }
-.walk-hud small { color: #918c94; font-size: 9px; margin-left: 9px; }
-.hud-mark { width: 7px; height: 7px; background: var(--accent); }
-.world-hint { position: absolute; top: 25px; right: 18px; color: #d1cac0; font-size: 10px; padding: 8px 12px; background: #17161dba; border: 1px solid #ffffff1d; }
-.touch-controls { position: absolute; z-index: 4; left: 18px; bottom: 20px; display: flex; gap: 9px; touch-action: none; }
-.move-button { width: 58px; height: 50px; border: 1px solid #ffffff42; background: #24232ce8; color: var(--ink); font-size: 23px; user-select: none; touch-action: none; }
-.move-button:active { color: #211c19; background: var(--accent); }
-.nearby-prompt { position: absolute; right: 18px; bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 13px; color: var(--ink); background: #17161de8; border: 1px solid #ffffff37; font-size: 11px; }
 .interact-button { min-height: 38px; padding: 0 13px; gap: 17px; }
 .interact-button b { font-size: 10px; }
-.call-vote { position: absolute; z-index: 3; right: 18px; top: 66px; padding: 10px 13px; border: 1px solid var(--accent); background: #24232cf0; color: var(--ink); font-size: 10px; }
-.call-vote span { color: var(--accent); margin-left: 12px; }
 .interview-choice-panel { position: absolute; z-index: 7; top: clamp(46px, 9vh, 92px); left: 50%; transform: translateX(-50%); width: min(680px, 86%, 88dvh); padding: 0; border: 0; background: transparent; box-shadow: none; }
 .interview-choice-heading { margin: 0 8% clamp(5px, .8vh, 9px); text-align: center; filter: drop-shadow(0 2px 5px #070608d9); }
 .interview-choice-heading > small { color: #d0b98f; font-size: clamp(8px, 1.15vw, 10px); letter-spacing: .18em; }
@@ -184,7 +162,6 @@ button { cursor: pointer; }
 .interview-choice-duo > button b { color: #d9c18f; font: 500 clamp(13px, 2.25cqw, 20px) 'Songti SC', serif; }
 .interview-choice-duo > button span { color: #f0e9dd; font: clamp(10px, 1.9cqw, 17px)/1.55 'Songti SC', serif; }
 .interview-choice-duo > button i { align-self: end; padding-bottom: 8%; color: #bcae92; font-size: clamp(8px, 1.4cqw, 12px); font-style: normal; white-space: nowrap; }
-.explore-screen:has(.chapter-two-scoreboard) .world-hint { display: none; }
 .chapter-two-scoreboard { position: absolute; z-index: 4; top: 72px; right: 18px; width: min(270px, 28vw); padding: 13px 15px 11px; border: 1px solid #ffffff28; background: #17161de8; box-shadow: 0 6px 24px #0003; }
 .chapter-two-scoreboard > .eyebrow { font-size: 8px; }
 .chapter-two-scoreboard > strong { display: block; margin: 7px 0 5px; font: 500 14px 'Songti SC', 'SimSun', serif; }
@@ -194,13 +171,15 @@ button { cursor: pointer; }
 .vn-dialogue { position: absolute; z-index: 6; left: clamp(8px, 1.3vw, 24px); right: clamp(8px, 1.3vw, 24px); bottom: clamp(5px, .8vh, 12px); height: clamp(185px, 34vh, 285px); min-height: 185px; box-sizing: border-box; border: 0; background-color: transparent; background-image: url('../public/ui/dialogue-panel.png'); background-size: 100% 100%; background-position: center; background-repeat: no-repeat; box-shadow: 0 -12px 45px #0004; isolation: isolate; }
 .vn-box { position: relative; z-index: 2; height: 100%; padding: 22px clamp(18px, 5vw, 65px) 15px clamp(175px, 28vw, 380px); display: flex; flex-direction: column; background: linear-gradient(90deg, #211f2824, #211f2859 35%, #211f283d); }
 .vn-nameplate { min-height: 31px; display: flex; align-items: baseline; gap: 12px; border-bottom: 1px solid #ffffff22; padding-bottom: 9px; }
-.vn-nameplate .eyebrow { font-size: 8px; }
+.vn-nameplate .eyebrow { font-size: 10px; }
 .vn-nameplate strong { font: 500 20px 'Songti SC', 'SimSun', serif; letter-spacing: .1em; }
 .vn-nameplate small { color: #99949a; font-size: 9px; }
-.dialogue-count { margin-left: auto; color: #98939a; font-size: 9px; }
 .vn-text { flex: 1; min-height: 50px; display: flex; align-items: center; margin: 0; white-space: pre-line; color: var(--ink); font: 500 clamp(13px, 1.5vw, 18px)/1.9 'Songti SC', 'SimSun', serif; letter-spacing: .025em; }
 .vn-text.long { font-size: clamp(12px, 1.35vw, 16px); line-height: 1.65; }
 .vn-text.very-long { font-size: clamp(11px, 1.2vw, 14px); line-height: 1.55; }
+.chapter-one-screen .vn-text { font-family: 'FangSong', 'STFangsong', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif; font-weight: 500; letter-spacing: .045em; }
+.chapter-one-screen .vn-text.long { font-family: 'FangSong', 'STFangsong', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif; }
+.chapter-one-screen .vn-text.very-long { font-family: 'FangSong', 'STFangsong', 'Noto Serif CJK SC', 'Songti SC', 'SimSun', serif; }
 .vn-footer { min-height: 37px; padding-top: 7px; border-top: 1px solid #ffffff1b; display: flex; justify-content: space-between; align-items: center; color: #8f8991; font-size: 9px; }
 .vn-footer .primary { min-height: 34px; padding: 0 13px; gap: 18px; font-size: 10px; }
 .vn-bust {
@@ -253,11 +232,24 @@ button { cursor: pointer; }
 .next-chapter-label i { display: inline-block; width: 7px; height: 7px; margin-right: 9px; background: #77727c; }
 .ending-page .text-back { margin-top: 5px; }
 .chapter-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #050507; background-image: linear-gradient(180deg, #08090bb8, #08090b66 45%, #050507d9), var(--diary-backdrop-image); background-size: cover; background-position: center; color: #d7cbb1; }
-.end-seal { width: 32px; height: 32px; margin-bottom: 17px; display: grid; place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 13px 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: vertical-rl; }
+.end-seal { width: 44px; height: 44px; margin-bottom: 17px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 11px/1 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: horizontal-tb; }
 .chapter-end h2 { margin: 0; color: #dfd3b9; font: 500 clamp(28px, 4vw, 44px) 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .3em; text-indent: .3em; }
 .end-rule { width: min(150px, 24vw); height: 1px; margin-top: 21px; background: #a9967050; }
 .chapter-two-fade { position: absolute; z-index: 30; inset: 0; pointer-events: none; background: #000; animation: chapter-two-reveal 1.2s ease-out both; }
 @keyframes chapter-two-reveal { from { opacity: 1; } to { opacity: 0; } }
+.scene-mask { position: absolute; z-index: 40; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 46%, #111116 0, #050507 72%); }
+.scene-mask-out { animation: scene-mask-close .76s ease-in both; }
+.scene-mask-target-vote.scene-mask-out {
+  animation-duration: 1.5s;
+  animation-timing-function: cubic-bezier(.68, 0, .92, .38);
+}
+.scene-mask-in { animation: scene-mask-open .62s ease-out both; }
+@keyframes scene-mask-close { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scene-mask-open { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .scene-mask-out,
+  .scene-mask-in { animation-duration: .01ms; }
+}
 
 @media (max-width: 680px) and (orientation: landscape) {
   .menu-screen { padding: 24px 7vw 46px; }
@@ -269,23 +261,15 @@ button { cursor: pointer; }
   .chapter-entry { min-height: 54px; padding-top: 5px; padding-bottom: 5px; }
   .chapter-entry small { font-size: 8px; }
   .menu-block-scene { height: 58vh; min-height: 190px; }
-  .walk-hud { top: 8px; left: 9px; min-height: 29px; padding: 0 8px; gap: 6px; font-size: 8px; }
-  .walk-hud small { font-size: 8px; margin-left: 3px; }
-  .world-hint { top: 8px; right: 9px; padding: 6px 8px; font-size: 8px; }
-  .touch-controls { left: 9px; bottom: 8px; gap: 6px; }
-  .move-button { width: 48px; height: 40px; }
-  .nearby-prompt { right: 9px; bottom: 8px; }
   .vn-dialogue { height: clamp(145px, 39vh, 210px); }
   .vn-box { padding: 13px 14px 9px clamp(145px, 25vw, 220px); }
   .vn-nameplate { gap: 7px; min-height: 26px; padding-bottom: 6px; }
-  .vn-nameplate .eyebrow { display: none; }
   .vn-nameplate strong { font-size: 17px; }
   .vn-nameplate small { font-size: 8px; }
   .vn-text { font-size: 11px; line-height: 1.7; }
   .vn-footer { min-height: 32px; }
   .vn-footer .primary { min-height: 30px; }
   .vn-bust { width: max(125px, min(23vw, 200px)); }
-  .call-vote { right: 9px; top: 46px; }
   .interview-choice-panel { top: 7%; width: min(74%, 96dvh); }
   .interview-choice-heading { margin-bottom: 3px; }
   .interview-choice-heading h2 { font-size: 16px; }

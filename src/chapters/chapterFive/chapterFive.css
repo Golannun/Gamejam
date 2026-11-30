@@ -199,7 +199,6 @@
 .cf-vn-nameplate .eyebrow { color: var(--accent); font-size: 8px; letter-spacing: 0.2em; }
 .cf-vn-nameplate strong { font: 500 18px 'Songti SC', 'SimSun', serif; letter-spacing: 0.12em; }
 .cf-vn-nameplate small { color: #99949a; font-size: 9px; }
-.dialogue-count { margin-left: auto; color: #98939a; font-size: 9px; letter-spacing: 0.1em; }
 .cf-vn-text { flex: 1; min-height: 44px; display: flex; align-items: center; margin: 0; white-space: pre-line; color: var(--ink); font: 500 clamp(13px, 1.35vw, 17px)/1.9 'Songti SC', 'SimSun', serif; letter-spacing: 0.03em; }
 .cf-vn-text.long { font-size: clamp(12px, 1.2vw, 15px); line-height: 1.75; }
 .cf-vn-text.very-long { font-size: clamp(11px, 1.05vw, 14px); line-height: 1.6; }
@@ -249,7 +248,7 @@
 
 /* ---------------- Final screen ---------------- */
 .cf-final-screen { position: absolute; inset: 0; z-index: 31; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5%; text-align: center; color: #d7cbb1; animation: cf-branch-in 1.6s ease-out both; }
-.end-seal { width: 34px; height: 34px; margin-bottom: 18px; display: grid; place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 14px 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: vertical-rl; }
+.end-seal { width: 44px; height: 44px; margin-bottom: 18px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 11px/1 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: horizontal-tb; }
 .cf-final-eyebrow { margin: 0; color: #a89a80; font-size: 10px; letter-spacing: 0.24em; }
 .cf-final-title { margin: 18px 0 0; color: #dfd3b9; font: 500 clamp(40px, 6.4vw, 74px) 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: 0.32em; text-indent: 0.32em; text-shadow: 0 6px 30px rgba(0, 0, 0, 0.7); }
 .cf-final-vice { margin: 22px 0 0; color: var(--accent); font: 500 clamp(14px, 1.8vw, 20px) 'Songti SC', 'SimSun', serif; letter-spacing: 0.2em; }
@@ -307,7 +306,6 @@
   .cf-vn-dialogue { height: clamp(140px, 38%, 200px); }
   .cf-vn-box { padding: 10px 13px 8px clamp(120px, 24vw, 180px); }
   .cf-vn-nameplate { gap: 7px; min-height: 22px; padding-bottom: 5px; }
-  .cf-vn-nameplate .eyebrow { display: none; }
   .cf-vn-nameplate strong { font-size: 15px; }
   .cf-vn-nameplate small { font-size: 8px; }
   .cf-vn-text, .cf-vn-text.long, .cf-vn-text.very-long { font-size: 11px; line-height: 1.65; }

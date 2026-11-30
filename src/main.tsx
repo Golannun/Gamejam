@@ -3,11 +3,16 @@ import { createRoot } from 'react-dom/client';
 import JinChapter from './JinChapter';
 import LinMemoryChapter from './LinMemoryChapter';
 import GuMemoryChapter from './GuMemoryChapter';
+import ChapterFour from './chapters/chapterFour/ChapterFour';
 import ChapterFiveEntry from './chapters/chapterFive/ChapterFiveEntry';
 import SoupRefusalCutscene from './cutscenes/SoupRefusalCutscene';
+import EndSeal from './components/EndSeal';
+import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
+import TaskGuide from './components/TaskGuide';
 import './style.css';
 import './title-screen.css';
 import './dialogue-ui.css';
+import './components/task-guide.css';
 
 const chapterEntries = [
   ['diary', '第一章', '两碗孟婆汤'],
@@ -15,6 +20,7 @@ const chapterEntries = [
   ['jinChapter', '第三章', '金万山的记忆'],
   ['linMemory', '第三章', '林秀的记忆'],
   ['guMemory', '第三章', '顾沉的记忆'],
+  ['chapterFour', '第四章', '审判'],
   ['chapterFive', '第五章', '轮回'],
 ] as const;
 
@@ -22,7 +28,7 @@ type ChapterEntry = typeof chapterEntries[number][0];
 const checkpointKey = 'wangchuan.lastChapter';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Phase = 'menu' | 'settings' | 'diary' | 'prologue' | 'explore' | 'vote' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFive';
+type Phase = 'menu' | 'settings' | 'diary' | 'prologue' | 'explore' | 'vote' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFour' | 'chapterFive';
 type Config = {
   ui_background?: { value: string };
   ui_panel?: { value: string };
@@ -34,10 +40,13 @@ type Config = {
   gu_early_shake_interval?: { value: number };
   gu_early_shake_strength?: { value: number };
   lin_chase_speed?: { value: number };
+  chapter_four_walk_speed?: { value: number };
   audio_music_enabled?: { value: boolean };
   bgm_volume?: { value: number };
+  bgm_main?: { value: string };
   bgm_chapter_one?: { value: string };
   bgm_chapter_two?: { value: string };
+  bgm_chapter_four?: { value: string };
   image_diary_backdrop?: { value: string };
   image_diary_paper?: { value: string };
   image_ui_dialogue?: { value: string };
@@ -48,17 +57,59 @@ type Person = { id: GhostId; name: string; role: string; dialogue: DialogueLine[
 type VoiceId = 'mengpo' | GhostId;
 type StoryLine = { speaker: VoiceId; text: string };
 type QuestionId = 'A' | 'B';
-type InterviewQuestion = { text: string; score: number; lines: StoryLine[] };
+type InterviewQuestion = { text: string; lines: StoryLine[] };
 type InterviewScript = { opening: StoryLine[]; questions: Record<QuestionId, InterviewQuestion>; closing: StoryLine[] };
 type ChapterTwoStage = 'intro' | 'walk' | 'opening' | 'choice' | 'branch' | 'closing' | 'summary';
 const chapterOnePhases = new Set<Phase>(['diary', 'prologue', 'explore', 'vote', 'ending']);
 
 const diaryText = '　　守在忘川边，我端起那碗孟婆汤待人接过——一日一日，我在人类执念的间隙，听过许多他人的故事。\n\n　　一碗汤下肚，讲述者归于沉默，故事也随之淡忘，接下来只需将亡魂一一引渡——凡人的人生随着神明的一天落下帷幕，简单而繁琐。\n\n　　忘川平静依旧，无望首尾，汤锅里的汤却不知不觉减少着。\n\n　　生命投入忘川，如同热汤灌入脏腑，最终消逝，了无痕迹。';
 
-const defaultDiaryBackdrop = 'https://game-asset.evomeme.com/canvas/0d173e78-4196-4e33-8031-4d9c80624802.png';
-const defaultDiaryPaper = 'https://game-asset.evomeme.com/canvas/fb244625-9865-4d48-8214-4b7bd0e2059b.png';
+const defaultDiaryBackdrop = './chapter-one/diary-backdrop.webp';
+const defaultDiaryPaper = './chapter-one/diary-paper.webp';
 const defaultDialogueUi = './ui/dialogue-panel.png';
 const defaultOptionUi = './ui/small-choice-button.png';
+const firstChapterVisualSources = [
+  defaultDiaryBackdrop,
+  defaultDiaryPaper,
+  './art-test/bridge-upper.jpg',
+  './art-test/bridge-lower.jpg',
+  './art-test/mengpo-steps.png',
+  './art-test/mengpo-portrait.png',
+  './art-test/lin-standing.png',
+  './art-test/lin-portrait.png',
+  './art-test/jin-standing.png',
+  './art-test/jin-portrait.png',
+  './art-test/gu-standing.png',
+  './art-test/gu-portrait.png',
+];
+const preloadedImages = new Map<string, Promise<void>>();
+
+function preloadImage(src: string) {
+  const cached = preloadedImages.get(src);
+  if (cached) return cached;
+  const promise = new Promise<void>((resolve, reject) => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => {
+      void image.decode().then(resolve).catch(() => resolve());
+    };
+    image.onerror = () => reject(new Error(`Failed to preload ${src}`));
+    image.src = src;
+    if (image.complete && image.naturalWidth > 0) {
+      void image.decode().then(resolve).catch(resolve);
+    }
+  }).catch((error) => {
+    preloadedImages.delete(src);
+    throw error;
+  });
+  preloadedImages.set(src, promise);
+  return promise;
+}
+
+function preloadFirstChapter(diaryBackdrop: string, diaryPaper: string) {
+  const sources = new Set([...firstChapterVisualSources, diaryBackdrop, diaryPaper]);
+  return Promise.all([...sources].map(preloadImage));
+}
 
 const prologueLines: StoryLine[] = [
   { speaker: 'lin', text: '请问，这里就是奈何桥吗？' },
@@ -128,7 +179,7 @@ const interviews: Record<GhostId, InterviewScript> = {
       { speaker: 'lin', text: '孟婆大人想知道什么？' },
     ],
     questions: {
-      A: { text: '你在寻找女儿的过程中负担了很多吧。', score: 2, lines: [
+      A: { text: '你在寻找女儿的过程中负担了很多吧。', lines: [
         { speaker: 'mengpo', text: '你找了女儿这么多年，经济和精神上的负担应当不小吧。' },
         { speaker: 'lin', text: '中间有几年确实不堪重负。最初家里人对找孩子的事情也还算配合，但找了几个月之后渐渐也都有些灰心了，只剩我还一直坚持。' },
         { speaker: 'lin', text: '为此我和丈夫还有父母吵了不少架，最后闹得离了婚。我在家和父母住不下去，找工作又没有起色，一直发寻亲启事也几乎没有得到过什么回应，那个时候几乎就要放弃了。' },
@@ -141,7 +192,7 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'lin', text: '而且自从我得到了资助，我父母和我的争吵也减少了，大概是他们不希望我成为拖累吧。' },
         { speaker: 'mengpo', text: '（小孟婆内心：她明明遭遇了种种阻碍，却还是始终不愿放弃吗，支撑着她的究竟是？）' },
       ] },
-      B: { text: '你花了很长时间寻找女儿吧。', score: 1, lines: [
+      B: { text: '你花了很长时间寻找女儿吧。', lines: [
         { speaker: 'mengpo', text: '你花了多长时间找你的女儿呢？' },
         { speaker: 'lin', text: '从她7岁那年算起，至今应该有五十余年了。' },
         { speaker: 'mengpo', text: '你似乎一直带着那张照片，这么多年，应该有不少人看过这张照片吧？' },
@@ -163,14 +214,14 @@ const interviews: Record<GhostId, InterviewScript> = {
       { speaker: 'mengpo', text: '我并不是想问你藏宝的地点。' },
     ],
     questions: {
-      A: { text: '你看起来似乎相当抗拒失去记忆进入轮回。', score: 1, lines: [
+      A: { text: '你看起来似乎相当抗拒失去记忆进入轮回。', lines: [
         { speaker: 'mengpo', text: '讨论谁可以带着记忆重入轮回的时候，你似乎是最激动的。' },
         { speaker: 'jin', text: '能有办法享受上辈子没能享受的家财，不管是谁都会激动的吧？' },
         { speaker: 'mengpo', text: '真的只是这么简单？' },
         { speaker: 'jin', text: '我看不出我的想法有什么问题，属于我的东西，我当然有权取回来，难道还应该大方地拱手让人吗？您是神仙，当然不懂，有的东西理所应当就该掌握在自己手里。' },
         { speaker: 'mengpo', text: '（小孟婆内心：这听起来可不是财宝那么简单，他似乎话里有话。）' },
       ] },
-      B: { text: '你看起来似乎相当在意自己留下的财富。', score: 2, lines: [
+      B: { text: '你看起来似乎相当在意自己留下的财富。', lines: [
         { speaker: 'mengpo', text: '你似乎把自己藏起来的财宝看得很重要。' },
         { speaker: 'jin', text: '这是当然的，我年轻的时候曾穷困潦倒，那个时候一件干净的衣服、一顿饱饭都是奢侈的妄想。' },
         { speaker: 'jin', text: '也是我命不好，从前倒霉欠了不该欠的钱，我生不如死的时候，逼着我去死的人却过得丰衣足食、尽享安乐，这叫我如何能甘心？' },
@@ -191,7 +242,7 @@ const interviews: Record<GhostId, InterviewScript> = {
       { speaker: 'gu', text: '孟婆大人想问什么？' },
     ],
     questions: {
-      A: { text: '杀害你的人和你曾是亲密的朋友？', score: 2, lines: [
+      A: { text: '杀害你的人和你曾是亲密的朋友？', lines: [
         { speaker: 'mengpo', text: '你说把他当作兄弟，你们以前关系很好吗？' },
         { speaker: 'gu', text: '当然。我们一起经营事业，经历过不少事情。那时候，我很信任他，很多事情都愿意和他商量。' },
         { speaker: 'mengpo', text: '既然如此，你们理应不会走入当下这个结局吧？' },
@@ -203,7 +254,7 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'gu', text: '如果不是因为嫉妒我，为什么要因为自己一时的失败就拉着我陪葬？' },
         { speaker: 'mengpo', text: '（小孟婆内心：他在出事前打听了对方的经济状况，是巧合吗？）' },
       ] },
-      B: { text: '杀害你的人有表现出为什么要杀你吗？', score: 1, lines: [
+      B: { text: '杀害你的人有表现出为什么要杀你吗？', lines: [
         { speaker: 'mengpo', text: '你们明明是一起经营事业的伙伴，你死了，对公司的经营应该没有好处。' },
         { speaker: 'gu', text: '别说您了，我对此也很不解。但我之前隐约听到一点风声......' },
         { speaker: 'mengpo', text: '什么风声？' },
@@ -229,7 +280,7 @@ const chapterTwoSummary: StoryLine[] = [
   { speaker: 'mengpo', text: '（小孟婆内心：仅凭这些只言片语，我还无法判断他们究竟隐瞒了什么。虽然这样会辛苦很多，但我必须亲自看看他们的记忆了。）' },
 ];
 
-function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcsSpread, onNearby, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, canTalk = true }: { speed: number; backgroundColor: string; heardCount: number; nearby: GhostId | null; blocked: boolean; npcsSpread: boolean; onNearby: (id: GhostId | null) => void; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; canTalk?: boolean }) {
+function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0 }: { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLDivElement>(null);
@@ -239,12 +290,11 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
   const nearbyRef = useRef<GhostId | null>(null);
   const speedRef = useRef(speed);
   const blockedRef = useRef(blocked);
-  const callbacks = useRef({ onNearby, onTalk });
+  const callbacks = useRef({ onTalk });
   const bridgeScale = useRef(1);
   speedRef.current = speed;
   blockedRef.current = blocked;
-  callbacks.current = { onNearby, onTalk };
-  const person = people.find((entry) => entry.id === nearby);
+  callbacks.current = { onTalk };
   const ghostX: Record<GhostId, number> = chapterTwo
     ? interviewPerson === 'lin' ? { lin: 430, jin: 1080, gu: 1290 }
       : interviewPerson === 'jin' ? { lin: 90, jin: 690, gu: 1290 }
@@ -269,6 +319,18 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
   }, []);
 
   useEffect(() => {
+    if (!playerResetSignal) return;
+    position.current = 890;
+    facing.current = 'left';
+    direction.current = 0;
+    if (player.current) {
+      player.current.style.left = '890px';
+      player.current.style.transform = 'translateX(-50%)';
+      player.current.classList.remove('walking');
+    }
+  }, [playerResetSignal]);
+
+  useEffect(() => {
     const pressed = new Set<string>();
     const leftKeys = new Set(['a', 'arrowleft']);
     const rightKeys = new Set(['d', 'arrowright']);
@@ -283,7 +345,7 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
         pressed.add(key);
         updateDirection();
         event.preventDefault();
-      } else if (!event.repeat && !blockedRef.current && (key === 'e' || key === ' ')) {
+      } else if (!event.repeat && !blockedRef.current && (key === 'f' || key === ' ')) {
         const target = nearbyRef.current;
         if (target) callbacks.current.onTalk(target);
       }
@@ -317,7 +379,6 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
           .sort((a, b) => a.distance - b.distance)[0]?.id ?? null;
         if (nearest !== nearbyRef.current) {
           nearbyRef.current = nearest;
-          callbacks.current.onNearby(nearest);
         }
       }
       frame = requestAnimationFrame(animate);
@@ -330,8 +391,6 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
     };
   }, []);
 
-  const move = (value: -1 | 0 | 1) => { direction.current = blockedRef.current ? 0 : value; };
-  const prevent = (event: React.PointerEvent) => event.preventDefault();
   return <>
     <div className="world-viewport" ref={host} aria-label="奈何桥横版场景">
       <div className={`world-layer${chapterTwo ? ' world-layer-corridor' : ''}`} ref={world} style={{ width: 1400, backgroundColor }}>
@@ -340,7 +399,6 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
           <div className="bridge-lower" />
         </>}
         {people.map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
-          <span className="ghost-label">{entry.name}</span>
           <img className="ghost-sprite" src={`./art-test/${entry.id}-standing.png`} alt="" draggable={false}/>
         </div>)}
         <div className="world-player" ref={player}>
@@ -348,27 +406,22 @@ function BridgeWorld({ speed, backgroundColor, heardCount, nearby, blocked, npcs
         </div>
       </div>
     </div>
-    <div className="walk-hud"><span className="hud-mark"/>{chapterTwo ? '第二章' : '第一章'} <b>{chapterTwo ? '执念 · 引魂廊' : '两碗孟婆汤'}</b><small>{chapterTwo ? '已询问' : '已交谈'} {heardCount} / 3</small></div>
-    <div className="world-hint">A / D 或 ← → 移动　·　靠近亡魂后按 E {chapterTwo ? '询问' : '交谈'}{person ? `　·　${person.name}` : ''}</div>
-    <div className="touch-controls" onPointerLeave={() => move(0)}>
-      <button className="move-button" aria-label="向左移动" onPointerDown={(event) => { prevent(event); event.currentTarget.setPointerCapture(event.pointerId); move(-1); }} onPointerUp={() => move(0)} onLostPointerCapture={() => move(0)}>←</button>
-      <button className="move-button" aria-label="向右移动" onPointerDown={(event) => { prevent(event); event.currentTarget.setPointerCapture(event.pointerId); move(1); }} onPointerUp={() => move(0)} onLostPointerCapture={() => move(0)}>→</button>
-    </div>
-    {canTalk && person && <div className="nearby-prompt"><span>{person.name} · {person.role}</span><button className="primary interact-button" onClick={() => callbacks.current.onTalk(person.id)}>{chapterTwo ? '询问' : '交谈'} <b>E</b></button></div>}
   </>;
 }
 
-function VisualNovelDialogue({ line, index, total, onAdvance, eyebrow = '奈何桥 · 对话', showPortrait = true }: { line: StoryLine; index: number; total: number; onAdvance: () => void; eyebrow?: string; showPortrait?: boolean }) {
+function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', showPortrait = true }: { line: StoryLine; onAdvance: () => void; eyebrow?: string; showPortrait?: boolean }) {
   const voice = voiceMeta[line.speaker];
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
-  return <div className={`vn-dialogue voice-${line.speaker}`}>
+  return <>
+    <DialogueAdvanceLayer onAdvance={onAdvance}/>
+    <div className={`vn-dialogue voice-${line.speaker}`}>
     {showPortrait && <img className="vn-bust" src={`./art-test/${voice.portrait}-portrait.png`} alt="" draggable={false}/>}
     <div className="vn-box">
-      <div className="vn-nameplate"><span className="eyebrow">{eyebrow}</span><strong>{voice.name}</strong><small>{voice.role}</small><span className="dialogue-count">{String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span></div>
+      <div className="vn-nameplate"><span className="eyebrow">{eyebrow}</span><strong>{voice.name}</strong><small>{voice.role}</small></div>
       <p className={`vn-text${textDensity}`}>{line.text}</p>
-      <div className="vn-footer"><span>点击继续</span><button className="primary" onClick={onAdvance}>继续 <b>→</b></button></div>
     </div>
-  </div>;
+    </div>
+  </>;
 }
 
 function InterviewQuestionPanel({ personId, onSelect }: { personId: GhostId; onSelect: (id: QuestionId) => void }) {
@@ -381,7 +434,7 @@ function InterviewQuestionPanel({ personId, onSelect }: { personId: GhostId; onS
     </header>
     <div className="interview-choice-duo">
       {(['A', 'B'] as QuestionId[]).map((id) => <button key={id} onClick={() => onSelect(id)}>
-        <b>{id}</b><span>{questions[id].text}</span><i>倾向值 +{questions[id].score}</i>
+        <b>{id}</b><span>{questions[id].text}</span>
       </button>)}
     </div>
   </section>;
@@ -400,13 +453,16 @@ function App() {
     }
   });
   const [speed, setSpeed] = useState(230);
-  const [nearby, setNearby] = useState<GhostId | null>(null);
   const [speaker, setSpeaker] = useState<GhostId | null>(null);
   const [dialoguePage, setDialoguePage] = useState(0);
   const [heard, setHeard] = useState<GhostId[]>([]);
   const [diaryVisible, setDiaryVisible] = useState(0);
   const [prologueIndex, setPrologueIndex] = useState(0);
   const [voteIndex, setVoteIndex] = useState(0);
+  const [sceneFade, setSceneFade] = useState<'idle' | 'out' | 'in'>('idle');
+  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'vote'>('prologue');
+  const [chapterOnePlayerReset, setChapterOnePlayerReset] = useState(0);
+  const [chapterOneLaunchState, setChapterOneLaunchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const soupRefusalPlayed = useRef(false);
   const [npcsSpread, setNpcsSpread] = useState(false);
   const [chapterTwoStage, setChapterTwoStage] = useState<ChapterTwoStage>('intro');
@@ -415,13 +471,24 @@ function App() {
   const [chapterTwoIndex, setChapterTwoIndex] = useState(0);
   const [interviewed, setInterviewed] = useState<GhostId[]>([]);
   const [interviewChoices, setInterviewChoices] = useState<Partial<Record<GhostId, QuestionId>>>({});
-  const [interviewScores, setInterviewScores] = useState<Record<GhostId, number>>({ lin: 0, jin: 0, gu: 0 });
   const chapterOneBgmRef = useRef<HTMLAudioElement>(null);
   const chapterTwoBgmRef = useRef<HTMLAudioElement>(null);
+  const chapterFourBgmRef = useRef<HTMLAudioElement>(null);
+  const menuBgmRef = useRef<HTMLAudioElement>(null);
 
   const diaryCharacters = Array.from(diaryText);
+  const menuBgmSrc = config.bgm_main?.value ?? './audio/main-menu-loop.mp3';
   const chapterOneBgmSrc = config.bgm_chapter_one?.value ?? './audio/wangchuan-chapter-one.mp3';
   const chapterTwoBgmSrc = config.bgm_chapter_two?.value ?? './audio/wangchuan-variation-chapter-two.mp3';
+  const chapterFourBgmSrc = config.bgm_chapter_four?.value ?? './audio/wangchuan-chapter-four.mp3';
+  const diaryBackdropSrc = config.image_diary_backdrop?.value ?? defaultDiaryBackdrop;
+  const diaryPaperSrc = config.image_diary_paper?.value ?? defaultDiaryPaper;
+
+  useEffect(() => {
+    void preloadFirstChapter(diaryBackdropSrc, diaryPaperSrc).catch((error) => {
+      console.warn('[preload] chapter one assets failed', error);
+    });
+  }, [diaryBackdropSrc, diaryPaperSrc]);
 
   useEffect(() => {
     const checkpoint = chapterEntries.find(([entry]) => entry === phase)?.[0];
@@ -443,6 +510,68 @@ function App() {
     const timer = window.setTimeout(() => setDiaryVisible((visible) => visible + 1), 34);
     return () => window.clearTimeout(timer);
   }, [phase, diaryVisible, diaryCharacters.length]);
+
+  useEffect(() => {
+    if (phase !== 'diary' || diaryVisible < diaryCharacters.length || sceneFade !== 'idle') return;
+    const timer = window.setTimeout(() => setSceneFade('out'), 1150);
+    return () => window.clearTimeout(timer);
+  }, [phase, diaryVisible, diaryCharacters.length, sceneFade]);
+
+  useEffect(() => {
+    if (sceneFade !== 'out') return;
+    const timer = window.setTimeout(() => {
+      if (fadeTarget === 'vote') {
+        setVoteIndex(0);
+        setChapterOnePlayerReset((value) => value + 1);
+        setPhase('vote');
+      } else {
+        setPrologueIndex(0);
+        setPhase('prologue');
+      }
+      setSceneFade('in');
+    }, fadeTarget === 'vote' ? 1500 : 760);
+    return () => window.clearTimeout(timer);
+  }, [fadeTarget, sceneFade]);
+
+  useEffect(() => {
+    if (sceneFade !== 'in') return;
+    const timer = window.setTimeout(() => setSceneFade('idle'), 620);
+    return () => window.clearTimeout(timer);
+  }, [sceneFade]);
+
+  useEffect(() => {
+    const audio = menuBgmRef.current;
+    if (!audio) return;
+    const active = (phase === 'menu' || phase === 'settings') && (config.audio_music_enabled?.value ?? true);
+
+    if (!active) {
+      audio.pause();
+      return;
+    }
+
+    audio.volume = Math.min(1, Math.max(0, config.bgm_volume?.value ?? .45));
+    const play = () => {
+      if (audio.readyState === 0) audio.load();
+      void audio.play().catch((error) => console.warn('[BGM] menu playback failed', error));
+    };
+    play();
+
+    const unlock = () => play();
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [menuBgmSrc, config.audio_music_enabled?.value, config.bgm_volume?.value, phase]);
+
+  const resumeMenuMusic = () => {
+    if ((phase !== 'menu' && phase !== 'settings') || !(config.audio_music_enabled?.value ?? true)) return;
+    const audio = menuBgmRef.current;
+    if (!audio) return;
+    if (audio.readyState === 0) audio.load();
+    void audio.play().catch((error) => console.warn('[BGM] menu playback failed', error));
+  };
 
   useEffect(() => {
     const audio = chapterOneBgmRef.current;
@@ -478,13 +607,40 @@ function App() {
     }
   }, [chapterTwoBgmSrc, config.audio_music_enabled?.value, config.bgm_volume?.value, phase]);
 
+  useEffect(() => {
+    const audio = chapterFourBgmRef.current;
+    if (!audio) return;
+    const active = phase === 'chapterFour' && (config.audio_music_enabled?.value ?? true);
+
+    if (!active) {
+      audio.pause();
+      if (phase !== 'chapterFour') audio.currentTime = 0;
+      return;
+    }
+
+    audio.volume = Math.min(1, Math.max(0, config.bgm_volume?.value ?? .45));
+    if (audio.readyState === 0) audio.load();
+    if (audio.paused) {
+      void audio.play().catch((error) => console.warn('[BGM] chapter four playback failed', error));
+    }
+  }, [chapterFourBgmSrc, config.audio_music_enabled?.value, config.bgm_volume?.value, phase]);
+
+  useEffect(() => {
+    if (phase !== 'explore' || heard.length !== 3 || speaker || sceneFade !== 'idle') return;
+    const timer = window.setTimeout(() => {
+      setFadeTarget('vote');
+      setSceneFade('out');
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [heard.length, phase, sceneFade, speaker]);
+
   const palette = {
     '--bg': config.ui_background?.value ?? '#17161d',
     '--panel': config.ui_panel?.value ?? '#24232c',
     '--accent': config.ui_accent?.value ?? '#e3b86f',
     '--ink': config.ui_text?.value ?? '#f3eee5',
-    '--diary-backdrop-image': `url("${config.image_diary_backdrop?.value ?? defaultDiaryBackdrop}")`,
-    '--diary-paper-image': `url("${config.image_diary_paper?.value ?? defaultDiaryPaper}")`,
+    '--diary-backdrop-image': `url("${diaryBackdropSrc}")`,
+    '--diary-paper-image': `url("${diaryPaperSrc}")`,
     '--dialogue-ui-image': `url("${config.image_ui_dialogue?.value ?? defaultDialogueUi}")`,
     '--option-ui-image': `url("${config.image_ui_option?.value ?? defaultOptionUi}")`,
   } as React.CSSProperties;
@@ -502,30 +658,48 @@ function App() {
           ? chapterTwoLine
           : undefined;
 
-  const beginGame = () => {
+  const beginGame = async () => {
+    if (chapterOneLaunchState === 'loading') return;
+    setMenuPanel('title');
+    setChapterOneLaunchState('loading');
+    try {
+      await preloadFirstChapter(diaryBackdropSrc, diaryPaperSrc);
+    } catch (error) {
+      console.error('[preload] unable to start chapter one', error);
+      setChapterOneLaunchState('error');
+      return;
+    }
     soupRefusalPlayed.current = false;
     setDiaryVisible(0);
     setPrologueIndex(0);
     setVoteIndex(0);
     setHeard([]);
-    setNearby(null);
     setSpeaker(null);
-    setNpcsSpread(false);
+    setNpcsSpread(true);
+    setFadeTarget('prologue');
+    setSceneFade('idle');
+    setChapterOneLaunchState('idle');
     setPhase('diary');
   };
 
   const openChapter = (entry: ChapterEntry) => {
     setMenuPanel('title');
     if (entry === 'diary') {
-      beginGame();
+      void beginGame();
       return;
     }
-    if (entry === 'jinChapter') setInterviewScores({ lin: 0, jin: 0, gu: 0 });
+    if (entry === 'chapterFour' && (config.audio_music_enabled?.value ?? true)) {
+      const audio = chapterFourBgmRef.current;
+      if (audio) {
+        audio.volume = Math.min(1, Math.max(0, config.bgm_volume?.value ?? .45));
+        if (audio.readyState === 0) audio.load();
+        void audio.play().catch((error) => console.warn('[BGM] chapter four playback failed', error));
+      }
+    }
     setPhase(entry);
   };
 
   const beginChapterTwo = () => {
-    setNearby(null);
     setSpeaker(null);
     setNpcsSpread(true);
     setChapterTwoPerson(null);
@@ -534,7 +708,6 @@ function App() {
     setChapterTwoStage('intro');
     setInterviewed([]);
     setInterviewChoices({});
-    setInterviewScores({ lin: 0, jin: 0, gu: 0 });
     setPhase('chapterTwo');
   };
 
@@ -567,7 +740,6 @@ function App() {
     if (!chapterTwoPerson || chapterTwoStage !== 'choice') return;
     const question = interviews[chapterTwoPerson].questions[questionId];
     setInterviewChoices((current) => ({ ...current, [chapterTwoPerson]: questionId }));
-    setInterviewScores((current) => ({ ...current, [chapterTwoPerson!]: question.score }));
     setChapterTwoLines(question.lines);
     setChapterTwoIndex(0);
     setChapterTwoStage('branch');
@@ -619,16 +791,12 @@ function App() {
   const advanceStory = () => {
     if (phase === 'prologue') {
       if (prologueIndex < prologueLines.length - 1) setPrologueIndex((index) => index + 1);
-      else { setNpcsSpread(true); setPhase('explore'); }
+      else setPhase('explore');
     } else if (phase === 'vote') {
       if (voteIndex < voteLines.length - 1) setVoteIndex((index) => index + 1);
       else setPhase('ending');
     } else if (phase === 'chapterTwo') advanceChapterTwo();
     else advanceConversation();
-  };
-  const continueDiary = () => {
-    setPrologueIndex(0);
-    setPhase('prologue');
   };
   const updateSpeed = (value: number) => {
     setSpeed(value);
@@ -639,17 +807,19 @@ function App() {
     : (['lin', 'jin', 'gu'] as GhostId[]).filter((id) => !interviewed.includes(id));
   const visibleDiaryParagraphs = diaryCharacters.slice(0, diaryVisible).join('').split('\n\n');
 
-  return <main className="app" style={palette}>
+  return <main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
+    <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" autoPlay hidden />
+    <audio ref={chapterOneBgmRef} src={chapterOneBgmSrc} loop preload="auto" hidden />
+    <audio ref={chapterTwoBgmRef} src={chapterTwoBgmSrc} loop preload="auto" hidden />
+    <audio ref={chapterFourBgmRef} src={chapterFourBgmSrc} loop preload="auto" hidden />
     {phase === 'menu' && <section className="title-screen" aria-labelledby="game-title">
       <div className="title-art" aria-hidden="true"/>
       <div className="title-heading">
-        <div className="title-roman" aria-hidden="true">WANGCHUAN<br/>ZHENGDU</div>
         <h1 id="game-title">忘川<span>·</span>争渡</h1>
-        <p>叙事 · 解谜 · 选择</p>
       </div>
-      <p className="title-inscription" aria-hidden="true"><span>一碗汤，</span><span>三段未了之念</span></p>
+      <p className="title-inscription" aria-hidden="true"><span>两碗汤，</span><span>三段未了之念</span></p>
       {menuPanel === 'title' && <nav className="title-nav" aria-label="主菜单">
-        <button className="title-item title-start" onClick={beginGame}>开始游戏</button>
+        <button className="title-item" onClick={() => { void beginGame(); }}>开始游戏</button>
         <button className="title-item" disabled={!lastChapter} title={lastChapter ? '从上次进入的章节开头继续' : '尚无章节记录'} onClick={() => { if (lastChapter) openChapter(lastChapter); }}>继续游戏</button>
         <button className="title-item" onClick={() => setMenuPanel('chapters')}>章节回顾</button>
         <button className="title-item" onClick={() => setPhase('settings')}>设置</button>
@@ -667,33 +837,58 @@ function App() {
         <p>可关闭当前窗口结束游戏。</p>
         <button className="title-back" onClick={() => setMenuPanel('title')}>返回主菜单</button>
       </section>}
+      {chapterOneLaunchState !== 'idle' && <section className={`chapter-one-loader is-${chapterOneLaunchState}`} role="status" aria-live="polite">
+        <span className="chapter-one-loader-mark" aria-hidden="true"/>
+        <strong>{chapterOneLaunchState === 'error' ? '手记载入失败' : '正在展开手记'}</strong>
+        <p>{chapterOneLaunchState === 'error' ? '第一章资源未能完成加载。' : '正在加载第一幕场景、人物与纸张。'}</p>
+        {chapterOneLaunchState === 'error' && <button onClick={() => { void beginGame(); }}>重新加载</button>}
+      </section>}
     </section>}
 
-    {phase === 'settings' && <section className="subpage"><div className="eyebrow">设置 / SETTINGS</div><h2>游玩设置</h2><div className="setting-row"><div><strong>移动速度</strong><small>调整小孟婆在奈何桥上的行走速度</small></div><output>{speed}</output><input aria-label="移动速度" type="range" min="120" max="360" step="10" value={speed} onChange={(event) => updateSpeed(Number(event.target.value))}/></div><div className="setting-help"><b>操作方式</b><span>电脑：A / D 或方向键移动，E 或空格交谈</span><span>手机：按住左右方块行走，靠近亡魂后点击“交谈”</span></div><button className="secondary-button" onClick={() => setPhase('menu')}>返回主页面</button></section>}
+    {phase === 'settings' && <section className="subpage"><div className="eyebrow">设置 / SETTINGS</div><h2>游玩设置</h2><div className="setting-row"><div><strong>移动速度</strong><small>调整小孟婆在奈何桥上的行走速度</small></div><output>{speed}</output><input aria-label="移动速度" type="range" min="120" max="360" step="10" value={speed} onChange={(event) => updateSpeed(Number(event.target.value))}/></div><div className="setting-help"><b>操作方式</b><span>电脑：A / D 或方向键移动，F 或空格交谈</span></div><button className="secondary-button" onClick={() => setPhase('menu')}>返回主页面</button></section>}
 
     {phase === 'diary' && <section className="diary-screen">
-      <div className="diary-sheet"><div className="diary-heading"><span className="diary-title">忘川值事录　扉页</span></div><div className={`diary-copy ${diaryVisible >= diaryCharacters.length ? 'complete' : ''}`}>{visibleDiaryParagraphs.map((paragraph, index) => <p key={index}>{paragraph}{index === visibleDiaryParagraphs.length - 1 && diaryVisible < diaryCharacters.length && <i className="diary-caret"/>}</p>)}</div><div className="diary-footer">{diaryVisible >= diaryCharacters.length && <button className="primary" onClick={continueDiary}>走上奈何桥 <span>→</span></button>}</div></div>
+      <div className="diary-sheet">
+        <div className="diary-heading"><span className="diary-title">忘川值事录　扉页</span></div>
+        <div className={`diary-copy ${diaryVisible >= diaryCharacters.length ? 'complete' : ''}`}>
+          {visibleDiaryParagraphs.map((paragraph, index) => <p key={index}>{paragraph}{index === visibleDiaryParagraphs.length - 1 && diaryVisible < diaryCharacters.length && <i className="diary-caret"/>}</p>)}
+        </div>
+        <div className="diary-footer"><span className={diaryVisible >= diaryCharacters.length ? 'diary-auto-note visible' : 'diary-auto-note'}>墨尽入卷</span></div>
+      </div>
     </section>}
 
-    {(['prologue', 'explore', 'vote', 'chapterTwo'] as Phase[]).includes(phase) && <section className="explore-screen">
-      <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={phase === 'chapterTwo' ? interviewed.length : heard.length} nearby={nearby} blocked={phase === 'chapterTwo' ? chapterTwoStage !== 'walk' : phase !== 'explore' || Boolean(speaker)} npcsSpread={phase === 'chapterTwo' ? true : npcsSpread} onNearby={setNearby} onTalk={phase === 'chapterTwo' ? startInterview : startConversation} chapterTwo={phase === 'chapterTwo'} interviewPerson={chapterTwoPerson} availablePeople={phase === 'chapterTwo' ? chapterTwoStage === 'walk' ? chapterTwoAvailablePeople : [] : undefined} canTalk={phase === 'explore' || (phase === 'chapterTwo' && chapterTwoStage === 'walk')}/>
-      {phase === 'explore' && <aside className="quest-tracker"><span className="eyebrow">本章目标</span><strong>听听三位亡魂的故事</strong><p>请和林秀、金万山、顾沉分别对话，了解他们的人生经历。</p><ul>{people.map((person) => <li className={heard.includes(person.id) ? 'complete' : ''} key={person.id}><i/>{person.name}<span>{heard.includes(person.id) ? '已了解' : '待交谈'}</span></li>)}</ul></aside>}
-      {phase === 'chapterTwo' && chapterTwoStage === 'walk' && <aside className="quest-tracker chapter-two-tracker"><span className="eyebrow">第二章目标</span><strong>逐一了解他们的执念</strong><p>{interviewed.length === 0 ? '先与林秀单独谈谈。每个人只能选择一个问题。' : '继续询问金万山与顾沉，每人只能选择一个问题。'}</p><ul>{people.map((person) => { const selected = interviewChoices[person.id]; return <li className={interviewed.includes(person.id) ? 'complete' : ''} key={person.id}><i/>{person.name}<span>{selected ? `问题${selected} · +${interviewScores[person.id]}` : interviewed.includes(person.id) ? '已询问' : '待询问'}</span></li>; })}</ul></aside>}
-      {phase === 'chapterTwo' && chapterTwoStage === 'summary' && <aside className="chapter-two-scoreboard"><span className="eyebrow">第二章 · 倾向记录</span><strong>三人的回答</strong><ul>{people.map((person) => <li key={person.id}><b>{person.name}</b><span>问题 {interviewChoices[person.id]} · +{interviewScores[person.id]}</span></li>)}</ul><small>第三章还会继续累积倾向值</small></aside>}
-      {phase === 'explore' && heard.length === 3 && !speaker && <button className="call-vote" onClick={() => { setVoteIndex(0); setPhase('vote'); }}>三人都已陈述　·　开始投票 <span>→</span></button>}
+    {(['prologue', 'explore', 'vote', 'chapterTwo'] as Phase[]).includes(phase) && <section className={`explore-screen${phase !== 'chapterTwo' ? ' chapter-one-screen' : ''}`}>
+      <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={phase === 'chapterTwo' ? interviewed.length : heard.length} blocked={phase === 'chapterTwo' ? chapterTwoStage !== 'walk' : phase !== 'explore' || Boolean(speaker)} npcsSpread={phase === 'chapterTwo' ? true : npcsSpread} onTalk={phase === 'chapterTwo' ? startInterview : startConversation} chapterTwo={phase === 'chapterTwo'} interviewPerson={chapterTwoPerson} availablePeople={phase === 'chapterTwo' ? chapterTwoStage === 'walk' ? chapterTwoAvailablePeople : [] : undefined} playerResetSignal={chapterOnePlayerReset}/>
+      {phase === 'explore' && <TaskGuide eyebrow="本章目标" title="听听三位亡魂的故事" description="请和林秀、金万山、顾沉分别对话，了解他们的人生经历。" items={people.map((person) => ({
+        id: person.id,
+        label: person.name,
+        complete: heard.includes(person.id),
+        detail: heard.includes(person.id) ? '已了解' : '待交谈',
+      }))}/>}
+      {phase === 'chapterTwo' && chapterTwoStage === 'walk' && <TaskGuide eyebrow="第二章目标" title="逐一了解他们的执念" description={interviewed.length === 0 ? '先与林秀单独谈谈。每个人只能选择一个问题。' : '继续询问金万山与顾沉，每人只能选择一个问题的答案。'} items={people.map((person) => {
+        const selected = interviewChoices[person.id];
+        return {
+          id: person.id,
+          label: person.name,
+          complete: interviewed.includes(person.id),
+          detail: selected ? `问题 ${selected}` : interviewed.includes(person.id) ? '已询问' : '待询问',
+        };
+      })}/>}
+      {phase === 'chapterTwo' && chapterTwoStage === 'summary' && <aside className="chapter-two-scoreboard"><span className="eyebrow">第二章 · 问询记录</span><strong>三人的回答</strong><ul>{people.map((person) => <li key={person.id}><b>{person.name}</b><span>已询问问题 {interviewChoices[person.id]}</span></li>)}</ul><small>他们已经说出了各自的执念</small></aside>}
       {phase === 'chapterTwo' && chapterTwoStage === 'choice' && chapterTwoPerson && <InterviewQuestionPanel personId={chapterTwoPerson} onSelect={chooseInterviewQuestion}/>}
-      {phase === 'prologue' && activeLine && <VisualNovelDialogue line={activeLine} index={prologueIndex} total={prologueLines.length} onAdvance={advanceStory}/>}
-      {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue line={activeLine} index={dialoguePage} total={dialogueLines.length} onAdvance={advanceStory}/>}
-      {phase === 'vote' && activeLine && <VisualNovelDialogue line={activeLine} index={voteIndex} total={voteLines.length} onAdvance={advanceStory}/>}
-      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} index={chapterTwoIndex} total={chapterTwoLines.length} onAdvance={advanceChapterTwo} eyebrow={chapterTwoStage === 'summary' ? '第二章 · 小孟婆的判断' : '引魂廊 · 单独问询'}/>}
+      {phase === 'prologue' && activeLine && <VisualNovelDialogue key={`prologue-${prologueIndex}`} line={activeLine} onAdvance={advanceStory}/>}
+      {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue key={`explore-${speaker}-${dialoguePage}`} line={activeLine} onAdvance={advanceStory}/>}
+      {phase === 'vote' && activeLine && <VisualNovelDialogue key={`vote-${voteIndex}`} line={activeLine} onAdvance={advanceStory}/>}
+      {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} eyebrow={chapterTwoStage === 'summary' ? '第二章 · 小孟婆的判断' : '引魂廊 · 单独问询'}/>}
     </section>}
 
-    {phase === 'ending' && <section className="chapter-end"><div className="end-seal">忘川</div><h2>第一章终了</h2><span className="end-rule"/></section>}
-    {phase === 'chapterTwoEnding' && <section className="chapter-end"><div className="end-seal">忘川</div><h2>第二章终了</h2><span className="end-rule"/></section>}
-    {phase === 'soupRefusal' && <SoupRefusalCutscene onFinish={finishSoupRefusal} renderDialogue={(line, index, total, onAdvance) => <VisualNovelDialogue line={line} index={index} total={total} onAdvance={onAdvance} eyebrow="第二章 · 执念" showPortrait={false}/>}/>}
+    {phase === 'ending' && <section className="chapter-end"><EndSeal/><h2>第一章终了</h2><span className="end-rule"/></section>}
+    {phase === 'chapterTwoEnding' && <section className="chapter-end"><EndSeal/><h2>第二章终了</h2><span className="end-rule"/></section>}
+    {phase === 'soupRefusal' && <SoupRefusalCutscene onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="第二章 · 执念" showPortrait={false}/>}/>}
+    {phase === 'chapterFour' && <ChapterFour onExit={() => setPhase('menu')} walkSpeed={config.chapter_four_walk_speed?.value ?? 100}/>}
     {phase === 'chapterFive' && <ChapterFiveEntry onExit={() => setPhase('menu')}/>}
-    {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')} initialAffinity={interviewScores.jin}/>}
-    {phase === 'linMemory' && <LinMemoryChapter onExit={() => setPhase('menu')} initialAffinity={interviewScores.lin} chaseSpeed={config.lin_chase_speed?.value ?? 90}/>}
+    {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')}/>}
+    {phase === 'linMemory' && <LinMemoryChapter onExit={() => setPhase('menu')} chaseSpeed={config.lin_chase_speed?.value ?? 90}/>}
     {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} settings={{
       hapticEnabled: config.gu_vibration_enabled?.value ?? true,
       screenShakeEnabled: config.gu_shake_enabled?.value ?? true,
@@ -701,6 +896,7 @@ function App() {
       earlyStrength: config.gu_early_shake_strength?.value ?? 12,
     }}/>}
     {phase === 'chapterTwo' && <div className="chapter-two-fade" aria-hidden="true"/>}
+    {sceneFade !== 'idle' && <div className={`scene-mask scene-mask-${sceneFade} scene-mask-target-${fadeTarget}`} aria-hidden="true"/>}
   </main>;
 }
 

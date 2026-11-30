@@ -7,7 +7,6 @@
 .lin-bridge-viewport { background: #17161d; }
 .lin-memory-viewport > .bridge-memory { position: absolute; inset: 0; overflow: hidden; background: #17161d; }
 .lin-memory-viewport .bridge-person { position: absolute; z-index: 2; bottom: 18%; width: 12%; height: 39%; display: flex; align-items: flex-end; justify-content: center; filter: drop-shadow(0 5px 8px #0b0a0b77); }
-.lin-memory-viewport .bridge-person > span { position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%); padding: 4px 8px; white-space: nowrap; background: #17151bdc; color: #f0e7d6; font: 11px 'Songti SC',serif; }
 .lin-memory-viewport .lin-bridge-background { position: absolute; z-index: 0; left: 0; width: 100%; object-fit: fill; pointer-events: none; user-select: none; }
 .lin-memory-viewport .lin-bridge-upper { top: 0; height: 74%; }
 .lin-memory-viewport .lin-bridge-lower { top: 74%; bottom: 0; height: 26%; }
@@ -98,7 +97,6 @@
 }
 .memory-actor > i, .lin-player > i { position: absolute; top: 2%; left: 25%; width: 55%; height: 27%; background: #d4b59a; border: 2px solid #362d2b; box-shadow: 0 -5px #302729; }
 .memory-actor > b, .lin-player > b { position: absolute; top: 29%; left: 12%; width: 76%; height: 71%; background: #778178; border: 2px solid #393333; box-shadow: inset 0 7px #b3957c; }
-.memory-actor > span, .lin-player > span { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 3px 5px; background: #201d20db; color: #e8ddcb; font: 9px 'Microsoft YaHei',sans-serif; }
 .actor-lin > b { background: #8c665a; box-shadow: inset 0 7px #bd9b7e; }.actor-passerby > b { background: #626573; box-shadow: inset 0 7px #91877b; }.actor-host > b { background: #734e4c; box-shadow: inset 0 7px #bba281; }
 .actor-walking > b, .lin-player.walking > b { animation: block-walk .18s steps(2,end) infinite alternate; }
 @keyframes block-walk { to { translate: 2px 0; } }
@@ -117,7 +115,6 @@
   animation: lin-explore-walk .85s steps(4, jump-none) infinite;
 }
 @keyframes lin-explore-walk { from { background-position: 0 0; } to { background-position: 100% 0; } }
-.memory-target-tag { position: absolute; z-index: 4; bottom: calc(30% + 150px); transform: translateX(-50%); padding: 5px 8px; background: #1d1a1cdb; color: #e3d2b7; border: 1px solid #e7d4ae5c; white-space: nowrap; font-size: 9px; }.memory-target-tag b { margin-left: 7px; color: var(--accent); }
 .lin-clue { position: absolute; z-index: 4; bottom: calc(30% + 8px); transform: translateX(-50%); width: 96px; height: 100px; padding: 8px; border: 1px solid #e6c99b; background: #302a29e8; color: #f0e5d4; box-shadow: 6px 8px #211d1c55; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; }
 .lin-clue-photo { background: linear-gradient(135deg,#70665e,#4c4442); }.lin-clue-poster { background: #766255; transform: translateX(-50%) rotate(2deg); }.lin-clue-files { width: 116px; background: repeating-linear-gradient(0deg,#b2a186 0 9px,#756954 10px 13px); color: #403933; }
 .lin-clue > i { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #ebd4a6; border-radius: 50%; background: #e5d5b7; color: #57483c; font-style: normal; font-weight: 700; }.lin-clue > b { font: 10px 'Songti SC',serif; white-space: nowrap; }.lin-clue:not(.clue-done):hover { filter: brightness(1.25); }.lin-clue.clue-done { opacity: .63; border-color: #a5967c; }
@@ -133,7 +130,6 @@
 .lin-zone-caption { position: absolute; z-index: 4; top: 18px; left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; min-width: 235px; padding: 10px 18px; border: 1px solid #e4d2b348; background: #201d20be; animation: memory-caption-in .35s ease-out both; pointer-events: none; }
 .lin-zone-caption small { color: var(--accent); font-size: 8px; letter-spacing: .18em; }.lin-zone-caption strong { color: #f0e5d3; font: 500 14px 'Songti SC',serif; letter-spacing: .06em; }
 @keyframes memory-caption-in { from { opacity: 0; translate: 0 -7px; } to { opacity: 1; translate: 0 0; } }
-.lin-interact-prompt { position: absolute; z-index: 6; right: 14px; bottom: 15px; display: flex; align-items: center; gap: 12px; padding: 7px 8px 7px 13px; border: 1px solid #ffffff50; color: #eee8df; background: #19171ded; font-size: 10px; }.lin-interact-prompt b { padding: 9px 11px; background: var(--accent); color: #251f1b; font-size: 9px; }
 .lin-touch-controls { position: absolute; z-index: 5; left: 14px; bottom: 14px; display: flex; gap: 7px; touch-action: none; }.lin-touch-controls button { width: 48px; height: 42px; border: 1px solid #ffffff55; background: #211e22e8; color: #f1e9dd; font-size: 21px; user-select: none; touch-action: none; }.lin-touch-controls button:active { background: var(--accent); color: #211c19; }
 .lin-vn-fallback { display: grid; place-items: end center; overflow: hidden; pointer-events: none; }
 .lin-vn-fallback i { position: absolute; top: 11%; left: 34%; width: 38%; height: 35%; border: 4px solid #32292a; background: #d4b59a; box-shadow: 0 -11px 0 #383034; }
@@ -154,7 +150,6 @@
   .lin-memory-objective { top: 43px; left: 8px; width: min(225px,36vw); padding: 8px 9px; }.lin-memory-objective > strong { margin: 4px 0; font-size: 11px; }.lin-memory-objective > p { font-size: 8px; }
   .lin-zone-caption { top: 9px; min-width: 165px; padding: 6px 10px; }.lin-zone-caption small { font-size: 7px; }.lin-zone-caption strong { font-size: 11px; }
   .lin-touch-controls { left: 8px; bottom: 8px; gap: 5px; }.lin-touch-controls button { width: 42px; height: 34px; font-size: 17px; }
-  .lin-interact-prompt { right: 8px; bottom: 8px; gap: 7px; padding: 5px 6px 5px 9px; font-size: 8px; }.lin-interact-prompt b { padding: 7px; font-size: 8px; }
   .lin-vn-fallback { width: max(125px, min(23vw, 200px)); height: min(calc(200% - 18px), calc(100dvh - 56px)); }
   .lin-choice-panel { top: 14%; width: 88%; padding: 11px; }.lin-choice-panel h2 { margin: 5px 0 7px; font-size: 18px; }.lin-choice-panel > button { min-height: 48px; margin-top: 5px; padding: 6px 76px 6px 70px; }.lin-choice-panel > button span { font-size: 8px; }.lin-choice-panel > button b { left: 10px; }.lin-choice-panel > button i { right: 8px; font-size: 8px; }.lin-departure-panel { left: 8px; top: 24%; width: min(230px,40vw); padding: 9px; }.lin-departure-panel h2 { font-size: 13px; }.lin-departure-panel > button { min-height: 43px; padding: 6px 8px; }.lin-memory-viewport .bridge-person { bottom: 15%; height: 32%; }
 }

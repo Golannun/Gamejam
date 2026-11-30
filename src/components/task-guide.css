@@ -1,0 +1,206 @@
+.task-guide {
+  position: absolute;
+  z-index: 4;
+  top: clamp(66px, 9.4vh, 92px);
+  left: clamp(10px, 1.6vw, 22px);
+  width: clamp(244px, 27vw, 370px);
+  aspect-ratio: 4 / 3;
+  padding: 8.9% 9.6% 9.4% 10.2%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: url('../../public/ui/task-guide-panel.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 9px 20px #05050666);
+  color: #383127;
+  pointer-events: none;
+  opacity: .98;
+  transition: opacity .2s ease, visibility .2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.task-guide__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.task-guide__eyebrow,
+.task-guide__count {
+  color: #79493f;
+  font-size: clamp(8px, .74vw, 10px);
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1;
+}
+
+.task-guide__count {
+  color: #5f594e;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+
+.task-guide__title {
+  margin-top: clamp(4px, .65vh, 7px);
+  color: #2f2a23;
+  font: 600 clamp(14px, 1.35vw, 18px)/1.25 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif;
+  letter-spacing: .055em;
+}
+
+.task-guide__description {
+  margin: clamp(3px, .55vh, 6px) 0 0;
+  color: #5f584d;
+  font: 500 clamp(9px, .82vw, 11px)/1.5 'Songti SC', 'SimSun', serif;
+  letter-spacing: .025em;
+}
+
+.task-guide__steps {
+  margin-top: auto;
+  padding-top: clamp(5px, .85vh, 8px);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(54px, 1fr));
+  align-items: start;
+  gap: clamp(4px, .55vw, 8px);
+}
+
+.task-guide__step {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: #766d60;
+}
+
+.task-guide__step > i {
+  width: 7px;
+  height: 7px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+  border: 1px solid #6f675b;
+  border-radius: 50%;
+  background: #d5ccba66;
+}
+
+.task-guide__step > span {
+  min-width: 0;
+}
+
+.task-guide__step b,
+.task-guide__step em {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.task-guide__step b {
+  color: inherit;
+  font: 600 clamp(8px, .72vw, 10px)/1.3 'Songti SC', 'SimSun', serif;
+}
+
+.task-guide__step em {
+  margin-top: 1px;
+  color: #8b8173;
+  font: 500 clamp(7px, .62vw, 9px)/1.25 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-style: normal;
+}
+
+.task-guide__step[data-complete='true'] {
+  color: #4d392f;
+}
+
+.task-guide__step[data-complete='true'] > i {
+  border-color: #8b4440;
+  background: #8b4440;
+  box-shadow: 0 0 0 2px #8b44401a;
+}
+
+.task-guide__step[data-complete='true'] em {
+  color: #77483f;
+}
+
+.explore-screen:has(.vn-dialogue) .task-guide,
+.jin-frame:has(.vn-dialogue) .task-guide,
+.lin-memory-demo:has(.vn-dialogue) .task-guide,
+.gu-chapter:has(.gu-dialogue) .task-guide {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.gu-chapter .gu-haptic-status {
+  top: auto;
+  right: 15px;
+  bottom: 58px;
+  left: auto;
+  width: min(320px, 36vw);
+}
+
+@media (max-width: 680px) and (orientation: landscape) {
+  .task-guide {
+    top: 49px;
+    width: clamp(222px, 30vw, 252px);
+    padding: 8.7% 9.2% 9.4% 9.8%;
+  }
+
+  .task-guide__eyebrow,
+  .task-guide__count {
+    font-size: 7px;
+  }
+
+  .task-guide__title {
+    margin-top: 3px;
+    font-size: clamp(12px, 2vw, 15px);
+  }
+
+  .task-guide__description {
+    margin-top: 2px;
+    font-size: 8px;
+    line-height: 1.4;
+  }
+
+  .task-guide__steps {
+    padding-top: 4px;
+    gap: 4px;
+  }
+
+  .task-guide__step {
+    gap: 2px;
+  }
+
+  .task-guide__step > i {
+    width: 5px;
+    height: 5px;
+    margin-top: 1px;
+  }
+
+  .task-guide__step b {
+    font-size: 7.5px;
+  }
+
+  .task-guide__step em {
+    font-size: 6.5px;
+  }
+
+  .gu-chapter .gu-haptic-status {
+    right: 8px;
+    bottom: 48px;
+    width: min(240px, 38vw);
+  }
+}
+
+@media (max-height: 430px) and (orientation: landscape) {
+  .task-guide {
+    top: 43px;
+    width: min(244px, 33vw);
+  }
+
+  .task-guide__description {
+    line-height: 1.32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-guide {
+    transition: none;
+  }
+}

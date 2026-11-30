@@ -10,6 +10,7 @@ import { endingJin } from './endings/EndingJin';
 import { endingGu } from './endings/EndingGu';
 import SceneBackground from './components/SceneBackground';
 import DialogueBox from './components/DialogueBox';
+import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import SanshengStone, { type StoneState } from './components/SanshengStone';
 import SoupAnimation from './components/SoupAnimation';
 import EndingTitle from './components/EndingTitle';
@@ -234,7 +235,6 @@ export default function ChapterFive({ winner, onExit }: { winner: Winner; onExit
 
   const background = line?.background ?? scene.background;
   const speaker = line && !line.stage ? line.speaker : null;
-  const progress = Math.min(sceneIndex + 1, scenes.length);
 
   return (
     <section className={`cf-chapter cf-phase-${phase} cf-bg-${background}`} aria-label="第五章 · 轮回">
@@ -293,15 +293,17 @@ export default function ChapterFive({ winner, onExit }: { winner: Winner; onExit
         )}
 
         {line?.stage && (
-          <div className="cf-stage-direction" onClick={() => advanceRef.current()} role="presentation">
+          <>
+            <DialogueAdvanceLayer onAdvance={() => advanceRef.current()} locked={locked} hint={locked ? '演出进行中……' : '点击继续'}/>
+            <div className="cf-stage-direction">
             <span className="eyebrow">演出</span>
             <p>{line.text}</p>
-            <span className="cf-direction-hint">{locked ? '演出进行中……' : '点击继续'}</span>
-          </div>
+            </div>
+          </>
         )}
 
         {line && !line.stage && (
-          <DialogueBox line={line} act={scene.act} index={dialogueIndex} total={scene.lines.length} locked={locked} onAdvance={advance} />
+          <DialogueBox line={line} act={scene.act} locked={locked} onAdvance={advance} />
         )}
 
         {branchCard && <EndingTitle variant="branch" ending={ending} onContinue={advance} />}
@@ -311,13 +313,6 @@ export default function ChapterFive({ winner, onExit }: { winner: Winner; onExit
 
         <header className="cf-header">
           <button onClick={onExit}>← 返回裁定入口</button>
-          <div>
-            <small>第五章 · 轮回</small>
-            <strong>{scene.act}</strong>
-          </div>
-          <span className="cf-header-progress">
-            幕 {progress} / {scenes.length}
-          </span>
           <button className="cf-mute" onClick={toggleMute} aria-label={muted ? '打开声音' : '静音'}>
             {muted ? <span aria-hidden="true">🔇</span> : <span aria-hidden="true">🔊</span>}
           </button>

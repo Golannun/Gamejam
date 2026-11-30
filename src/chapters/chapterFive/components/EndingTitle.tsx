@@ -2,6 +2,7 @@
 
 import type { EndingDefinition } from '../chapterFiveData';
 import { winnerName, winnerVice } from '../chapterFiveData';
+import EndSeal from '../../../components/EndSeal';
 
 export default function EndingTitle({
   variant,
@@ -19,7 +20,7 @@ export default function EndingTitle({
   if (variant === 'final') {
     return (
       <section className="cf-final-screen">
-        <div className="end-seal">终</div>
+        <EndSeal/>
         <p className="cf-final-eyebrow">最终裁定 · {winnerName[ending.winner]}得以带着记忆转世</p>
         <h2 className="cf-final-title">忘川争渡</h2>
         <div className="end-rule" />
