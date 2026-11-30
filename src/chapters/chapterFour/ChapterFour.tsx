@@ -42,6 +42,7 @@ const choices: Array<{ id: GhostId; label: string }> = [
 function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; onAdvance: () => void; openingFade?: boolean }) {
   const speaker = cast[line.speaker];
   const isNarrator = line.speaker === 'narrator';
+  const showRole = line.speaker === 'mengpo';
   const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
@@ -51,7 +52,7 @@ function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; o
         <div className="vn-nameplate">
           <span className="eyebrow">{isNarrator ? '忘川' : '奈何桥'}</span>
           <strong>{isNarrator ? '旁白' : speaker.name}</strong>
-          {!isNarrator && !line.inner && <small>{speaker.role}</small>}
+          {showRole && <small>{speaker.role}</small>}
         </div>
         <p className={`vn-text${textDensity}`}>{line.inner ? `（内心）${line.text}` : line.text}</p>
       </div>
@@ -66,7 +67,7 @@ export default function ChapterFour({ onExit, onContinue }: { onExit: () => void
 
   useEffect(() => {
     if (stage !== 'cg') return;
-    const timer = window.setTimeout(() => setStage('fadeOut'), 5000);
+    const timer = window.setTimeout(() => setStage('fadeOut'), 4000);
     return () => window.clearTimeout(timer);
   }, [stage]);
 

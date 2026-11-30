@@ -232,6 +232,8 @@ button { cursor: pointer; }
 .next-chapter-label i { display: inline-block; width: 7px; height: 7px; margin-right: 9px; background: #77727c; }
 .ending-page .text-back { margin-top: 5px; }
 .chapter-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #050507; background-image: linear-gradient(180deg, #08090bb8, #08090b66 45%, #050507d9), var(--diary-backdrop-image); background-size: cover; background-position: center; color: #d7cbb1; }
+.chapter-one-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
+@keyframes chapter-one-ending-in { from { opacity: 0; } to { opacity: 1; } }
 .end-seal { width: 44px; height: 44px; margin-bottom: 17px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 11px/1 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: horizontal-tb; }
 .chapter-end h2 { margin: 0; color: #dfd3b9; font: 500 clamp(28px, 4vw, 44px) 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .3em; text-indent: .3em; }
 .end-rule { width: min(150px, 24vw); height: 1px; margin-top: 21px; background: #a9967050; }
@@ -244,7 +246,8 @@ button { cursor: pointer; }
 @keyframes scene-mask-open { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .scene-mask-out,
-  .scene-mask-in { animation-duration: .01ms; }
+  .scene-mask-in,
+  .chapter-one-ending { animation-duration: .01ms; }
 }
 
 @media (max-width: 680px) and (orientation: landscape) {

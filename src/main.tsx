@@ -28,7 +28,6 @@ const chapterEntries = [
 
 type ChapterEntry = typeof chapterEntries[number][0];
 const checkpointKey = 'wangchuan.lastChapter';
-const MASK_MOTION_MS = 900;
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Phase = 'menu' | 'settings' | 'diary' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFour' | 'chapterFive';
@@ -58,7 +57,7 @@ type Config = {
 type DialogueLine = { speaker: 'mengpo' | 'npc'; text: string };
 type Person = { id: GhostId; name: string; role: string; dialogue: DialogueLine[] };
 type VoiceId = 'mengpo' | 'narrator' | GhostId;
-type StoryLine = { speaker: VoiceId; text: string };
+type StoryLine = { speaker: VoiceId; text: string; openingFade?: boolean };
 type QuestionId = 'A' | 'B';
 type InterviewQuestion = { text: string; lines: StoryLine[] };
 type InterviewScript = { opening: StoryLine[]; questions: Record<QuestionId, InterviewQuestion>; closing: StoryLine[] };
@@ -137,7 +136,7 @@ const prologueLines: StoryLine[] = [
 ];
 
 const argumentLines: StoryLine[] = [
-  { speaker: 'narrator', text: '原本一直忍耐着的金万山，半天不见一人愿意让步，终于忍不住开口。' },
+  { speaker: 'narrator', text: '原本一直忍耐着的金万山，半天不见一人愿意让步，终于忍不住开口。', openingFade: true },
   { speaker: 'jin', text: '你们两个能不能想想清楚？人死都死了，还惦记着那些前尘恩怨有什么用？' },
   { speaker: 'lin', text: '那是我的亲生女儿！谁都可以忘了她，只有我不能！' },
   { speaker: 'gu', text: '你倒是很放得下，一个财欲熏心的家伙，又有什么资格说我？' },
@@ -147,6 +146,13 @@ const argumentLines: StoryLine[] = [
   { speaker: 'lin', text: '你们一个惦记钱，一个惦记仇，活了一辈子难道就没有比这些更重要的东西吗？' },
   { speaker: 'jin', text: '那你倒是说说，凭什么你就比我们更值得保留记忆？' },
   { speaker: 'mengpo', text: '无需吵闹，既然你们争执不下，不如用最公平的办法，每个人选出一位应当保留记忆的人，得票最多者获得保留记忆的资格。' },
+  { speaker: 'narrator', text: '提起投票，三人互相对视一眼，都不说话了。', openingFade: true },
+  { speaker: 'jin', text: '（内心）这还用说？我当然选我自己。' },
+  { speaker: 'lin', text: '（内心）我不能忘记我的女儿。' },
+  { speaker: 'gu', text: '（内心）我没有理由把这个机会让给别人。' },
+  { speaker: 'mengpo', text: '请三位依次上前，告知我你们想要投票的对象。' },
+  { speaker: 'narrator', text: '三人分别上前附耳。' },
+  { speaker: 'mengpo', text: '......果然，你们都将票投给了自己。' },
   { speaker: 'mengpo', text: '僵持不下的话，就由我来决定吧。还请三位请暂时留在这里。在作出裁定之前，我需要详细了解你们的过往。' },
   { speaker: 'narrator', text: '不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。' },
 ];
@@ -481,9 +487,10 @@ function App() {
   const [diaryVisible, setDiaryVisible] = useState(0);
   const [prologueIndex, setPrologueIndex] = useState(0);
   const [argumentIndex, setArgumentIndex] = useState(0);
+  const [argumentFinished, setArgumentFinished] = useState(false);
   const [chapterFourWinner, setChapterFourWinner] = useState<GhostId | null>(null);
   const [sceneFade, setSceneFade] = useState<'idle' | 'out' | 'in'>('idle');
-  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument'>('prologue');
+  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending'>('prologue');
   const [chapterOnePlayerReset, setChapterOnePlayerReset] = useState(0);
   const [chapterOneLaunchState, setChapterOneLaunchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const soupRefusalPlayed = useRef(false);
@@ -539,28 +546,6 @@ function App() {
     const timer = window.setTimeout(() => setSceneFade('out'), 1150);
     return () => window.clearTimeout(timer);
   }, [phase, diaryVisible, diaryCharacters.length, sceneFade]);
-
-  useEffect(() => {
-    if (sceneFade !== 'out') return;
-    const timer = window.setTimeout(() => {
-      if (fadeTarget === 'argument') {
-        setArgumentIndex(0);
-        setChapterOnePlayerReset((value) => value + 1);
-        setPhase('argument');
-      } else {
-        setPrologueIndex(0);
-        setPhase('prologue');
-      }
-      setSceneFade('in');
-    }, MASK_MOTION_MS);
-    return () => window.clearTimeout(timer);
-  }, [fadeTarget, sceneFade]);
-
-  useEffect(() => {
-    if (sceneFade !== 'in') return;
-    const timer = window.setTimeout(() => setSceneFade('idle'), MASK_MOTION_MS);
-    return () => window.clearTimeout(timer);
-  }, [sceneFade]);
 
   useEffect(() => {
     const audio = menuBgmRef.current;
@@ -696,6 +681,7 @@ function App() {
     setDiaryVisible(0);
     setPrologueIndex(0);
     setArgumentIndex(0);
+    setArgumentFinished(false);
     setHeard([]);
     setSpeaker(null);
     setNpcsSpread(true);
@@ -818,13 +804,35 @@ function App() {
       else setPhase('explore');
     } else if (phase === 'argument') {
       if (argumentIndex < argumentLines.length - 1) setArgumentIndex((index) => index + 1);
-      else setPhase('ending');
+      else {
+        setArgumentFinished(true);
+        setFadeTarget('ending');
+        setSceneFade('out');
+      }
     } else if (phase === 'chapterTwo') advanceChapterTwo();
     else advanceConversation();
   };
   const updateSpeed = (value: number) => {
     setSpeed(value);
     localStorage.setItem('wangchuan.moveSpeed', String(value));
+  };
+  const completeSceneMask = () => {
+    if (sceneFade === 'out') {
+      if (fadeTarget === 'ending') {
+        setPhase('ending');
+        setSceneFade('idle');
+      } else if (fadeTarget === 'argument') {
+        setArgumentIndex(0);
+        setChapterOnePlayerReset((value) => value + 1);
+        setPhase('argument');
+      } else {
+        setPrologueIndex(0);
+        setPhase('prologue');
+      }
+      if (fadeTarget !== 'ending') setSceneFade('in');
+    } else if (sceneFade === 'in') {
+      setSceneFade('idle');
+    }
   };
   const chapterTwoAvailablePeople: GhostId[] = interviewed.length === 0
     ? ['lin']
@@ -903,11 +911,11 @@ function App() {
       {phase === 'chapterTwo' && chapterTwoStage === 'choice' && chapterTwoPerson && <InterviewQuestionPanel personId={chapterTwoPerson} onSelect={chooseInterviewQuestion}/>}
       {phase === 'prologue' && activeLine && (prologueIndex > 0 || sceneFade === 'idle') && <VisualNovelDialogue key={`prologue-${prologueIndex}`} line={activeLine} onAdvance={advanceStory} showCharacterRoles={false} openingFade={prologueIndex === 0}/>}
       {phase === 'explore' && speaker && currentPerson && activeLine && <VisualNovelDialogue key={`explore-${speaker}-${dialoguePage}`} line={activeLine} onAdvance={advanceStory} showCharacterRoles={false}/>}
-      {phase === 'argument' && activeLine && sceneFade === 'idle' && <VisualNovelDialogue key={`argument-${argumentIndex}`} line={activeLine} onAdvance={advanceStory} openingFade={argumentIndex === 0}/>}
+      {phase === 'argument' && !argumentFinished && activeLine && sceneFade === 'idle' && <VisualNovelDialogue key={`argument-${argumentIndex}`} line={activeLine} onAdvance={advanceStory} openingFade={activeLine.openingFade}/>}
       {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} eyebrow={chapterTwoStage === 'summary' ? '第二章 · 小孟婆的判断' : '引魂廊 · 单独问询'}/>}
     </section>}
 
-    {phase === 'ending' && <section className="chapter-end"><EndSeal/><h2>第一章终了</h2><span className="end-rule"/></section>}
+    {phase === 'ending' && <section className="chapter-end chapter-one-ending"><EndSeal/><h2>第一章终了</h2><span className="end-rule"/></section>}
     {phase === 'chapterTwoEnding' && <section className="chapter-end"><EndSeal/><h2>第二章终了</h2><span className="end-rule"/></section>}
     {phase === 'soupRefusal' && <SoupRefusalCutscene onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="第二章 · 执念" showPortrait={false}/>}/>}
     {phase === 'chapterFour' && <ChapterFour
@@ -932,7 +940,7 @@ function App() {
       earlyStrength: config.gu_early_shake_strength?.value ?? 12,
     }}/>}
     {phase === 'chapterTwo' && <div className="chapter-two-fade" aria-hidden="true"/>}
-    {sceneFade !== 'idle' && <div className={`scene-mask scene-mask-${sceneFade} scene-mask-target-${fadeTarget}`} aria-hidden="true"/>}
+    {sceneFade !== 'idle' && <div className={`scene-mask scene-mask-${sceneFade} scene-mask-target-${fadeTarget}`} aria-hidden="true" onAnimationEnd={completeSceneMask}/>}
   </main>;
 }
 
