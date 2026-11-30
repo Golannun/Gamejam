@@ -12,7 +12,6 @@ import EndSeal from './components/EndSeal';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide, { ChapterSettingsContext } from './components/TaskGuide';
 import chapterEndingBackdropAsset from './assets/chapter-one/diary-backdrop.webp';
-import diaryPaperAsset from './assets/chapter-one/diary-paper-aged.png';
 import './style.css';
 import './title-screen.css';
 import './dialogue-ui.css';
@@ -37,7 +36,7 @@ type ChapterEntry = typeof chapterEntries[number][0];
 const checkpointKey = 'wangchuan.lastChapter';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'diary' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
+type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'linMemory' | 'guMemory' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
 type Config = {
   ui_background?: { value: string };
   ui_panel?: { value: string };
@@ -57,7 +56,6 @@ type Config = {
   bgm_chapter_two?: { value: string };
   bgm_chapter_four?: { value: string };
   image_diary_backdrop?: { value: string };
-  image_diary_paper?: { value: string };
   image_ui_dialogue?: { value: string };
   image_ui_option?: { value: string };
 };
@@ -69,17 +67,13 @@ type QuestionId = 'A' | 'B';
 type InterviewQuestion = { text: string; lines: StoryLine[] };
 type InterviewScript = { opening: StoryLine[]; questions: Record<QuestionId, InterviewQuestion>; closing: StoryLine[] };
 type ChapterTwoStage = 'sceneReveal' | 'intro' | 'transition' | 'walk' | 'opening' | 'choice' | 'branch' | 'closing' | 'betweenInterviews' | 'summaryTransition' | 'summary';
-const chapterOnePhases = new Set<Phase>(['diary', 'prologue', 'explore', 'argument', 'ending']);
+const chapterOnePhases = new Set<Phase>(['prologue', 'explore', 'argument', 'ending']);
 
-const diaryText = '　　守在忘川边，我端起那碗孟婆汤待人接过——一日一日，我在人类执念的间隙，听过许多他人的故事。\n\n　　一碗汤下肚，讲述者归于沉默，故事也随之淡忘，接下来只需将亡魂一一引渡——凡人的人生随着神明的一天落下帷幕，简单而繁琐。\n\n　　忘川平静依旧，无望首尾，汤锅里的汤却不知不觉减少着。\n\n　　生命投入忘川，如同热汤灌入脏腑，最终消逝，了无痕迹。';
-
-const defaultDiaryPaper = diaryPaperAsset;
 const defaultChapterEndingBackdrop = chapterEndingBackdropAsset;
 const defaultDialogueUi = './ui/dialogue-panel.png';
 const defaultOptionUi = './ui/small-choice-button.png';
 const firstChapterVisualSources = [
   defaultChapterEndingBackdrop,
-  defaultDiaryPaper,
   './art-test/bridge-upper.jpg',
   './art-test/bridge-lower.jpg',
   './art-test/mengpo-steps.png',
@@ -115,8 +109,8 @@ function preloadImage(src: string) {
   return promise;
 }
 
-function preloadFirstChapter(diaryPaper: string) {
-  const sources = new Set([...firstChapterVisualSources, diaryPaper]);
+function preloadFirstChapter() {
+  const sources = new Set(firstChapterVisualSources);
   return Promise.all([...sources].map(preloadImage));
 }
 
@@ -507,7 +501,6 @@ function App() {
   const [speaker, setSpeaker] = useState<GhostId | null>(null);
   const [dialoguePage, setDialoguePage] = useState(0);
   const [heard, setHeard] = useState<GhostId[]>([]);
-  const [diaryVisible, setDiaryVisible] = useState(0);
   const [prologueIndex, setPrologueIndex] = useState(0);
   const [argumentIndex, setArgumentIndex] = useState(0);
   const [argumentFinished, setArgumentFinished] = useState(false);
@@ -528,11 +521,13 @@ function App() {
   const chapterFourBgmRef = useRef<HTMLAudioElement>(null);
   const menuBgmRef = useRef<HTMLAudioElement>(null);
 
-  const diaryCharacters = Array.from(diaryText);
-
   useEffect(() => {
     if (phase !== 'chapterOneOpening') return;
-    const timer = window.setTimeout(() => setPhase('diary'), 3600);
+    const timer = window.setTimeout(() => {
+      setPrologueIndex(0);
+      setSceneFade('in');
+      setPhase('prologue');
+    }, 3600);
     return () => window.clearTimeout(timer);
   }, [phase]);
   const menuBgmSrc = config.bgm_main?.value ?? './audio/main-menu-loop.mp3';
@@ -540,13 +535,12 @@ function App() {
   const chapterTwoBgmSrc = config.bgm_chapter_two?.value ?? './audio/wangchuan-variation-chapter-two.mp3';
   const chapterFourBgmSrc = config.bgm_chapter_four?.value ?? './audio/wangchuan-chapter-four.mp3';
   const chapterEndingBackdropSrc = config.image_diary_backdrop?.value || defaultChapterEndingBackdrop;
-  const diaryPaperSrc = config.image_diary_paper?.value || defaultDiaryPaper;
 
   useEffect(() => {
-    void preloadFirstChapter(diaryPaperSrc).catch((error) => {
+    void preloadFirstChapter().catch((error) => {
       console.warn('[preload] chapter one assets failed', error);
     });
-  }, [diaryPaperSrc]);
+  }, []);
 
   useEffect(() => {
     const checkpoint = chapterEntries.find(([entry]) => entry === phase)?.[0];
@@ -562,18 +556,6 @@ function App() {
       setSpeed(saved ? Number(saved) : loaded.move_speed?.value ?? 230);
     }).catch(() => undefined);
   }, []);
-
-  useEffect(() => {
-    if (phase !== 'diary' || diaryVisible >= diaryCharacters.length) return;
-    const timer = window.setTimeout(() => setDiaryVisible((visible) => visible + 1), 34);
-    return () => window.clearTimeout(timer);
-  }, [phase, diaryVisible, diaryCharacters.length]);
-
-  useEffect(() => {
-    if (phase !== 'diary' || diaryVisible < diaryCharacters.length || sceneFade !== 'idle') return;
-    const timer = window.setTimeout(() => setSceneFade('out'), 1150);
-    return () => window.clearTimeout(timer);
-  }, [phase, diaryVisible, diaryCharacters.length, sceneFade]);
 
   useEffect(() => {
     const audio = menuBgmRef.current;
@@ -677,7 +659,6 @@ function App() {
     '--accent': config.ui_accent?.value ?? '#e3b86f',
     '--ink': config.ui_text?.value ?? '#f3eee5',
     '--diary-backdrop-image': `url("${chapterEndingBackdropSrc}")`,
-    '--diary-paper-image': `url("${diaryPaperSrc}")`,
     '--dialogue-ui-image': `url("${config.image_ui_dialogue?.value ?? defaultDialogueUi}")`,
     '--option-ui-image': `url("${config.image_ui_option?.value ?? defaultOptionUi}")`,
   } as React.CSSProperties;
@@ -700,14 +681,13 @@ function App() {
     setMenuPanel('title');
     setChapterOneLaunchState('loading');
     try {
-      await preloadFirstChapter(diaryPaperSrc);
+      await preloadFirstChapter();
     } catch (error) {
       console.error('[preload] unable to start chapter one', error);
       setChapterOneLaunchState('error');
       return;
     }
     soupRefusalPlayed.current = false;
-    setDiaryVisible(0);
     setPrologueIndex(0);
     setArgumentIndex(0);
     setArgumentFinished(false);
@@ -914,7 +894,6 @@ function App() {
   const chapterTwoAvailablePeople: GhostId[] = (['lin', 'jin', 'gu'] as GhostId[]).filter((id) => !interviewed.includes(id));
   const chapterTwoVisiblePerson = chapterTwoPerson ?? chapterTwoAvailablePeople[0] ?? null;
   const chapterOneGuideOrder: GhostId[] = ['lin', 'gu', 'jin'];
-  const diaryParagraphs = diaryText.split('\n\n').map((paragraph) => Array.from(paragraph));
   const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition' || chapterTwoStage === 'summary');
 
   return <ChapterSettingsContext.Provider value={{ speed, updateSpeed, returnToTitle: () => setPhase('menu') }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
@@ -983,21 +962,6 @@ function App() {
 
     {phase === 'chapterOneOpening' && <section className="chapter-one-opening" aria-label="第一章序言">
       <p>忘川之畔，孟婆以汤渡魂，一饮而忘前尘。</p>
-    </section>}
-
-    {phase === 'diary' && <section className="diary-screen">
-      <div className="diary-sheet">
-        <div className="diary-heading"><span className="diary-title">忘川值事录　扉页</span></div>
-        <div className="diary-copy">
-          {diaryParagraphs.map((paragraph, index) => {
-            const start = diaryParagraphs.slice(0, index).reduce((offset, previous) => offset + previous.length + 2, 0);
-            const revealed = Math.max(0, Math.min(paragraph.length, diaryVisible - start));
-            const showCaret = diaryVisible >= start && diaryVisible < start + paragraph.length;
-            return <p key={index}>{paragraph.slice(0, revealed).join('')}{showCaret && <span className="diary-caret-anchor" aria-hidden="true"><i className="diary-caret"/></span>}<span className="diary-unrevealed" aria-hidden="true">{paragraph.slice(revealed).join('')}</span></p>;
-          })}
-        </div>
-        <div className="diary-footer"><span className={diaryVisible >= diaryCharacters.length ? 'diary-auto-note visible' : 'diary-auto-note'}>墨尽入卷</span></div>
-      </div>
     </section>}
 
     {(['prologue', 'explore', 'argument', 'chapterTwo'] as Phase[]).includes(phase) && <section className={`explore-screen${chapterTwoInFirstScene || phase !== 'chapterTwo' ? ' chapter-one-screen' : ''}`}>

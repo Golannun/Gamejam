@@ -91,47 +91,6 @@ button { cursor: pointer; }
 .soup-blocks span { margin-left: 7px; color: #a19ba2; font-size: 10px; }
 .intro-screen .text-back { margin: 10px auto 0; }
 
-/* Typewritten diary */
-.diary-screen {
-  position: absolute;
-  inset: 0;
-  background: #000;
-  overflow: hidden;
-}
-.diary-sheet {
-  position: absolute;
-  inset: 0;
-  isolation: isolate;
-  width: 100%;
-  height: 100%;
-  padding: clamp(18px, 4.2vh, 38px) clamp(24px, 8vw, 110px);
-  display: flex;
-  flex-direction: column;
-  container-type: size;
-  overflow: hidden;
-}
-.diary-sheet::before {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  pointer-events: none;
-  background: var(--diary-paper-image) center / cover no-repeat;
-  transform: rotate(180deg) scale(1.12);
-}
-.diary-sheet > * { position: relative; z-index: 1; }
-.diary-heading { display: flex; align-items: baseline; color: #592a21; font-family: 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .16em; }
-.diary-title { font-size: clamp(23px, calc(3.7cqw + 9px), 36px); line-height: 1.2; }
-.diary-copy { flex: 1; min-height: 0; padding: clamp(7px, 1.8cqh, 16px) 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-start; gap: clamp(4px, 1.35cqh, 13px); color: #201910; font: 500 clamp(16px, calc(min(90vw, 70dvh, 700px) * .03034 + 2px), 30px)/1.6 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .035em; }
-.diary-unrevealed { visibility: hidden; }
-.diary-caret-anchor { position: relative; }
-.diary-caret-anchor .diary-caret { position: absolute; left: 0; top: .15em; pointer-events: none; }
-.diary-copy > p { margin: 0; }
-.diary-caret { display: inline-block; width: 8px; height: 1em; margin-left: 2px; vertical-align: -.15em; background: var(--accent); animation: caret-blink .8s steps(2, start) infinite; }
-@keyframes caret-blink { to { visibility: hidden; } }
-.diary-footer { min-height: clamp(28px, 4.4cqh, 44px); padding-top: clamp(5px, 1.1cqh, 10px); display: flex; justify-content: flex-end; align-items: center; }
-.diary-auto-note { color: #302318; font: clamp(11px, calc(min(90vw, 70dvh, 700px) * .01271 + 2px), 15px) 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .18em; opacity: 0; transform: translateY(3px); transition: opacity .4s ease, transform .4s ease; }
-.diary-auto-note.visible { opacity: .78; transform: translateY(0); }
-
 /* Walkable bridge scene */
 .explore-screen {
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
