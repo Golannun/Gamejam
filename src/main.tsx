@@ -266,7 +266,7 @@ const interviews: Record<GhostId, InterviewScript> = {
   },
   gu: {
     opening: [
-      { speaker: 'mengpo', text: '顾沉，你说自己要复仇。我想再了解一些你和你的仇人们之间的事情。' },
+      { speaker: 'mengpo', text: '顾沉，你说自己要复仇，我想再了解一些你和你的仇人之间的事情。' },
       { speaker: 'gu', text: '孟婆大人想问什么？' },
     ],
     questions: {
@@ -276,11 +276,12 @@ const interviews: Record<GhostId, InterviewScript> = {
         { speaker: 'mengpo', text: '既然如此，你们理应不会走入当下这个结局吧？' },
         { speaker: 'gu', text: '您不知道，他是个交游很广的人，当初我们这个企业成立时，各方资源也多是他协调的。' },
         { speaker: 'gu', text: '从大学时起我就认识他了，他这个人一直都是这样，在人群里是风云人物，虽然善于交际，却总是不够谨慎，盲信他人。' },
-        { speaker: 'gu', text: '除了和我的企业，他在外也有许多投资项目，他杀害我的时候，我刚好打听到他手里的好几个项目都砸了，但我真的没想到……' },
+        { speaker: 'gu', text: '除了在我的企业做股东，他在外也有许多投资项目，他杀害我的时候，我刚好打听到他手里的好几个项目都砸了，但我真的没想到……' },
         { speaker: 'mengpo', text: '看来你对他会痛下杀手这件事完全没有预料。' },
-        { speaker: 'gu', text: '这是肯定的吧，他凭什么、怎么敢对我下手！（情绪骤然激动，许久才重新平复）……' },
-        { speaker: 'gu', text: '如果不是因为嫉妒我，为什么要因为自己一时的失败就拉着我陪葬？' },
-        { speaker: 'gu', text: '抱歉，我失态了。其实他手里砸的那几个项目，还不至于让他完全翻不了身，拿得到足够的流动资金的话，还是有机会盘活的，他为什么就非要因为自己一时的失败拉着我陪葬？' },
+        { speaker: 'gu', text: '这是肯定的吧，他凭什么、怎么敢对我下手！' },
+        { speaker: 'gu', text: '（他的情绪骤然激动，许久才重新平复）' },
+        { speaker: 'gu', text: '……抱歉，我失态了。其实他手里砸的那几个项目，还不至于让他完全翻不了身，拿得到足够的流动资金的话，还是有机会盘活的。' },
+        { speaker: 'gu', text: '他为什么就非要因为自己一时的失败拉着我陪葬？' },
         { speaker: 'mengpo', text: '（内心）他在出事前打听了对方的经济状况，是巧合吗？' },
       ] },
       B: { text: '杀害你的人有表现出为什么要杀你吗？', lines: [
@@ -305,7 +306,7 @@ const interviews: Record<GhostId, InterviewScript> = {
 const chapterTwoSummary: StoryLine[] = [
   { speaker: 'mengpo', text: '（内心）林秀对女儿的思念是真的，但她身边的环境导致她对寻亲的态度变得很复杂，这会对她有所影响吗？' },
   { speaker: 'mengpo', text: '金万山对财宝的执着远超寻常，话里话外又暗藏玄机，他真的只藏起了财宝吗？' },
-  { speaker: 'mengpo', text: '顾沉始终强调自己的无辜，却又避开了谈起行凶当晚的事，遭到了背叛，他所说的背叛恐怕有隐情。' },
+  { speaker: 'mengpo', text: '顾沉始终强调自己的无辜，却又避开了谈起行凶当晚的事，他所说的背叛恐怕有隐情。' },
   { speaker: 'mengpo', text: '他们说的似乎都有道理，可我总觉得，他们并没有说出全部实情。' },
   { speaker: 'mengpo', text: '仅凭这些只言片语，我还无法判断他们究竟隐瞒了什么。虽然这样会辛苦很多，但我必须亲自看看他们的记忆了。' },
   { speaker: 'narrator', text: '小孟婆施展法术，悄无声息在三人的记忆中走了一遭。' },
@@ -984,7 +985,7 @@ function App() {
         complete: heard.includes(person.id),
         detail: heard.includes(person.id) ? '已了解' : '待交谈',
       }))}/>}
-      {phase === 'chapterTwo' && <TaskGuide variant="chapter-one" ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="本章目标" title="逐一了解他们的执念" description={interviewed.length === 0 ? '先与林秀单独谈谈。每个人只能选择一个问题。' : '继续询问金万山与顾沉，每人只能选择一个问题的答案。'} items={people.map((person) => {
+      {phase === 'chapterTwo' && <TaskGuide variant="chapter-one" ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="本章目标" title="探索逝者的执念" description="向三位亡魂深入了解他们放不下的原因，每次只能提出一个问题。" items={people.map((person) => {
         const selected = interviewChoices[person.id];
         return {
           id: person.id,
