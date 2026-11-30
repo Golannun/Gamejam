@@ -354,13 +354,12 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
   useEffect(() => {
     if (!playerResetSignal) return;
     const initialPosition = chapterTwo ? 430 : 890;
-    const initialFacing = chapterTwo ? 'left' : 'right';
     position.current = initialPosition;
-    facing.current = initialFacing;
+    facing.current = 'left';
     direction.current = 0;
     if (player.current) {
       player.current.style.left = `${initialPosition}px`;
-      player.current.style.transform = `translateX(-50%)${chapterTwo ? ' scaleX(-1)' : ''}`;
+      player.current.style.transform = 'translateX(-50%) scaleX(-1)';
       player.current.classList.remove('walking');
     }
   }, [playerResetSignal]);
