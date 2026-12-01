@@ -21,23 +21,24 @@ import './components/task-guide.css';
 const chapterEntries = [
   ['diary', '第一章', '争渡'],
   ['soupRefusal', '第二章', '执念'],
-  ['linMemory', '第三章', '林秀的记忆'],
-  ['jinChapter', '第三章', '金万山的记忆'],
-  ['guMemory', '第三章', '顾沉的记忆'],
+  ['linMemory', '第三章', '爱之重量'],
+  ['jinChapter', '第三章', '性命何价'],
+  ['guMemory', '第三章', '本性之罪'],
+  ['chapterThreeQuestioning', '第三章', '质问'],
   ['chapterFour', '第四章', '审判'],
   ['chapterFive', '第五章', '轮回'],
 ] as const;
 const chapterFiveChoices = [
-  { id: 'lin', name: '林秀', note: '痴念未了' },
-  { id: 'jin', name: '金万山', note: '贪念不息' },
-  { id: 'gu', name: '顾沉', note: '嗔怨不断' },
+  { id: 'lin', name: '林秀', note: '执念尽头' },
+  { id: 'jin', name: '金万山', note: '厄孽续章' },
+  { id: 'gu', name: '顾沉', note: '所谓仇恨' },
 ] as const;
 
 type ChapterEntry = typeof chapterEntries[number][0];
 const checkpointKey = 'wangchuan.lastChapter';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'memoryCorridor' | 'linMemory' | 'guMemory' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
+type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'memoryCorridor' | 'linMemory' | 'guMemory' | 'chapterThreeQuestioning' | 'chapterThreeEnding' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
 type Config = {
   _asset_urls?: Record<string, string>;
   ui_background?: { value: string };
@@ -161,6 +162,62 @@ const argumentLines: StoryLine[] = [
   { speaker: 'mengpo', text: '……果然，你们都将票投给了自己。' },
   { speaker: 'mengpo', text: '僵持不下的话，就由我来决定吧。还请三位请暂时留在这里。在作出裁定之前，我需要详细了解你们的过往。' },
 ];
+
+const chapterThreeQuestioningLines: StoryLine[] = [
+  { speaker: 'mengpo', text: '林秀，如果能够记得这一切，你真的能够分清爱与执念吗？' },
+  { speaker: 'lin', text: '（攥紧照片，泣不成声）' },
+  { speaker: 'jin', text: '要我看，什么爱不爱的，反正都是目的不纯。' },
+  { speaker: 'gu', text: '爱，果然还是不如恨来的简单。' },
+];
+
+const chapterThreeLinResponses: Record<'comfort' | 'question', StoryLine[]> = {
+  comfort: [
+    { speaker: 'mengpo', text: '不管有多少复杂的感情，爱就是爱。你现在所做的，何尝不是对你而言的勇敢。' },
+    { speaker: 'lin', text: '是啊……只要还能记得她，只要还有机会找到她，我就不想放弃。' },
+    { speaker: 'lin', text: '哪怕转世之后一切都要重新开始，哪怕要用两生背负这份沉重，我也想当面问她一次：‘如果有下辈子，你还愿意做我的女儿吗。’' },
+  ],
+  question: [
+    { speaker: 'mengpo', text: '你并不是个坚强的人，如果执意记得，对你也好、你的女儿也好，留下的只会是痛苦。' },
+    { speaker: 'lin', text: '我当然愿意！可是……这些年一直有人帮我打听消息，也有人愿意听我讲女儿的事。要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？' },
+    { speaker: 'lin', text: '可是......可是，如果不能见到她，如果我连记得她的资格都没有，我又算是什么？我这一生又在执着什么？' },
+  ],
+};
+
+const chapterThreeFollowupLines: StoryLine[] = [
+  { speaker: 'mengpo', text: '（看向金万山）你当真草菅人命，贪心不足，此生已尽，你连来生也要贪图吗？' },
+  { speaker: 'jin', text: '我也是没有办法！我若是违约，下一世就会遭受惩罚！' },
+  { speaker: 'lin', text: '哪怕是如此，你......你怎么狠得下心杀那么多人啊！' },
+  { speaker: 'gu', text: '我就说么，前面那么一口咬定是为了荣华富贵，结果只是个怕死鬼。' },
+];
+
+const chapterThreeJinResponses: Record<'question' | 'understand', StoryLine[]> = {
+  question: [
+    { speaker: 'mengpo', text: '被你献祭的，又有多少无辜之人，为你的性命令无数无辜之人牺牲，你恐怕也难以心安理得吧。' },
+    { speaker: 'jin', text: '（咬紧牙关，闭上了眼睛）事已至此，说这些又有什么用？现在停下，那我之前付出的代价算什么，又有谁会帮助来生失去记忆的我？' },
+  ],
+  understand: [
+    { speaker: 'mengpo', text: '恐惧死亡和厄运确是人之常情，但你的恐惧也好，他人的恐惧也罢，本质并无高下之分。我虽理解你，却无法认为你可怜。' },
+    { speaker: 'jin', text: '我……我只是不想死，第一次用邪术是这样，后来也是这样，谁能从一开始就意识到最后会变成这种不幸？' },
+  ],
+};
+
+const chapterThreeGuFollowupLines: StoryLine[] = [
+  { speaker: 'mengpo', text: '至于你，顾沉。你意欲行凶而被识破，最终导致悲剧，这或许并不会让你那样恨他。' },
+  { speaker: 'gu', text: '你可以尽管这样去想，但你不能否认我被他杀害的事实，我是不仁，他对我更是不义！' },
+  { speaker: 'jin', text: '啧啧，指责我的时候说得硬气，到了自己怎么又换了副嘴脸？' },
+  { speaker: 'lin', text: '（感觉是他人的私事，遂不愿多言）' },
+];
+
+const chapterThreeGuResponses: Record<'accuse' | 'acknowledge', StoryLine[]> = {
+  accuse: [
+    { speaker: 'mengpo', text: '你先侵吞财产，又想杀人灭口，你的不甘，不过是因为不曾得逞。' },
+    { speaker: 'gu', text: '人不为己天诛地灭，你以为他就是什么好货色，善人是做不了成功的商人的。' },
+  ],
+  acknowledge: [
+    { speaker: 'mengpo', text: '你们之间也并非简单的道德问题。或许你们二人的恩怨，确实应当交由你们二人解决。' },
+    { speaker: 'gu', text: '的确，我和他之间的仇怨，从来就无人有资格横加干涉，想要报仇，我必须亲手去做。' },
+  ],
+};
 
 const voiceMeta: Record<VoiceId, { name: string; role: string; portrait?: string }> = {
   narrator: { name: '旁白', role: '' },
@@ -538,10 +595,13 @@ function App({ initialConfig }: { initialConfig: Config }) {
   const [prologueIndex, setPrologueIndex] = useState(0);
   const [argumentIndex, setArgumentIndex] = useState(0);
   const [argumentFinished, setArgumentFinished] = useState(false);
+  const [questioningIndex, setQuestioningIndex] = useState(0);
+  const [questioningStage, setQuestioningStage] = useState<'opening' | 'linChoice' | 'linResponse' | 'followup' | 'jinChoice' | 'jinResponse' | 'guFollowup' | 'guChoice' | 'guResponse'>('opening');
+  const [questioningChoice, setQuestioningChoice] = useState<'comfort' | 'question' | 'understand' | 'accuse' | 'acknowledge' | null>(null);
   const [memoryTarget, setMemoryTarget] = useState<MemoryCorridorTarget>('jin');
   const [memoryCorridorDialogue, setMemoryCorridorDialogue] = useState(true);
   const [sceneFade, setSceneFade] = useState<'idle' | 'out' | 'in'>('idle');
-  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo' | 'chapterTwoSummary' | 'chapterTwoEnding' | 'linMemory' | 'memoryCorridor' | 'jinChapter' | 'guMemory' | 'chapterFour'>('prologue');
+  const [fadeTarget, setFadeTarget] = useState<'prologue' | 'argument' | 'ending' | 'chapterTwoOpening' | 'chapterTwoIntro' | 'chapterTwoWitness' | 'chapterTwo' | 'chapterTwoSummary' | 'chapterTwoEnding' | 'linMemory' | 'memoryCorridor' | 'jinChapter' | 'guMemory' | 'chapterThreeQuestioning' | 'chapterThreeEnding' | 'chapterFour' | 'menu'>('prologue');
   const [chapterOnePlayerReset, setChapterOnePlayerReset] = useState(0);
   const [chapterOneLaunchState, setChapterOneLaunchState] = useState<'idle' | 'loading' | 'error'>('idle');
   const soupRefusalPlayed = useRef(false);
@@ -597,7 +657,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
   useEffect(() => {
     const audio = menuBgmRef.current;
     if (!audio) return;
-    const active = (phase === 'menu' || phase === 'settings') && (config.audio_music_enabled?.value ?? true);
+    const active = (phase === 'menu' || phase === 'settings') && sceneFade === 'idle' && (config.audio_music_enabled?.value ?? true);
 
     if (!active) {
       audio.pause();
@@ -618,10 +678,10 @@ function App({ initialConfig }: { initialConfig: Config }) {
       window.removeEventListener('pointerdown', unlock);
       window.removeEventListener('keydown', unlock);
     };
-  }, [menuBgmSrc, config.audio_music_enabled?.value, config.bgm_volume?.value, phase]);
+  }, [menuBgmSrc, config.audio_music_enabled?.value, config.bgm_volume?.value, phase, sceneFade]);
 
   const resumeMenuMusic = () => {
-    if ((phase !== 'menu' && phase !== 'settings') || !(config.audio_music_enabled?.value ?? true)) return;
+    if ((phase !== 'menu' && phase !== 'settings') || sceneFade !== 'idle' || !(config.audio_music_enabled?.value ?? true)) return;
     const audio = menuBgmRef.current;
     if (!audio) return;
     if (audio.readyState === 0) audio.load();
@@ -726,6 +786,20 @@ function App({ initialConfig }: { initialConfig: Config }) {
   const dialogueLines = currentPerson?.dialogue ?? [];
   const interviewLine = dialogueLines[dialoguePage];
   const chapterTwoLine = chapterTwoLines[chapterTwoIndex];
+  const questioningLines = questioningStage === 'linResponse' && (questioningChoice === 'comfort' || questioningChoice === 'question')
+    ? chapterThreeLinResponses[questioningChoice]
+    : questioningStage === 'jinResponse' && (questioningChoice === 'question' || questioningChoice === 'understand')
+      ? chapterThreeJinResponses[questioningChoice]
+      : questioningStage === 'guResponse' && (questioningChoice === 'accuse' || questioningChoice === 'acknowledge')
+        ? chapterThreeGuResponses[questioningChoice]
+        : questioningStage === 'followup'
+          ? chapterThreeFollowupLines
+          : questioningStage === 'guFollowup'
+            ? chapterThreeGuFollowupLines
+            : chapterThreeQuestioningLines;
+  const questioningLine = phase === 'chapterThreeQuestioning' && questioningStage !== 'linChoice' && questioningStage !== 'jinChoice' && questioningStage !== 'guChoice'
+    ? questioningLines[questioningIndex]
+    : undefined;
   const activeLine: StoryLine | undefined = phase === 'prologue'
     ? prologueLines[prologueIndex]
     : phase === 'argument'
@@ -775,8 +849,13 @@ function App({ initialConfig }: { initialConfig: Config }) {
         void audio.play().catch((error) => console.warn('[BGM] chapter four playback failed', error));
       }
     }
-    if (entry === 'jinChapter') {
-      setFadeTarget('jinChapter');
+    if (entry === 'chapterThreeQuestioning') {
+      setQuestioningIndex(0);
+      setQuestioningStage('opening');
+      setQuestioningChoice(null);
+    }
+    if (entry === 'jinChapter' || entry === 'linMemory' || entry === 'guMemory' || entry === 'chapterThreeQuestioning') {
+      setFadeTarget(entry);
       setSceneFade('in');
     }
     setPhase(entry);
@@ -819,6 +898,15 @@ function App({ initialConfig }: { initialConfig: Config }) {
     if (phase !== 'chapterTwoEnding') return;
     const transitionTimer = window.setTimeout(() => {
       setFadeTarget('linMemory');
+      setSceneFade('out');
+    }, 3000);
+    return () => window.clearTimeout(transitionTimer);
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'chapterThreeEnding') return;
+    const transitionTimer = window.setTimeout(() => {
+      setFadeTarget('chapterFour');
       setSceneFade('out');
     }, 3000);
     return () => window.clearTimeout(transitionTimer);
@@ -905,12 +993,69 @@ function App({ initialConfig }: { initialConfig: Config }) {
     } else if (phase === 'chapterTwo') advanceChapterTwo();
     else advanceConversation();
   };
+  const advanceQuestioning = () => {
+    if (questioningStage === 'linChoice' || questioningStage === 'jinChoice' || questioningStage === 'guChoice') return;
+    if (questioningIndex < questioningLines.length - 1) {
+      setQuestioningIndex((index) => index + 1);
+      return;
+    }
+    if (questioningStage === 'opening') {
+      setQuestioningStage('linChoice');
+      return;
+    }
+    if (questioningStage === 'linResponse') {
+      setQuestioningIndex(0);
+      setQuestioningChoice(null);
+      setQuestioningStage('followup');
+      return;
+    }
+    if (questioningStage === 'followup') {
+      setQuestioningStage('jinChoice');
+      return;
+    }
+    if (questioningStage === 'jinResponse') {
+      setQuestioningIndex(0);
+      setQuestioningChoice(null);
+      setQuestioningStage('guFollowup');
+      return;
+    }
+    if (questioningStage === 'guFollowup') {
+      setQuestioningStage('guChoice');
+      return;
+    }
+    if (sceneFade !== 'idle') return;
+    setFadeTarget('chapterThreeEnding');
+    setSceneFade('out');
+  };
+  const chooseLinResponse = (choice: 'comfort' | 'question') => {
+    setQuestioningChoice(choice);
+    setQuestioningIndex(0);
+    setQuestioningStage('linResponse');
+  };
+  const chooseJinResponse = (choice: 'question' | 'understand') => {
+    setQuestioningChoice(choice);
+    setQuestioningIndex(0);
+    setQuestioningStage('jinResponse');
+  };
+  const chooseGuResponse = (choice: 'accuse' | 'acknowledge') => {
+    setQuestioningChoice(choice);
+    setQuestioningIndex(0);
+    setQuestioningStage('guResponse');
+  };
   const updateSpeed = (value: number) => {
     setSpeed(value);
     localStorage.setItem('wangchuan.moveSpeed', String(value));
   };
   const returnFromMemory = (target: MemoryCorridorTarget) => {
     if (sceneFade !== 'idle') return;
+    if (target === 'chapterFour') {
+      setQuestioningIndex(0);
+      setQuestioningStage('opening');
+      setQuestioningChoice(null);
+      setFadeTarget('chapterThreeQuestioning');
+      setSceneFade('out');
+      return;
+    }
     setMemoryTarget(target);
     setMemoryCorridorDialogue(true);
     setFadeTarget('memoryCorridor');
@@ -923,9 +1068,38 @@ function App({ initialConfig }: { initialConfig: Config }) {
     setSceneFade('out');
   };
 
+  const continueToGuMemory = () => {
+    if (sceneFade !== 'idle') return;
+    setMemoryTarget('gu');
+    setFadeTarget('guMemory');
+    setSceneFade('out');
+  };
+
+  const continueToJinChapter = () => {
+    if (sceneFade !== 'idle') return;
+    setMemoryTarget('jin');
+    setFadeTarget('jinChapter');
+    setSceneFade('out');
+  };
+
+  const finishChapterFive = () => {
+    if (sceneFade !== 'idle') return;
+    const audio = menuBgmRef.current;
+    if (audio) {
+      audio.pause();
+      audio.currentTime = 0;
+    }
+    setFadeTarget('menu');
+    setSceneFade('out');
+  };
+
   const completeSceneMask = () => {
     if (sceneFade === 'out') {
-      if (fadeTarget === 'ending') {
+      if (fadeTarget === 'menu') {
+        setMenuPanel('title');
+        setPhase('menu');
+        setSceneFade('in');
+      } else if (fadeTarget === 'ending') {
         setPhase('ending');
         setSceneFade('idle');
       } else if (fadeTarget === 'chapterTwoOpening') {
@@ -952,10 +1126,13 @@ function App({ initialConfig }: { initialConfig: Config }) {
       } else if (fadeTarget === 'chapterTwoEnding') {
         setPhase('chapterTwoEnding');
         setSceneFade('idle');
+      } else if (fadeTarget === 'chapterThreeEnding') {
+        setPhase('chapterThreeEnding');
+        setSceneFade('idle');
       } else if (fadeTarget === 'linMemory') {
         setPhase('linMemory');
         setSceneFade('in');
-      } else if (fadeTarget === 'memoryCorridor' || fadeTarget === 'jinChapter' || fadeTarget === 'guMemory' || fadeTarget === 'chapterFour') {
+      } else if (fadeTarget === 'memoryCorridor' || fadeTarget === 'jinChapter' || fadeTarget === 'guMemory' || fadeTarget === 'chapterThreeQuestioning' || fadeTarget === 'chapterFour') {
         setPhase(fadeTarget);
       } else if (fadeTarget === 'argument') {
         setArgumentIndex(0);
@@ -965,7 +1142,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
         setPrologueIndex(0);
         setPhase('prologue');
       }
-      if (fadeTarget !== 'ending' && fadeTarget !== 'chapterTwoOpening' && fadeTarget !== 'chapterTwoWitness' && fadeTarget !== 'chapterTwo' && fadeTarget !== 'chapterTwoIntro' && fadeTarget !== 'chapterTwoSummary' && fadeTarget !== 'chapterTwoEnding' && fadeTarget !== 'linMemory') setSceneFade('in');
+      if (fadeTarget !== 'menu' && fadeTarget !== 'ending' && fadeTarget !== 'chapterTwoOpening' && fadeTarget !== 'chapterTwoWitness' && fadeTarget !== 'chapterTwo' && fadeTarget !== 'chapterTwoIntro' && fadeTarget !== 'chapterTwoSummary' && fadeTarget !== 'chapterTwoEnding' && fadeTarget !== 'chapterThreeEnding' && fadeTarget !== 'linMemory') setSceneFade('in');
     } else if (sceneFade === 'in') {
       if (phase === 'chapterTwo' && chapterTwoStage === 'sceneReveal') setChapterTwoStage('intro');
       setSceneFade('idle');
@@ -977,7 +1154,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
   const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition' || chapterTwoStage === 'summary');
 
   return <ChapterSettingsContext.Provider value={{ returnToMainMenu }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
-    <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" autoPlay hidden />
+    <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" hidden />
     <audio ref={chapterOneBgmRef} src={chapterOneBgmSrc} loop preload="auto" hidden />
     <audio ref={chapterTwoBgmRef} src={chapterTwoBgmSrc} loop preload="auto" hidden />
     <audio ref={chapterFourBgmRef} src={chapterFourBgmSrc} loop preload="auto" hidden />
@@ -1017,7 +1194,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
                       setPhase(choice.id === 'lin' ? 'linEnding' : choice.id === 'jin' ? 'jinEnding' : 'guEnding');
                     }}
                   >
-                    <span>{choice.name}——{choice.note}</span>
+                    <span>{choice.note}</span>
                   </button>)}
                 </div>
               </div>
@@ -1068,6 +1245,72 @@ function App({ initialConfig }: { initialConfig: Config }) {
       {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} openingFade={chapterTwoStage === 'intro' && chapterTwoIndex === 0} eyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'} narratorEyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'}/>}
     </section>}
 
+    {phase === 'chapterThreeQuestioning' && <section className="explore-screen chapter-one-screen chapter-three-questioning" aria-label="第三章 · 质问">
+      <BridgeWorld
+        speed={speed}
+        backgroundColor={config.ui_background?.value ?? '#17161d'}
+        heardCount={3}
+        blocked
+        npcsSpread
+        onTalk={() => {}}
+      />
+      {questioningLine && (questioningIndex > 0 || questioningStage !== 'opening' || sceneFade === 'idle') && <VisualNovelDialogue
+        key={`questioning-${questioningIndex}`}
+        line={questioningLine}
+        onAdvance={advanceQuestioning}
+        eyebrow="孟婆亭"
+        narratorEyebrow="孟婆亭"
+        showCharacterRoles={false}
+        openingFade={questioningIndex === 0}
+      />}
+      {questioningStage === 'linChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label="选择如何回应林秀">
+        <header className="interview-choice-heading">
+          <h2>你选择：</h2>
+        </header>
+        <div className="interview-choice-duo">
+          <button onClick={() => chooseLinResponse('comfort')}>
+            <b>选项一、安慰她。</b><span>执念可以与爱共存。</span>
+          </button>
+          <button onClick={() => chooseLinResponse('question')}>
+            <b>选项二、质问她。</b><span>执念对爱而言是无法忽视的阻碍。</span>
+          </button>
+        </div>
+      </section>}
+      {questioningStage === 'jinChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label="选择如何回应金万山">
+        <header className="interview-choice-heading">
+          <h2>你选择：</h2>
+        </header>
+        <div className="interview-choice-duo">
+          <button onClick={() => chooseJinResponse('question')}>
+            <b>选项一、质问他。</b><span>对于人命，你尚未麻木。</span>
+          </button>
+          <button onClick={() => chooseJinResponse('understand')}>
+            <b>选项二、理解他。</b><span>忧惧确是避无可避。</span>
+          </button>
+        </div>
+      </section>}
+      {questioningStage === 'guChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label="选择如何回应顾沉">
+        <header className="interview-choice-heading">
+          <h2>你选择：</h2>
+        </header>
+        <div className="interview-choice-duo">
+          <button onClick={() => chooseGuResponse('accuse')}>
+            <b>选项一、指出他的过错。</b><span>你的怨愤并非仇恨。</span>
+          </button>
+          <button onClick={() => chooseGuResponse('acknowledge')}>
+            <b>选项二、承认他受到的伤害。</b><span>对与错，的确不能简单分辨。</span>
+          </button>
+        </div>
+      </section>}
+    </section>}
+
+    {phase === 'chapterThreeEnding' && <section className="chapter-end chapter-three-ending">
+      <EndSeal/>
+      <h2>第三章终了</h2>
+      <span className="end-rule"/>
+      <p className="chapter-one-ending-note">当一切真相袒露，唯有短命而无知的人类，仍会选择坚持自己的执念。</p>
+    </section>}
+
     {phase === 'ending' && <section className="chapter-end chapter-one-ending">
       <EndSeal/>
       <h2>第一章终了</h2>
@@ -1085,16 +1328,16 @@ function App({ initialConfig }: { initialConfig: Config }) {
       onContinue={(winner) => setPhase(winner === 'lin' ? 'linEnding' : winner === 'jin' ? 'jinEnding' : 'guEnding')}
       walkSpeed={config.chapter_four_walk_speed?.value ?? 100}
     />}
-    {phase === 'linEnding' && <LinEndingChapter/>}
-    {phase === 'jinEnding' && <JinEndingChapter/>}
-    {phase === 'guEnding' && <GuEndingChapter/>}
+    {phase === 'linEnding' && <LinEndingChapter onComplete={finishChapterFive}/>}
+    {phase === 'jinEnding' && <JinEndingChapter onComplete={finishChapterFive}/>}
+    {phase === 'guEnding' && <GuEndingChapter onComplete={finishChapterFive}/>}
     {phase === 'memoryCorridor' && <section className="explore-screen memory-corridor" aria-label="引魂廊 · 记忆之间">
       <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={0} blocked={memoryCorridorDialogue || sceneFade !== 'idle'} npcsSpread chapterTwo memoryTarget={memoryTarget} availablePeople={memoryTarget === 'chapterFour' ? [] : [memoryTarget]} onTalk={continueFromMemoryCorridor} onJudgment={continueFromMemoryCorridor}/>
       {memoryCorridorDialogue && sceneFade === 'idle' && <VisualNovelDialogue eyebrow="引魂廊" openingFade line={{ speaker: 'mengpo', text: memoryCorridorLines[memoryTarget] }} onAdvance={() => setMemoryCorridorDialogue(false)}/>}
     </section>}
     {phase === 'jinChapter' && <JinChapter
       onExit={() => setPhase('menu')}
-      onMemoryComplete={() => returnFromMemory('gu')}
+      onMemoryComplete={continueToGuMemory}
       homeMusicSrc={jinMemoryHomeBgmSrc}
       caveMusicSrc={jinMemoryCaveBgmSrc}
       musicEnabled={config.audio_music_enabled?.value ?? true}
@@ -1103,13 +1346,14 @@ function App({ initialConfig }: { initialConfig: Config }) {
     />}
     {phase === 'linMemory' && <LinMemoryChapter
       onExit={() => setPhase('menu')}
-      onMemoryComplete={() => returnFromMemory('jin')}
+      onMemoryComplete={continueToJinChapter}
       chaseSpeed={config.lin_chase_speed?.value ?? 90}
       bgmSrc={linMemoryBgmSrc}
       musicEnabled={config.audio_music_enabled?.value ?? true}
       bgmVolume={config.bgm_volume?.value ?? .45}
+      sceneRevealComplete={sceneFade === 'idle'}
     />}
-    {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} onMemoryComplete={() => returnFromMemory('chapterFour')} settings={{
+    {phase === 'guMemory' && <GuMemoryChapter onExit={() => setPhase('menu')} onMemoryComplete={() => returnFromMemory('chapterFour')} sceneRevealComplete={sceneFade === 'idle'} settings={{
       hapticEnabled: config.gu_vibration_enabled?.value ?? true,
       screenShakeEnabled: config.gu_shake_enabled?.value ?? true,
       earlyInterval: config.gu_early_shake_interval?.value ?? 2.5,

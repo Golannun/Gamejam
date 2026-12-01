@@ -14,7 +14,7 @@ type Speaker = 'mengpo' | 'gu' | 'friend' | 'narrator';
 type Line = { speaker: Speaker; text: string };
 type EvidenceId = 'corpse' | 'knife' | 'cup' | 'letter' | 'ledger' | 'contract' | 'exitAgreement' | 'secondKnife';
 type Stage = 0 | 1 | 2;
-type Mode = 'dialogue' | 'walk' | 'choice' | 'ending' | 'collapsed' | 'transition' | 'knifeDrop';
+type Mode = 'dialogue' | 'walk' | 'collapsed' | 'transition' | 'knifeDrop';
 type Evidence = { id: EvidenceId; label: string; x: number; shape: string; lines: Line[] };
 export type GuMemorySettings = {
   hapticEnabled: boolean;
@@ -116,25 +116,7 @@ const evidence: Record<Stage, Evidence[]> = {
   ],
 };
 
-const truthLines: Line[] = [
-  { speaker: 'mengpo', text: '你和朋友共同经营事业。起初关系亲密，合作顺利；后来你逐渐掌握账目和经营决策，开始侵吞共同财产。' },
-  { speaker: 'mengpo', text: '他发现异常后，要求你解释，也准备退出合作、揭露真相。你害怕罪行曝光，于是把匕首藏进袖中，想杀他灭口。' },
-  { speaker: 'narrator', text: '争斗中，朋友夺过匕首刺中顾沉。顾沉倒地，朋友惊慌退开。' },
-  { speaker: 'mengpo', text: '朋友后来接管事业，并追回部分被你侵吞的财产。你却只记得他杀死了你，把自己先前的所作所为全都抹去了。' },
-  { speaker: 'mengpo', text: '顾沉，你一直说自己被朋友背叛，可你有没有想过，他为什么会与你反目？' },
-  { speaker: 'gu', text: '就算我做过一些错事，他也不该杀我！' },
-];
-const responseLines: Record<'A' | 'B', Line[]> = {
-  A: [
-    { speaker: 'mengpo', text: '你先侵吞财产，又想杀人灭口。你真的觉得自己只是一个被背叛的人吗？' },
-    { speaker: 'gu', text: '我只是想保住自己应得的东西！难道我就该任由他毁掉我的一切？' },
-  ],
-  B: [
-    { speaker: 'mengpo', text: '他确实杀死了你，这件事不能因此被抹去。但你也不能把自己先前的所作所为一并忘掉。' },
-    { speaker: 'gu', text: '……至少你承认，他确实杀了我。可我做的那些事，真的就不能被原谅吗？' },
-  ],
-};
-export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: { onExit: () => void; onMemoryComplete: () => void; settings: GuMemorySettings }) {
+export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sceneRevealComplete = true }: { onExit: () => void; onMemoryComplete: () => void; settings: GuMemorySettings; sceneRevealComplete?: boolean }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const officeDeskRef = useRef<HTMLDivElement>(null);
@@ -155,11 +137,13 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
   const hapticTimerRef = useRef<number | null>(null);
   const stageTimerRef = useRef<number | null>(null);
   const tremorRef = useRef<(kind: TremorKind) => void>(() => {});
+  const openingStartedRef = useRef(false);
   const [stage, setStage] = useState<Stage>(0);
   const [collected, setCollected] = useState<EvidenceId[]>([]);
   const [mode, setMode] = useState<Mode>('dialogue');
-  const [dialogue, setDialogue] = useState<Line[]>(entryLines[0]);
+  const [dialogue, setDialogue] = useState<Line[]>([]);
   const [dialogueIndex, setDialogueIndex] = useState(0);
+  const [openingLineFade, setOpeningLineFade] = useState(false);
   const [remaining, setRemaining] = useState<number>(timeLimits[0]);
   const [knifeRevealed, setKnifeRevealed] = useState(false);
   const [facing, setFacing] = useState<'left' | 'right'>('left');
@@ -248,11 +232,22 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
   const collapse = () => { direction.current = 0; setModeRef('collapsed'); };
 
   const advanceDialogue = () => {
-    if (dialogueIndex < dialogue.length - 1) { setDialogueIndex((index) => index + 1); return; }
+    if (dialogueIndex < dialogue.length - 1) {
+      setOpeningLineFade(false);
+      setDialogueIndex((index) => index + 1);
+      return;
+    }
     completeRef.current?.();
     completeRef.current = null;
   };
   advanceRef.current = advanceDialogue;
+
+  useEffect(() => {
+    if (!sceneRevealComplete || openingStartedRef.current) return;
+    openingStartedRef.current = true;
+    setOpeningLineFade(true);
+    startDialogue(entryLines[0], () => setModeRef('walk'));
+  }, [sceneRevealComplete]);
 
   function evidencePosition(targetStage: Stage, item: Evidence) {
     const offset = tabletopPositions[item.id];
@@ -276,7 +271,10 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
       if (currentStage < 2) {
         setModeRef('transition');
         window.setTimeout(() => enterStage((currentStage + 1) as Stage), 450);
-      } else startDialogue(truthLines, () => setModeRef('choice'));
+      } else {
+        setModeRef('transition');
+        onMemoryComplete();
+      }
       return;
     }
     const clue = evidence[currentStage].find((item) => item.id === id);
@@ -305,10 +303,6 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
     }, KNIFE_DROP_MS);
     return () => window.clearTimeout(timer);
   }, [mode]);
-
-  const selectResponse = (choice: 'A' | 'B') => {
-    startDialogue(responseLines[choice], () => setModeRef('ending'));
-  };
 
   useEffect(() => {
     if (completeRef.current === null) completeRef.current = () => { modeRef.current = 'walk'; setMode('walk'); };
@@ -345,7 +339,7 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
       } else if (!event.repeat && (key === 'f' || key === ' ')) {
         if (modeRef.current === 'dialogue') advanceRef.current();
         else if (modeRef.current === 'walk' && nearbyRef.current) interactRef.current(nearbyRef.current);
-      } else if (!event.repeat && key === 'escape' && modeRef.current !== 'ending') onExitRef.current();
+      } else if (!event.repeat && key === 'escape') onExitRef.current();
     };
     const up = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
@@ -496,14 +490,12 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
     </>
     {mode === 'dialogue' && line && <>
       <DialogueAdvanceLayer onAdvance={advanceDialogue} hint="点击继续 · 空间暂停震动"/>
-      <div className={`gu-dialogue voice-${line.speaker}`}>
+      <div className={`gu-dialogue voice-${line.speaker}${openingLineFade && stage === 0 && dialogueIndex === 0 ? ' is-opening-line' : ''}`}>
         {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={asset(`./art-test/${cast.friend.portrait}-portrait.png`)} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={asset(`./art-test/${cast[line.speaker].portrait}-portrait.png`)} alt="" draggable={false}/> : null}
         <div className="gu-dialogue-box"><div className="gu-name"><small>{stageNames[stage]}</small><strong>{cast[line.speaker].name}</strong><span>{cast[line.speaker].role}</span></div><p>{line.text}</p></div>
       </div>
     </>}
-    {mode === 'choice' && <section className="gu-choice"><small>真相揭露 · 顾沉</small><h2>你要如何回应他？</h2><button onClick={() => selectResponse('A')}><b>指出他的过错</b><span>你先侵吞财产，又想杀人灭口。你真的觉得自己只是一个被背叛的人吗？</span></button><button onClick={() => selectResponse('B')}><b>承认他受到的伤害</b><span>他确实杀死了你，这件事不能因此被抹去。但你也不能把自己先前的所作所为一并忘掉。</span></button></section>}
     {mode === 'collapsed' && <section className="gu-result"><small>记忆空间崩塌</small><h2>线索还没来得及拼完整</h2><p>顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。</p><button onClick={() => enterStage(stageRef.current)}>重新进入记忆</button></section>}
-    {mode === 'ending' && <section className="gu-result gu-final"><small>顾沉 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><p>顾沉低下头，似乎仍不愿承认自己曾经起过杀心。</p><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
     {mode === 'walk' && <div className="gu-controls-hint">方向键 / A D 移动　·　靠近证据后按 F　·　收齐证据后从左侧出口离开</div>}
   </section>;
 }

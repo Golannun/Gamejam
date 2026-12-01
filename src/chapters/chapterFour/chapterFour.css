@@ -36,15 +36,6 @@
     radial-gradient(ellipse at 50% 44%, transparent 34%, #05060933 78%, #05060970 100%);
 }
 
-.cfour-scene-reveal {
-  position: absolute;
-  z-index: 15;
-  inset: 0;
-  pointer-events: none;
-  background: #030304;
-  animation: cfour-scene-reveal var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
-}
-
 .cfour-ending-mask {
   position: absolute;
   z-index: 39;
@@ -762,11 +753,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes cfour-scene-reveal {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
 @keyframes cfour-ending-close {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -830,7 +816,6 @@
   .cfour-mist,
   .cfour-choice-panel,
   .cfour-final-cg,
-  .cfour-scene-reveal,
   .cfour-ending-mask,
   .cfour-ending {
     animation-duration: .01ms;

@@ -99,9 +99,13 @@
   z-index: 8;
   left: calc(100% + .5cqw);
   top: 0;
-  width: max(168px, 13.5cqw);
+  width: max-content;
+  min-width: 0;
+  max-width: min(360px, 34cqw);
   padding: .45cqw;
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: .3cqh;
   border: 1px solid #b99a6d99;
   background: #17110e;
@@ -122,6 +126,8 @@
 }
 
 .title-chapter-submenu button {
+  width: auto;
+  min-width: 0;
   min-height: max(34px, 5.2cqh);
   padding: .42cqw .55cqw;
   display: flex;

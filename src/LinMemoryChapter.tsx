@@ -6,9 +6,8 @@ import './lin-memory.css';
 
 type Speaker = 'mengpo' | 'lin' | 'passerby' | 'host' | 'staff';
 type Line = { speaker: Speaker; text: string };
-type DialogueKind = 'opening' | 'sceneOneMurmur' | 'sceneOneTalk' | 'sceneTwo' | 'vignette' | 'clue' | 'truth' | 'wait' | 'bridgeArrival' | 'response';
-type Mode = 'dialogue' | 'walk' | 'departure' | 'choice' | 'ending';
-type Location = 'memory' | 'bridge';
+type DialogueKind = 'opening' | 'sceneOneMurmur' | 'sceneOneTalk' | 'sceneTwo' | 'vignette' | 'clue' | 'truth';
+type Mode = 'dialogue' | 'walk';
 type ClueId = 'photo' | 'poster' | 'files';
 type VignetteId = 'searchFailed' | 'mediaInvite' | 'donation' | 'eventFocus';
 type TargetId = 'lin' | 'interview' | ClueId | VignetteId;
@@ -79,17 +78,8 @@ const truthLines: Line[] = [
   { speaker: 'mengpo', text: '她并非从未爱过女儿，也不是一开始就想利用女儿。只是后来，她不愿放弃寻亲身份带来的关注、财富和生活。' },
   { speaker: 'mengpo', text: '林秀，你确实一直在寻找女儿。可是这些年，你似乎也渐渐离不开别人对你的关注了。' },
   { speaker: 'lin', text: '我没有……我从来没有想过利用她！' },
+  { speaker: 'mengpo', text: '这就是林秀最终的答案了，接下来应当去看金万山还隐藏了什么秘密。' },
 ];
-const responseLines: Record<'A' | 'B', Line[]> = {
-  A: [
-    { speaker: 'mengpo', text: '我相信你没有忘记女儿。只是这么多年过去，你始终不愿意放弃找到她的希望。' },
-    { speaker: 'lin', text: '是啊……只要还能记得她，只要还有机会找到她，我就不想放弃。哪怕转世之后一切都要重新开始，我也想再找她一次。' },
-  ],
-  B: [
-    { speaker: 'mengpo', text: '如果下一世不再有人因为你的寻亲经历而关注你，你还愿意继续寻找吗？' },
-    { speaker: 'lin', text: '我当然愿意！可是……这些年一直有人帮我打听消息，也有人愿意听我讲女儿的事。要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？' },
-  ],
-};
 const vignetteMeta: Record<VignetteId, { x: number; label: string; lines: Line[] }> = {
   searchFailed: { x: SCENE_WIDTH + 250, label: '寻人无果', lines: [
     { speaker: 'passerby', text: '这么多天了，还是没有消息吗？' },
@@ -110,13 +100,6 @@ const vignetteMeta: Record<VignetteId, { x: number; label: string; lines: Line[]
     { speaker: 'lin', text: '当然，麻烦您帮我留个位置。' },
   ] },
 };
-const waitLines: Line[] = [{ speaker: 'mengpo', text: '再等等。那些线索我已经看过了……只是回到奈何桥后，该怎样面对她，我还得想一想。' }];
-const bridgeArrivalLines: Line[] = [
-  { speaker: 'mengpo', text: '回到奈何桥了。林秀就在我身边，仍紧紧攥着那张旧照片。' },
-  { speaker: 'mengpo', text: '她确实没有忘记女儿。只是这些年，她也渐渐习惯了众人的目光。' },
-  { speaker: 'lin', text: '孟婆大人……我没有忘记她。我只是……不知道该怎么继续找下去了。' },
-];
-
 const clueMeta: Record<ClueId, Clue> = {
   photo: { label: '女儿旧照片', x: SCENE_THREE_START + 250, kind: 'photo' },
   poster: { label: '寻亲节目海报', x: SCENE_THREE_START + 800, kind: 'poster' },
@@ -130,6 +113,7 @@ export default function LinMemoryChapter({
   bgmSrc = './audio/lin-memory-loop.mp3',
   musicEnabled = true,
   bgmVolume = .45,
+  sceneRevealComplete = true,
 }: {
   onExit: () => void;
   onMemoryComplete: () => void;
@@ -137,6 +121,7 @@ export default function LinMemoryChapter({
   bgmSrc?: string;
   musicEnabled?: boolean;
   bgmVolume?: number;
+  sceneRevealComplete?: boolean;
 }) {
   const bgmRef = useRef<HTMLAudioElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -152,10 +137,12 @@ export default function LinMemoryChapter({
   const advanceRef = useRef<() => void>(() => {});
   const interactRef = useRef<(id: TargetId) => void>(() => {});
   const timerRef = useRef<number | null>(null);
+  const openingStartedRef = useRef(false);
   const [mode, setMode] = useState<Mode>('dialogue');
   const [dialogueKind, setDialogueKind] = useState<DialogueKind>('opening');
-  const [dialogue, setDialogue] = useState<Line[]>(openingLines);
+  const [dialogue, setDialogue] = useState<Line[]>([]);
   const [dialogueIndex, setDialogueIndex] = useState(0);
+  const [openingLineFade, setOpeningLineFade] = useState(false);
   const [progress, setProgress] = useState(0);
   const [investigated, setInvestigated] = useState<ClueId[]>([]);
   const [heardVignettes, setHeardVignettes] = useState<VignetteId[]>([]);
@@ -164,8 +151,6 @@ export default function LinMemoryChapter({
   const [linSceneOneX, setLinSceneOneX] = useState(470);
   const [linWalking, setLinWalking] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
-  const [responseChoice, setResponseChoice] = useState<'A' | 'B' | null>(null);
-  const [location, setLocation] = useState<Location>('memory');
   const chaseDuration = Math.max(1600, Math.round((655 - 470) / Math.max(20, chaseSpeed) * 1000));
 
   useEffect(() => {
@@ -201,9 +186,20 @@ export default function LinMemoryChapter({
     setModeAndRef('dialogue');
   };
 
+  useEffect(() => {
+    if (!sceneRevealComplete || openingStartedRef.current) return;
+    openingStartedRef.current = true;
+    setOpeningLineFade(true);
+    startSequence('opening', openingLines);
+  }, [sceneRevealComplete]);
+
   const advanceDialogue = () => {
     if (transitioning) return;
-    if (dialogueIndex < dialogue.length - 1) { setDialogueIndex((index) => index + 1); return; }
+    if (dialogueIndex < dialogue.length - 1) {
+      setOpeningLineFade(false);
+      setDialogueIndex((index) => index + 1);
+      return;
+    }
     if (dialogueKind === 'opening') setModeAndRef('walk');
     else if (dialogueKind === 'sceneOneMurmur') {
       setTransitioning(true);
@@ -225,10 +221,7 @@ export default function LinMemoryChapter({
       const allFound = (Object.keys(clueMeta) as ClueId[]).every((id) => investigatedRef.current.includes(id));
       if (allFound) startSequence('truth', truthLines);
       else setModeAndRef('walk');
-    } else if (dialogueKind === 'truth') setModeAndRef('departure');
-    else if (dialogueKind === 'wait') setModeAndRef('departure');
-    else if (dialogueKind === 'bridgeArrival') setModeAndRef('choice');
-    else if (dialogueKind === 'response') setModeAndRef('ending');
+    } else if (dialogueKind === 'truth') onMemoryComplete();
   };
   advanceRef.current = advanceDialogue;
 
@@ -261,7 +254,7 @@ export default function LinMemoryChapter({
       else if (!event.repeat && (key === 'f' || key === ' ')) {
         if (modeRef.current === 'dialogue') advanceRef.current();
         else if (modeRef.current === 'walk' && nearbyRef.current) interactRef.current(nearbyRef.current);
-      } else if (key === 'escape' && modeRef.current !== 'ending') onExit();
+      } else if (key === 'escape') onExit();
     };
     const onKeyUp = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
@@ -337,18 +330,6 @@ export default function LinMemoryChapter({
     direction.current = value;
   };
   const releaseMove = () => { direction.current = 0; };
-  const chooseResponse = (choice: 'A' | 'B') => {
-    setResponseChoice(choice);
-    startSequence('response', responseLines[choice]);
-  };
-  const chooseDeparture = (leave: boolean) => {
-    if (!leave) {
-      startSequence('wait', waitLines);
-      return;
-    }
-    setLocation('bridge');
-    startSequence('bridgeArrival', bridgeArrivalLines);
-  };
   const activeLine = dialogue[dialogueIndex];
   const activeVignette = dialogueKind === 'vignette' ? heardVignettes[heardVignettes.length - 1] : undefined;
   const npcPortrait = activeLine?.speaker === 'passerby'
@@ -359,8 +340,8 @@ export default function LinMemoryChapter({
   const progressTitle = progress === 0 ? '记忆片段一 · 寻找刚刚开始' : progress === 1 ? '记忆片段二 · 镜头前的林秀' : '记忆片段三 · 没有拆开的线索';
   return <section className="lin-memory-demo">
     <audio ref={bgmRef} src={bgmSrc} loop preload="auto" autoPlay={musicEnabled} hidden/>
-    <div className={`lin-memory-viewport ${location === 'bridge' ? 'lin-bridge-viewport' : ''}`} ref={viewportRef} aria-label={location === 'bridge' ? '第一章奈何桥场景' : '林秀的连续记忆地图'}>
-      {location === 'memory' ? <>
+    <div className="lin-memory-viewport" ref={viewportRef} aria-label="林秀的连续记忆地图">
+      <>
       <div className="lin-memory-world" ref={worldRef} style={{ width: MAP_WIDTH }}>
         <div className="lin-memory-zone lin-zone-street" style={{ left: 0, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
@@ -399,15 +380,9 @@ export default function LinMemoryChapter({
           <img className={`lin-paper-tear ${index % 2 ? 'lin-paper-tear-reversed' : ''}`} key={boundary} src={asset('./lin-memory/paper-tear.png')} style={{ left: boundary }} alt="" draggable={false}/>
         ))}
       </div>
-      </> : <div className="bridge-memory" aria-label="第一章奈何桥场景">
-        <img className="bridge-upper lin-bridge-background lin-bridge-upper" src={asset('./art-test/bridge-upper.jpg')} alt="" draggable={false}/>
-        <img className="bridge-lower lin-bridge-background lin-bridge-lower" src={asset('./art-test/bridge-lower.jpg')} alt="" draggable={false}/>
-        <div className="bridge-person bridge-mengpo"><i/></div>
-        <div className="bridge-person bridge-lin"><img src={asset('./art-test/lin-standing.png')} alt="" draggable={false}/></div>
-        <div className="bridge-caption">林秀的记忆 · 奈何桥</div>
-      </div>}
+      </>
     </div>
-    {location === 'memory' && <>
+    <>
     <TaskGuide variant="chapter-one" ready={mode !== 'dialogue'} eyebrow="记忆追踪" title={progressTitle} description={progress === 0 ? '靠近记忆中的林秀并按 F 交互。' : progress === 1 ? '沿碎片路依次回看她从独自寻找、到决定借助媒体的片段。' : '沿碎片路继续前进，再调查旧照片、节目海报和积压资料。'} items={[
       { id: 'lin', label: '初见林秀', complete: progress >= 1, detail: progress >= 1 ? '已回看' : '待交谈' },
       { id: 'journey', label: '寻亲经历', complete: progress >= 2, detail: progress >= 2 ? '已回看' : '待前行' },
@@ -418,19 +393,16 @@ export default function LinMemoryChapter({
       <button aria-label="向左移动" onPointerDown={pressMove(-1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>←</button>
       <button aria-label="向右移动" onPointerDown={pressMove(1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>→</button>
     </div>
-    </>}
+    </>
     {mode === 'dialogue' && activeLine && <>
       <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning} hint={transitioning ? '回忆中……' : '点击继续'}/>
-      <div className={`vn-dialogue voice-${activeLine.speaker}`}>
+      <div className={`vn-dialogue voice-${activeLine.speaker}${openingLineFade && dialogueKind === 'opening' && dialogueIndex === 0 ? ' is-opening-line' : ''}`}>
         {cast[activeLine.speaker].portrait
           ? <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>
           : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${npcPortrait}-portrait.png`)} alt="" draggable={false}/>}
-        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' || dialogueKind === 'response' || dialogueKind === 'bridgeArrival' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small></div><p className="vn-text">{activeLine.text}</p></div>
+        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small></div><p className="vn-text">{activeLine.text}</p></div>
       </div>
     </>}
-    {mode === 'departure' && location === 'memory' && <section className="lin-departure-panel"><small>记忆调查完成</small><h2>要回奈何桥了吗？</h2><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回到奈何桥，听听林秀怎么说。</span></button><button onClick={() => chooseDeparture(false)}><b>再等等</b><span>再看看这些记忆，也许我还需要想一想。</span></button></section>}
-    {mode === 'choice' && location === 'bridge' && <section className="lin-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你想如何回应林秀？</h2><button onClick={() => chooseResponse('A')}><b>安慰她</b><span>我相信你没有忘记女儿。只是这么多年过去，你始终不愿放弃找到她的希望。</span></button><button onClick={() => chooseResponse('B')}><b>质问她</b><span>如果下一世不再有人因为你的寻亲经历而关注你，你还愿意继续寻找吗？</span></button></section>}
-    {mode === 'ending' && <section className="lin-ending"><small>林秀 · 记忆调查完成</small><h2>{responseChoice === 'A' ? '她仍想记得女儿' : '她也害怕失去帮助'}</h2><p>{responseChoice === 'A' ? '“哪怕转世之后一切都要重新开始，我也想再找她一次。”' : '“要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？”'}</p><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
   </section>;
 }
 

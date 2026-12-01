@@ -7,7 +7,7 @@ import './chapterFour.css';
 
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'narrator' | 'mengpo' | GhostId;
-type Stage = 'reveal' | 'dialogue' | 'choice' | 'cg' | 'fadeOut' | 'ending' | 'endingOut';
+type Stage = 'dialogue' | 'choice' | 'cg' | 'fadeOut' | 'ending' | 'endingOut';
 type Line = { speaker: Speaker; text: string; inner?: boolean };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -63,7 +63,7 @@ function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; o
 }
 
 export default function ChapterFour({ onContinue }: { onContinue: (winner: GhostId) => void; walkSpeed?: number }) {
-  const [stage, setStage] = useState<Stage>('reveal');
+  const [stage, setStage] = useState<Stage>('dialogue');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [winner, setWinner] = useState<GhostId | null>(null);
 
@@ -113,10 +113,8 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
 
     </div>
 
-    {stage === 'reveal' && <div className="cfour-scene-reveal" aria-hidden="true" onAnimationEnd={() => setStage('dialogue')}/>}
-
     <TaskGuide variant="chapter-one" ready={stage === 'choice'} eyebrow="第四章目标" title="裁定谁能保留前世记忆" description="听完奈何桥上的交谈，然后选出一位保留记忆的亡魂。" items={[
-      { id: 'listen', label: '听完奈何桥上的交谈', complete: stage !== 'reveal' && stage !== 'dialogue', detail: stage === 'reveal' || stage === 'dialogue' ? '待听完' : '已听完' },
+      { id: 'listen', label: '听完奈何桥上的交谈', complete: stage !== 'dialogue', detail: stage === 'dialogue' ? '待听完' : '已听完' },
       { id: 'verdict', label: '作出最终裁定', complete: winner !== null, detail: winner ? '已裁定' : '待裁定' },
     ]}/>
 

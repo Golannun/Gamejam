@@ -335,10 +335,21 @@
   font-family: var(--dialogue-kai);
 }
 
+.app .chapter-three-response-choice .interview-choice-duo > button {
+  grid-template-columns: max-content minmax(0, 1fr) !important;
+  column-gap: 0;
+}
+
+.app .chapter-three-response-choice .interview-choice-duo > button > b {
+  min-width: max-content;
+  padding-inline-start: 1em;
+  white-space: nowrap;
+}
+
 @keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mask-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-.app .vn-dialogue.is-opening-line {
+.app :is(.vn-dialogue, .gu-dialogue).is-opening-line {
   animation: narrator-opening-fade var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
 }
 

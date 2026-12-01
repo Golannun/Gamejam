@@ -1,7 +1,7 @@
 import { asset } from '../../assetUrls';
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
-import EndSeal from '../../components/EndSeal';
+import ChapterFiveEnding from './ChapterFiveEnding';
 import EndingImageSequence from './EndingImageSequence';
 import '../chapterFour/chapterFour.css';
 import './chapterFive.css';
@@ -107,7 +107,7 @@ function SceneStill({ src, onLoad }: { src: string; onLoad?: () => void }) {
   </div>;
 }
 
-export default function JinEndingChapter() {
+export default function JinEndingChapter({ onComplete }: { onComplete: () => void }) {
   const [stage, setStage] = useState<Stage>('sceneLoading');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const currentLines = stage === 'bridgeDialogue'
@@ -288,11 +288,6 @@ export default function JinEndingChapter() {
       onComplete={() => setStage('ending')}
     />}
 
-    {stage === 'ending' && <div className="cfour-ending-mask is-visible" aria-hidden="true"/>}
-
-    {stage === 'ending' && <section className="cfour-ending chapter-end">
-      <EndSeal/>
-      <h2>第五章终了</h2>
-    </section>}
+    {stage === 'ending' && <ChapterFiveEnding onComplete={onComplete}/>}
   </section>;
 }

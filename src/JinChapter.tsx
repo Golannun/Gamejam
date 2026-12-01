@@ -4,7 +4,7 @@ import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
 import './jin.css';
 
-type SceneId = 'home' | 'cave' | 'bridge';
+type SceneId = 'home' | 'cave';
 type Speaker = 'mengpo' | 'jin' | 'evil' | 'narrator';
 type Line = { speaker: Speaker; text: string };
 type Clue = { id: string; name: string; description: string };
@@ -16,6 +16,7 @@ const WALK_BOUNDS = { minX: 1, maxX: 18, minY: 3, maxY: 11 };
 const LIN_MEMORY_VIEW_WIDTH = 1280;
 const LIN_MEMORY_PLAYER_SPEED = 225;
 const WALK_SPEED = GRID_COLUMNS * LIN_MEMORY_PLAYER_SPEED / LIN_MEMORY_VIEW_WIDTH;
+const JIN_CAVE_WALK_DURATION = Math.round(Math.hypot(1, 1) / WALK_SPEED * 1000);
 const PROP_BLOCK_DISTANCE = .62;
 const INTERACT_DISTANCE = 1.1;
 type Facing = 'left' | 'right' | 'up' | 'down';
@@ -25,7 +26,6 @@ const propArt: Record<string, string> = {
   ledger: 'room/debt-ledger',
   book: 'room/book-stand-arrangement',
   altar: 'cave/altar-coin',
-  marks: 'cave/wall-marks',
   register: 'cave/offering-register',
   gate: 'room/right-door',
 };
@@ -69,65 +69,54 @@ const arrivalLines: Line[] = [
   { speaker: 'narrator', text: '他手中死死抓着一本书向后山踉跄地走，口中边咒骂边笑，却已经泪流满面。' },
 ];
 const caveArrivalLines: Line[] = [
-  { speaker: 'mengpo', text: '洞里残留着香灰，还有一股散不去的腥甜气味。这里就是他第一次举行仪式的地方。' },
+  { speaker: 'narrator', text: '孟婆推开那扇看不清材质的门，某种东西，像是风，又或许是时间，从她身旁溜走。' },
 ];
 const truthLines: Line[] = [
-  { speaker: 'mengpo', text: '金万山，你为了财富，把别人的性命当成了祭品。如今你已经死了，还想着继续这场交易？' },
-  { speaker: 'jin', text: '我也是没有办法！我若是违约，下一世就会遭受惩罚！' },
+  { speaker: 'narrator', text: '金万山年轻时经营不当，导致欠下当地土财主的高利贷，财主见他始终不肯变卖房产还债，就动了逼死他抵押房产的念头。' },
+  { speaker: 'narrator', text: '金万山被逼至极点，于是动用了自己早年偶然得到的邪术，将财主献祭，换取了大量财富。' },
+  { speaker: 'narrator', text: '然而邪术诡谲，他的灵魂被邪神刻下印记，如果不继续提供活人祭品，自己将性命不保。' },
+  { speaker: 'narrator', text: '为了苟活，他后来又献祭了许多人命。直到自身寿数走到尽头，金万山只来得及将自己的财富与秘密悉数藏起，就一命呜呼。' },
+  { speaker: 'narrator', text: '他执意保留前世记忆，不只是为了自己的巨量财富，更是为了继续与邪神的交易，避免自身遭到厄运的反噬。' },
+  { speaker: 'mengpo', text: '看来这就是金万山所隐藏的最大秘密，那么顾沉......' },
 ];
-const leaveLines: Line[] = [{ speaker: 'mengpo', text: '是时候回去了。这里的记忆已经看完了。' }];
-const revisitLines: Line[] = [{ speaker: 'mengpo', text: '还是再调查一下吧。也许还有什么细节，是我刚才没有留意到的。' }];
-const responseLines: Record<1 | 2, Line[]> = {
-  1: [
-    { speaker: 'mengpo', text: '你明明知道会伤害无辜的人，却还是一次次献祭。难道你从来没有想过停止吗？' },
-    { speaker: 'jin', text: '停止？我付出了那么多，怎么可能说停就停！而且……我若是停止，之前的一切不就都白费了？' },
-  ],
-  2: [
-    { speaker: 'mengpo', text: '你害怕契约带来的惩罚，我能理解。但你不能为了保全自己，就把别人的性命交出去。' },
-    { speaker: 'jin', text: '我……我只是想活得好一些。谁知道最后会变成这样？' },
-  ],
-};
 
 const props: Record<'home' | 'cave', Prop[]> = {
   home: [
-    { id: 'cold-stove', label: '冷灶台', kind: 'stove', x: 4, y: 7, clue: { id: 'hunger', name: '空米缸', description: '米缸见底，灶台冰冷。年轻的金万山曾为一顿饱饭发愁。' }, lines: [
-      { speaker: 'mengpo', text: '灶台已经冷透了，米缸里也只剩几粒米。' },
-      { speaker: 'jin', text: '那时候，我连明天有没有饭吃都不知道。穷怕了的人，总想抓住一个翻身的机会。' },
+    { id: 'cold-stove', label: '冷灶台', kind: 'stove', x: 4, y: 7, clue: { id: 'hunger', name: '冷灶台', description: '冷透的灶台，暗示着主人生活的困窘。' }, lines: [
+      { speaker: 'mengpo', text: '看起来已经很久没有开火了。' },
+      { speaker: 'jin', text: '好饿......' },
+      { speaker: 'narrator', text: '他捂着肚子，难受得直不起腰，却又强撑着往外走。' },
+      { speaker: 'jin', text: '不行，我必须去上工，否则这个月还不上欠款，只会饿更多的肚子......' },
     ] },
-    { id: 'debt-ledger', label: '欠账簿', kind: 'ledger', x: 9, y: 4, clue: { id: 'debts', name: '欠账簿', description: '几笔生意都赔了钱，账目旁写着催债的日期。' }, lines: [
-      { speaker: 'mengpo', text: '账上写满了欠款，还有几处催债的记号。' },
-      { speaker: 'jin', text: '我试过正经做生意，可每一次都差一点。机会从来不肯等穷人。' },
-      { speaker: 'mengpo', text: '贫困能解释他的急切，却不能替他后来做下的事开脱。' },
+    { id: 'debt-ledger', label: '欠账簿', kind: 'ledger', x: 9, y: 4, clue: { id: 'debts', name: '欠账簿', description: '记载着金万山每月所需还债数目的账册。' }, lines: [
+      { speaker: 'mengpo', text: '根据账簿来看，金万山应当欠了一位王姓财主一笔不小的钱款。' },
+      { speaker: 'jin', text: '（跪在地上哀求）求您再宽限几天吧，我后天就领工钱了，到时候就可以还上这个月的债务......' },
+      { speaker: 'narrator', text: '那财主却不领情，在他家里打量着，话里话外暗示他用房产抵押。' },
+      { speaker: 'jin', text: '（白了脸色）可我去哪儿住呢......' },
     ] },
-    { id: 'old-book', label: '古书', kind: 'book', x: 14, y: 6, clue: { id: 'book', name: '邪术古书', description: '古书记载着借寿换财的禁忌仪式：献上祭品，便能换取想要的一切。' }, lines: [
-      { speaker: 'mengpo', text: '一本来历不明的古书，纸页上写着“借寿换财”。' },
-      { speaker: 'jin', text: '只要献上合适的祭品，就能得到想要的一切？' },
-      { speaker: 'jin', text: '我那时只当是个荒唐传说……可还是决定试一试。' },
-      { speaker: 'mengpo', text: '借别人的寿命换来财富与寿命。他第一次翻开这本书时，应该还没想过自己会走到哪一步。' },
+    { id: 'old-book', label: '古书', kind: 'book', x: 14, y: 6, clue: { id: 'book', name: '邪术古书', description: '一本记载着人祭邪术的古书，似乎有将人命转化为财宝的能力。' }, lines: [
+      { speaker: 'mengpo', text: '这是......记载人祭邪术的书？' },
+      { speaker: 'jin', text: '邪神大人在上，这是我为您带来的祭品。' },
+      { speaker: 'narrator', text: '金万山将一张写着财主八字的纸条在祭坛上烧了，很快，一股不详的黑气升起。' },
+      { speaker: 'evil', text: '我收到了你的祭品，你的愿望将会满足。' },
+      { speaker: 'narrator', text: '金万山脸上的血与泪混在一起，疲惫地跪倒在地。' },
     ] },
   ],
   cave: [
-    { id: 'altar', label: '祭坛铜钱', kind: 'altar', x: 10, y: 5, clue: { id: 'coin', name: '祭祀铜钱', description: '第一次仪式用过的铜钱。后来，祭坛上堆起了越来越多的铜钱。' }, lines: [
-      { speaker: 'mengpo', text: '祭坛中央压着一枚铜钱。周围的符痕已经褪色，但仪式留下的气息仍在。' },
-      { speaker: 'jin', text: '原来是真的……仪式之后，我的生意真的开始好转了！' },
-      { speaker: 'evil', text: '你想得到更多？' },
-      { speaker: 'jin', text: '我还想要更多财富，还想活得更久！' },
-      { speaker: 'evil', text: '那么，就献上更多祭品。' },
-      { speaker: 'mengpo', text: '他得到了第一次回应，却把它当成了继续索取的理由。' },
+    { id: 'altar', label: '祭坛铜钱', kind: 'altar', x: 10, y: 5, clue: { id: 'coin', name: '祭祀铜钱', description: '金万山试图用来替代人命的献祭品，似乎并未发挥效用。' }, lines: [
+      { speaker: 'mengpo', text: '这铜钱上有某种法力，看起来应当是人祭的替代品。' },
+      { speaker: 'evil', text: '不够......不够......再带不来令我满意的祭品，就用你自己的命来填补吧。' },
+      { speaker: 'narrator', text: '金万山的嘴张了张，却惨白着脸说不出话来，他耸起的肩膀垮了下去，似乎是向命运低头了。' },
+      { speaker: 'narrator', text: '不久后，村子里开始不断有人离奇死亡。' },
     ] },
-    { id: 'wall-marks', label: '石壁刻痕', kind: 'marks', x: 5, y: 3, clue: { id: 'marks', name: '祭祀刻痕', description: '石壁上层层叠叠的日期，记录着仪式持续了许多年。' }, lines: [
-      { speaker: 'mengpo', text: '石壁上刻着许多日期，有些已经被新刻痕覆盖。' },
-      { speaker: 'jin', text: '只要还有祭品，我就能得到更多……我已经付出了这么多，怎么能停？' },
-      { speaker: 'mengpo', text: '他不再只是想摆脱贫困，而是开始害怕失去已经得到的一切。' },
-    ] },
-    { id: 'name-register', label: '献祭名册', kind: 'register', x: 15, y: 7, clue: { id: 'register', name: '献祭名册', description: '密密麻麻的姓名与祭祀日期，证明这不是一次偶然的尝试。' }, lines: [
-      { speaker: 'mengpo', text: '名册上写满了姓名。每一个名字，都对应着一次献祭。' },
-      { speaker: 'jin', text: '这些年付出了这么多，总算没有白费。' },
-      { speaker: 'evil', text: '你这一世的交易即将结束，但契约不会随你的死亡消失。转世之后，你仍须继续供奉。' },
-      { speaker: 'jin', text: '若我忘记仪式呢？' },
-      { speaker: 'evil', text: '那便是违约。你欠下的债，自会向你讨还。' },
-      { speaker: 'jin', text: '我明白了……我不能忘记。' },
-      { speaker: 'mengpo', text: '原来他执意保留记忆，不只是为了财宝，也是为了记住这份契约。' },
+    { id: 'name-register', label: '献祭名册', kind: 'register', x: 15, y: 7, clue: { id: 'register', name: '献祭名册', description: '记载着大量相同仪式的册子，每一场都关涉到一条人命。' }, lines: [
+      { speaker: 'mengpo', text: '（翻了翻）这里面是数十场人祭的记录。' },
+      { speaker: 'narrator', text: '金万山重病在床，神情却难得没了这数十年来的紧绷，反而有些安详。' },
+      { speaker: 'jin', text: '你要我的命，就取走吧，反正我也没几天好活了。' },
+      { speaker: 'evil', text: '你以为这样，就可以摆脱我了吗？你的灵魂早已被刻上印记，只要还会转世投胎，就必须供奉我。否则，等待你的，只有每一生的厄运！' },
+      { speaker: 'narrator', text: '金万山面露绝望。当夜，他提起最后一口气，将那些他不忍心烧掉的、用人命换来的财宝，埋进了后山。' },
+      { speaker: 'narrator', text: '若是有人为了财宝拿到了这本书就好了，他这样想着。' },
+      { speaker: 'narrator', text: '那样的话，不幸的就不只他一人了。' },
     ] },
   ],
 };
@@ -165,10 +154,13 @@ export default function JinChapter({
   const [examined, setExamined] = useState<string[]>([]);
   const [dialogue, setDialogue] = useState<Line[] | null>(null);
   const [dialogueIndex, setDialogueIndex] = useState(0);
+  const [summaryPause, setSummaryPause] = useState(false);
   const [inventoryOpen, setInventoryOpen] = useState(false);
-  const [leaveOptions, setLeaveOptions] = useState(false);
-  const [surveyComplete, setSurveyComplete] = useState(false);
-  const [bridgeFinished, setBridgeFinished] = useState(false);
+  const [homeTaskPending, setHomeTaskPending] = useState(false);
+  const [homeCleared, setHomeCleared] = useState(false);
+  const [homeTaskMessageVisible, setHomeTaskMessageVisible] = useState(false);
+  const [sceneTransition, setSceneTransition] = useState<'idle' | 'ui-out' | 'out' | 'in'>('idle');
+  const [caveTaskUiVisible, setCaveTaskUiVisible] = useState(false);
   const [nearProp, setNearProp] = useState<Prop | null>(null);
   const finishAction = useRef<(() => void) | null>(null);
   const nearby = useRef<Prop | null>(null);
@@ -176,20 +168,23 @@ export default function JinChapter({
   const actionRef = useRef({ inspect: (_prop: Prop) => {}, advance: () => {}, toggleInventory: () => {}, exit: () => {} });
   const dialogueRef = useRef(dialogue);
   const memoryBgmRef = useRef<HTMLAudioElement | null>(null);
-  const currentProps = scene === 'bridge' ? [] : props[scene];
+  const currentProps = props[scene];
   const sceneRef = useRef(scene);
+  const sceneTransitionRef = useRef(sceneTransition);
   const currentPropsRef = useRef(currentProps);
   const facingRef = useRef(facing);
   const completed = examined.filter((id) => currentProps.some((prop) => prop.id === id)).length;
   const sceneDone = completed === currentProps.length;
-  const gateOpen = scene === 'home' && sceneDone;
-  const exitProp: Prop | null = scene === 'home' ? { id: 'home-exit', label: '山洞入口', kind: 'gate', x: 18, y: 8, lines: [] } : null;
+  const gateOpen = scene === 'home' && sceneDone && homeTaskMessageVisible;
+  const clearedHome = scene === 'home' && homeCleared;
+  const exitProp: Prop | null = scene === 'home' ? { id: 'home-exit', label: '页门', kind: 'gate', x: 18, y: 8, lines: [] } : null;
   const gateOpenRef = useRef(gateOpen);
   const exitPropRef = useRef(exitProp);
 
-  locked.current = Boolean(introActive || dialogue || inventoryOpen || bridgeFinished);
+  locked.current = Boolean(introActive || dialogue || summaryPause || inventoryOpen || sceneTransition !== 'idle');
   dialogueRef.current = dialogue;
   sceneRef.current = scene;
+  sceneTransitionRef.current = sceneTransition;
   currentPropsRef.current = currentProps;
   facingRef.current = facing;
   gateOpenRef.current = gateOpen;
@@ -205,6 +200,12 @@ export default function JinChapter({
 
   const advanceDialogue = () => {
     if (!dialogueRef.current) return;
+    if (dialogueRef.current === truthLines && dialogueIndex === 0) {
+      setOpeningLineFade(false);
+      setDialogue(null);
+      setSummaryPause(true);
+      return;
+    }
     if (dialogueIndex < dialogueRef.current.length - 1) {
       setOpeningLineFade(false);
       setDialogueIndex((index) => index + 1);
@@ -219,18 +220,12 @@ export default function JinChapter({
   };
 
   const inspect = (prop: Prop) => {
-    if (locked.current) return;
+    if (locked.current || sceneTransitionRef.current !== 'idle') return;
     if (prop.id === 'home-exit') {
       if (!gateOpen) return;
-      nearby.current = null;
-      setNearProp(null);
-      sceneRef.current = 'cave';
-      currentPropsRef.current = props.cave;
-      gateOpenRef.current = false;
-      exitPropRef.current = null;
-      setScene('cave');
-      positionRef.current = { x: 2, y: 8 };
-      showDialogue(caveArrivalLines);
+      sceneTransitionRef.current = 'ui-out';
+      setSceneTransition('ui-out');
+      pressedKeys.current.clear();
       return;
     }
     const isFirstLook = !examined.includes(prop.id);
@@ -238,24 +233,39 @@ export default function JinChapter({
       setExamined((old) => [...old, prop.id]);
       if (prop.clue) setInventory((old) => old.includes(prop.clue!.id) ? old : [...old, prop.clue!.id]);
     }
+    const allHomeCluesSeen = scene === 'home' && props.home.every((entry) => examined.includes(entry.id) || entry.id === prop.id);
     const allCaveCluesSeen = scene === 'cave' && props.cave.every((entry) => examined.includes(entry.id) || entry.id === prop.id);
     showDialogue(isFirstLook ? prop.lines : [{ speaker: 'mengpo', text: `${prop.label}。${prop.clue ? '线索已经收进背包。' : ''}` }], () => {
-      if (allCaveCluesSeen && isFirstLook && !surveyComplete) {
-        showDialogue(truthLines, () => { setSurveyComplete(true); setLeaveOptions(true); });
-      } else if (surveyComplete && scene === 'cave') setLeaveOptions(true);
+      if (allHomeCluesSeen) {
+        setHomeTaskPending(true);
+      } else if (allCaveCluesSeen && isFirstLook) {
+        showDialogue(truthLines, onMemoryComplete);
+      }
     });
   };
 
-  const toggleInventory = () => { if (scene !== 'bridge' && !dialogueRef.current && !bridgeFinished) setInventoryOpen((open) => !open); };
-  const chooseDeparture = (leave: boolean) => {
-    setLeaveOptions(false);
-    showDialogue(leave ? leaveLines : revisitLines, () => {
-      if (leave) { setScene('bridge'); setBridgeFinished(false); }
-    });
+  const advanceSceneTransition = () => {
+    if (sceneTransition === 'out') {
+      nearby.current = null;
+      setNearProp(null);
+      sceneRef.current = 'cave';
+      currentPropsRef.current = props.cave;
+      gateOpenRef.current = false;
+      exitPropRef.current = null;
+      setScene('cave');
+      setCaveTaskUiVisible(false);
+      positionRef.current = { x: 2, y: 8 };
+      sceneTransitionRef.current = 'in';
+      setSceneTransition('in');
+    } else if (sceneTransition === 'in') {
+      sceneTransitionRef.current = 'idle';
+      setSceneTransition('idle');
+      setOpeningLineFade(true);
+      showDialogue(caveArrivalLines, () => setCaveTaskUiVisible(true));
+    }
   };
-  const chooseResponse = (points: 1 | 2) => {
-    showDialogue(responseLines[points], () => setBridgeFinished(true));
-  };
+
+  const toggleInventory = () => { if (!dialogueRef.current) setInventoryOpen((open) => !open); };
   actionRef.current = { inspect, advance: advanceDialogue, toggleInventory, exit: onExit };
 
   useEffect(() => {
@@ -264,10 +274,42 @@ export default function JinChapter({
     setOpeningLineFade(true);
     showDialogue(arrivalLines, () => {
       setJinPosition({ x: 18, y: 8 });
-      window.setTimeout(() => setJinVisible(false), 220);
-      window.setTimeout(() => setIntroActive(false), 430);
+      window.setTimeout(() => setJinVisible(false), JIN_CAVE_WALK_DURATION);
+      window.setTimeout(() => setIntroActive(false), JIN_CAVE_WALK_DURATION + 80);
     });
   }, [sceneRevealComplete]);
+
+  useEffect(() => {
+    if (!homeTaskPending) return;
+    const timer = window.setTimeout(() => setHomeCleared(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [homeTaskPending]);
+
+  useEffect(() => {
+    if (!summaryPause) return;
+    const timer = window.setTimeout(() => {
+      setSummaryPause(false);
+      setDialogue(truthLines);
+      setDialogueIndex(1);
+      setOpeningLineFade(true);
+    }, 2000);
+    return () => window.clearTimeout(timer);
+  }, [summaryPause]);
+
+  useEffect(() => {
+    if (!homeCleared) return;
+    const timer = window.setTimeout(() => setHomeTaskMessageVisible(true), 900);
+    return () => window.clearTimeout(timer);
+  }, [homeCleared]);
+
+  useEffect(() => {
+    if (sceneTransition !== 'ui-out') return;
+    const timer = window.setTimeout(() => {
+      sceneTransitionRef.current = 'out';
+      setSceneTransition('out');
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [sceneTransition]);
 
   useEffect(() => {
     const audio = memoryBgmRef.current;
@@ -301,7 +343,7 @@ export default function JinChapter({
       } else if (!event.repeat && (key === 'i' || key === 'b')) actionRef.current.toggleInventory();
       else if (key === 'escape') {
         if (inventoryOpen) setInventoryOpen(false);
-        else if (!dialogueRef.current && !bridgeFinished) actionRef.current.exit();
+        else if (!dialogueRef.current) actionRef.current.exit();
       }
     };
     const keyUp = (event: KeyboardEvent) => pressedKeys.current.delete(event.key.toLowerCase());
@@ -315,7 +357,7 @@ export default function JinChapter({
       window.removeEventListener('blur', blur);
       pressedKeys.current.clear();
     };
-  }, [inventoryOpen, bridgeFinished]);
+  }, [inventoryOpen]);
 
   useEffect(() => {
     let frame = 0;
@@ -336,7 +378,7 @@ export default function JinChapter({
         const keys = pressedKeys.current;
         let dx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
         let dy = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
-        const canMove = !locked.current && sceneRef.current !== 'bridge';
+        const canMove = !locked.current;
 
         if (!canMove) dx = 0;
         if (!canMove) dy = 0;
@@ -381,6 +423,7 @@ export default function JinChapter({
         if (
           sceneRef.current === 'home'
           && gateOpenRef.current
+          && sceneTransitionRef.current === 'idle'
           && gate
           && x > gate.x - .45
           && Math.abs(y - gate.y) < .35
@@ -410,13 +453,13 @@ export default function JinChapter({
   }, []);
 
   const tileStyle = (tile: Tile) => ({ left: `${(tile.x + 0.5) * 100 / GRID_COLUMNS}%`, top: `${(tile.y + 0.5) * 100 / GRID_ROWS}%` });
-  const sceneName = scene === 'home' ? '金万山的旧居' : scene === 'cave' ? '山洞祭坛' : '奈何桥 · 记忆之后';
+  const sceneName = scene === 'home' ? '金万山的旧居' : '山洞祭坛';
   const activeLine = dialogue?.[dialogueIndex];
 
-  return <section className="jin-game">
+  return <section className={`jin-game${clearedHome ? ' jin-home-cleared' : ''}${clearedHome && homeTaskMessageVisible ? ' jin-home-message' : ''}`}>
     <audio ref={memoryBgmRef} loop preload="auto" hidden aria-hidden="true"/>
     <div className="jin-frame">
-      {scene !== 'bridge' ? <>
+      <>
         <div className={`jin-map jin-map-${scene}`} aria-label={`${sceneName}固定格子地图`}>
           {scene === 'home' ? roomArt.map(({ name, x, y, width }) => (
             <img className={`jin-scenery ${name.startsWith('foreground-') || name === 'folding-screen' ? 'jin-foreground' : ''}`} key={name} src={asset(`${art}/room/${name}.png`)} style={{ left: `${x}%`, top: `${y}%`, width: `${width}%` }} alt="" draggable={false}/>
@@ -428,7 +471,14 @@ export default function JinChapter({
             <span>{prop.label}</span>
           </button>)}
           {exitProp && <button className={`jin-prop prop-gate ${nearProp?.id === exitProp.id ? 'prop-nearby' : ''}`} style={tileStyle(exitProp)} onClick={() => actionRef.current.inspect(exitProp)} aria-label={exitProp.label}><img className="jin-prop-art" src={asset(`${art}/${propArt.gate}.png`)} alt="" draggable={false}/><span>{exitProp.label}</span></button>}
-          {scene === 'home' && jinVisible && <div className={`jin-actor jin-young ${jinPosition.x !== 17 ? 'jin-leaving' : ''}`} style={tileStyle(jinPosition)}><img src={asset('./art-test/jin-standing.png')} alt="" draggable={false}/></div>}
+          {scene === 'home' && jinVisible && <div
+            className={`jin-actor jin-young ${jinPosition.x !== 17 ? 'jin-leaving' : ''}`}
+            style={{
+              ...tileStyle(jinPosition),
+              transitionDuration: `${JIN_CAVE_WALK_DURATION}ms`,
+              transitionTimingFunction: 'linear',
+            }}
+          ><img src={asset('./art-test/jin-standing.png')} alt="" draggable={false}/></div>}
           <div className={`jin-actor jin-player${walkFrame !== null ? ' walking' : ''}`} ref={playerRef} style={tileStyle(positionRef.current)} aria-label="小孟婆">
             <div className="jin-player-art" style={{
               backgroundImage: `url('${art}/mengpo/${facing}-${walkFrame === null ? 'idle' : 'walk'}.png')`,
@@ -438,26 +488,24 @@ export default function JinChapter({
           </div>
         </div>
         <header className="jin-hud"><button className="jin-bag-button" onClick={() => setInventoryOpen(true)}>背包 <b>{inventory.length}</b></button></header>
-      </> : <>
-        <div className="bridge-memory" aria-label="第一章奈何桥场景">
-          <div className="bridge-upper" style={{ height: '74%' }}/><div className="bridge-lower" style={{ top: '74%' }}/>
-          <div className="bridge-person bridge-mengpo"><i/></div>
-          <div className="bridge-person bridge-jin"><img src={asset('./art-test/jin-standing.png')} alt="" draggable={false}/></div>
-          <div className="bridge-caption">金万山的记忆已经结束</div>
-        </div>
-        <header className="bridge-memory-header"><span>奈何桥 · 第一章</span></header>
-        {!activeLine && !bridgeFinished && <section className="bridge-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你会如何回应金万山？</h2><button onClick={() => chooseResponse(1)}><b>质问他</b><span>你明明知道会伤害无辜的人，却还是一次次献祭。</span></button><button onClick={() => chooseResponse(2)}><b>理解他的恐惧</b><span>你害怕契约惩罚，我能理解；但不能把别人的性命交出去。</span></button></section>}
-        {bridgeFinished && <section className="bridge-finished"><small>金万山的过往 · 完成</small><h2>这段记忆暂告一段落</h2><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
-      </>}
+      </>
 
-      <TaskGuide variant="chapter-one" ready={!introActive && !activeLine} eyebrow="调查线索"
-        title={scene === 'home' ? '他为何走上邪术之路？' : scene === 'cave' ? '仪式背后还有什么代价？' : '回应金万山'}
-        description={scene === 'home' ? '调查屋内三处物件，开启通往山洞的路。' : scene === 'cave' ? '调查祭坛、刻痕与名册，还原契约真相。' : '听完他的回应，作出自己的选择。'}
-        items={scene === 'bridge' ? [{ id: 'response', label: '回应金万山', complete: bridgeFinished }] : currentProps.map((prop) => ({
+      <TaskGuide
+        variant="chapter-one"
+        className={`jin-task-ui${sceneTransition === 'ui-out' || sceneTransition === 'out' ? ' is-leaving' : ''}${scene === 'cave' && !caveTaskUiVisible ? ' is-hidden' : ''}${scene === 'cave' && caveTaskUiVisible ? ' is-revealing' : ''}`}
+        ready={scene === 'cave' ? caveTaskUiVisible : !introActive && !activeLine && (sceneTransition === 'idle' || sceneTransition === 'ui-out')}
+        eyebrow="调查线索"
+        title={scene === 'home' ? homeTaskMessageVisible ? '业门已开启，请前往揭露金万山的最终秘密。' : '恶的萌芽' : '仪式的掠影'}
+        description={scene === 'home' ? homeTaskMessageVisible ? '' : '（调查简陋房屋中的物品，开启通往罪孽深处的门）' : '调查场景中的物品，还原祭祀的真相。'}
+        items={scene === 'home' && homeTaskMessageVisible ? [] : currentProps.map((prop) => ({
           id: prop.id, label: prop.label, complete: examined.includes(prop.id), detail: examined.includes(prop.id) ? '已调查' : '待调查',
         }))}/>
 
-      {scene === 'cave' && leaveOptions && !activeLine && <aside className="jin-departure-options"><small>调查完成</small><strong>接下来要？</strong><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回去了</span></button><button onClick={() => chooseDeparture(false)}><b>再调查一下</b><span>还是再调查一下吧</span></button></aside>}
+      {(sceneTransition === 'out' || sceneTransition === 'in') && <div
+        className={`scene-mask scene-mask-${sceneTransition} jin-scene-mask`}
+        aria-hidden="true"
+        onAnimationEnd={advanceSceneTransition}
+      />}
 
       {activeLine && <>
         <DialogueAdvanceLayer onAdvance={advanceDialogue}/>

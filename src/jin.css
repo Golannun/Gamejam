@@ -23,7 +23,7 @@
 .jin-prop-art { width: 100%; height: 100%; min-height: 0; object-fit: contain; object-position: center bottom; }
 .jin-marker { position: absolute; width: clamp(14px, 2.65vw, 27px); height: auto; top: -29%; left: 50%; transform: translateX(-50%); }
 .jin-prop > span { position: absolute; top: calc(100% + 2px); left: 50%; transform: translateX(-50%); padding: 2px 5px; white-space: nowrap; background: #151319e8; color: #e9dfd1; font-size: clamp(8px, 1vw, 11px); }
-.jin-prop:is(.prop-stove, .prop-ledger, .prop-book) > span {
+.jin-prop:is(.prop-stove, .prop-ledger, .prop-book, .prop-altar, .prop-register, .prop-gate) > span {
   padding: 0;
   background: none;
   color: #efe3cf;
@@ -48,6 +48,40 @@
 .jin-player-art { position: absolute; inset: 0; background-repeat: no-repeat; filter: drop-shadow(0 2px 1px #1d150ea0); }
 .jin-young > img { width: 100%; height: 95%; object-fit: contain; object-position: center bottom; }
 .jin-leaving { opacity: .7; }
+.jin-game.jin-home-cleared .task-guide {
+  pointer-events: none;
+  will-change: opacity;
+  animation: jin-home-task-fade-out var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+.jin-game.jin-home-message .task-guide {
+  opacity: 0;
+  animation: narrator-opening-fade var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+.jin-game.jin-home-message .task-guide__title {
+  width: auto;
+  color: #eadbc1;
+  font: 500 clamp(14px, 1.45vw, 19px)/1.55 var(--dialogue-kai, KaiTi, serif);
+  letter-spacing: .055em;
+  text-shadow: 0 2px 7px #090705;
+}
+.jin-task-ui.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0));
+}
+.jin-task-ui.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.jin-task-ui.is-revealing {
+  opacity: 0;
+  animation: narrator-opening-fade var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+@keyframes jin-home-task-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.jin-scene-mask { z-index: 45; }
 .jin-hud { position: absolute; z-index: 6; top: 13px; left: 16px; right: 16px; height: 46px; display: flex; align-items: center; gap: 13px; }
 .jin-hud > div { display: grid; gap: 3px; }.jin-hud small { color: #a89b85; font-size: 9px; letter-spacing: .15em; }.jin-hud strong { font: 500 15px 'Songti SC', serif; }
 .jin-back, .jin-bag-button { height: 38px; padding: 0 12px; border: 1px solid #ffffff34; background: #18171ddd; color: var(--ink); font-size: 10px; }
@@ -59,6 +93,10 @@
 .jin-controls { position: absolute; z-index: 7; left: 15px; bottom: 13px; width: 132px; height: 102px; display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(2, 42px); gap: 4px; touch-action: none; }
 .jin-controls button { border: 1px solid #ffffff4d; background: #1b191de8; color: #f0e7d6; font-size: 20px; touch-action: none; user-select: none; }.jin-controls button:active { background: #9e8052; }.direction-left { grid-column: 1; grid-row: 2; }.direction-up { grid-column: 2; grid-row: 1; }.direction-down { grid-column: 2; grid-row: 2; }.direction-right { grid-column: 3; grid-row: 2; }
 .jin-vn { width: 100%; }.voice-evil .vn-nameplate strong { color: #d27d70; }
+.jin-frame .vn-dialogue.is-narrator > .vn-box {
+  padding-left: clamp(18px, 5vw, 65px) !important;
+  padding-inline-start: clamp(18px, 5vw, 65px) !important;
+}
 .jin-frame:has(.jin-vn) .jin-controls, .jin-frame:has(.jin-vn) .jin-hint { visibility: hidden; pointer-events: none; }
 .jin-frame:has(.jin-vn) .jin-departure-options, .jin-frame:has(.jin-vn) .bridge-choice-panel { display: none; }
 .jin-departure-options { position: absolute; z-index: 8; left: 16px; top: 31%; width: min(245px, 31%); padding: 14px; border: 1px solid #d8b87988; background: #19171eec; box-shadow: 0 9px 30px #0007; }

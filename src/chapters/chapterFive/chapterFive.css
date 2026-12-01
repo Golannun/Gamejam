@@ -59,6 +59,56 @@
   animation: none !important;
 }
 
+.cfive-ending-title-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cfive-finale.is-credits .cfive-ending-title-group {
+  animation: cfive-ending-title-away var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
+}
+
+.cfive-credits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(16px, 2.6vh, 26px);
+  padding: 8vh 10vw;
+  color: #d7cbb1;
+  text-align: center;
+  animation: cfive-credits-in var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) .85s both;
+}
+
+.cfive-credits p {
+  margin: 0;
+  color: #b9ae9c;
+  font: 500 clamp(22px, 2.2vw, 32px)/1.45 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif;
+  letter-spacing: .12em;
+}
+
+.cfive-credits b {
+  color: #e4d7bf;
+  font-weight: 500;
+}
+
+@keyframes cfive-ending-title-away {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes cfive-credits-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cfive-ending-image { animation: none !important; }
+  .cfive-finale.is-credits .cfive-ending-title-group,
+  .cfive-credits {
+    animation-duration: .01ms;
+    animation-delay: 0s;
+  }
 }

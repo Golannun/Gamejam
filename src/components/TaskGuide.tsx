@@ -20,9 +20,10 @@ type TaskGuideProps = {
   items: TaskGuideItem[];
   ready: boolean;
   variant?: 'default' | 'chapter-one';
+  className?: string;
 };
 
-export default function TaskGuide({ eyebrow, title, description, items, ready, variant = 'default' }: TaskGuideProps) {
+export default function TaskGuide({ eyebrow, title, description, items, ready, variant = 'default', className = '' }: TaskGuideProps) {
   const settings = useContext(ChapterSettingsContext);
   const [collapsed, setCollapsed] = useState(false);
   const taskButton = useRef<HTMLButtonElement>(null);
@@ -32,7 +33,7 @@ export default function TaskGuide({ eyebrow, title, description, items, ready, v
   const expanded = ready && !collapsed;
   const completed = items.filter((item) => item.complete).length;
 
-  return <div className="chapter-tools">
+  return <div className={`chapter-tools${className ? ` ${className}` : ''}`}>
     <nav className="chapter-dock" aria-label="局内菜单">
       {!chapterOne && <button ref={taskButton} type="button" aria-controls={expanded ? boardId : undefined} aria-expanded={expanded} aria-disabled={!ready} onClick={() => {
         if (ready) setCollapsed(false);

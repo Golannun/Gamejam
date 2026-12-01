@@ -218,6 +218,7 @@ button { cursor: pointer; }
 .chapter-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #050507; background-image: linear-gradient(180deg, #08090bb8, #08090b66 45%, #050507d9), var(--diary-backdrop-image); background-size: cover; background-position: center; color: #d7cbb1; }
 .chapter-one-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
 .chapter-two-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
+.chapter-three-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
 .chapter-one-ending-note { width: min(720px, 72%); margin: clamp(18px, 3.2vh, 30px) 0 0; color: #c5b79f; font: 500 clamp(14px, 1.35vw, 19px)/1.75 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .08em; text-align: center; }
 @keyframes chapter-one-ending-in { from { opacity: 0; } to { opacity: 1; } }
 .end-seal { width: 44px; height: 44px; margin-bottom: 17px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 11px/1 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: horizontal-tb; }
@@ -232,7 +233,8 @@ button { cursor: pointer; }
   .scene-mask-out,
   .scene-mask-in,
   .chapter-one-ending,
-  .chapter-two-ending { animation-duration: .01ms; }
+  .chapter-two-ending,
+  .chapter-three-ending { animation-duration: .01ms; }
 }
 
 @media (max-width: 680px) and (orientation: landscape) {
@@ -351,13 +353,13 @@ button { cursor: pointer; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scene-mask:is(.scene-mask-target-memoryCorridor, .scene-mask-target-jinChapter, .scene-mask-target-guMemory, .scene-mask-target-chapterFour) {
+  .scene-mask:is(.scene-mask-target-memoryCorridor) {
     right: -9%;
     clip-path: polygon(0 0, 94% 0, 97% 12%, 95% 19%, 99% 30%, 96% 42%, 100% 54%, 96% 64%, 98% 72%, 94% 84%, 97% 92%, 94% 100%, 0 100%);
     background: #211b17 repeating-linear-gradient(105deg, #d8b7860b 0 1px, transparent 1px 5px);
     animation: memory-paper-cover .7s ease-in-out both;
   }
-  .scene-mask.scene-mask-in:is(.scene-mask-target-memoryCorridor, .scene-mask-target-jinChapter, .scene-mask-target-guMemory, .scene-mask-target-chapterFour) {
+  .scene-mask.scene-mask-in:is(.scene-mask-target-memoryCorridor) {
     animation-name: memory-paper-reveal;
   }
 }
