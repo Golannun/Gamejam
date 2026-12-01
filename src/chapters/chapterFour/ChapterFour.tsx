@@ -1,3 +1,4 @@
+import { asset } from '../../assetUrls';
 import { useEffect, useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
@@ -48,7 +49,7 @@ function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; o
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
     <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${line.inner ? ' cfour-inner-dialogue' : ''}${openingFade ? ' is-opening-line' : ''}`}>
-      {!isNarrator && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
+      {!isNarrator && <img className="vn-bust" src={asset(`./art-test/${line.speaker}-portrait.png`)} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
           <span className="eyebrow">奈何桥头</span>
@@ -95,7 +96,7 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
 
   return <section className={`cfour-chapter cfour-stage-${stage}`} aria-label="第四章 · 审判">
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
-      <img className="cfour-scene-art" src="./chapter-four/bridge-scene.png" alt="" draggable={false}/>
+      <img className="cfour-scene-art" src={asset('./chapter-four/bridge-scene.png')} alt="" draggable={false}/>
       <div className="cfour-scene-shade" aria-hidden="true"/>
       <div className="cfour-parade" aria-label="小孟婆与三位亡魂">
         {ghosts.map((ghost) => <div
@@ -103,7 +104,7 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
           style={{ left: ghost.left }}
           key={ghost.id}
         >
-          <img className="ghost-sprite" src={`./art-test/${ghost.id}-standing.png`} alt="" draggable={false}/>
+          <img className="ghost-sprite" src={asset(`./art-test/${ghost.id}-standing.png`)} alt="" draggable={false}/>
         </div>)}
         <div className="world-player cfour-bridge-player" aria-label="站在桥头前的小孟婆">
           <i className="player-sprite"/>
@@ -130,7 +131,7 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
     </section>}
 
     {(stage === 'cg' || stage === 'fadeOut') && winner && chosen && <section className={`cfour-final-cg is-${winner}`} aria-label={`最终判定 CG：${chosen.name}保留前世记忆`}>
-      <img className="cfour-cg-art" src="./chapter-four/final-cg.png" alt="" draggable={false}/>
+      <img className="cfour-cg-art" src={asset('./chapter-four/final-cg.png')} alt="" draggable={false}/>
       <div className="cfour-cg-shade" aria-hidden="true"/>
     </section>}
 

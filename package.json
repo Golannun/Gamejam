@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:evomeme": "tsc -b && vite build --mode evomeme",
     "preview": "vite preview --host 0.0.0.0",
     "desktop": "npm run build && electron .",
     "dist:win": "npm run build && electron-builder --win --x64",

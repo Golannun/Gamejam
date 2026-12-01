@@ -1,3 +1,4 @@
+import { asset } from '../../assetUrls';
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
@@ -83,7 +84,7 @@ function DialoguePanel({
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
     <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}${className ? ` ${className}` : ''}`}>
-      {line.speaker !== 'narrator' && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
+      {line.speaker !== 'narrator' && <img className="vn-bust" src={asset(`./art-test/${line.speaker}-portrait.png`)} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
           {showLocation && <span className="eyebrow">奈何桥头</span>}
@@ -100,7 +101,7 @@ function EpilogueBackdrop({ onLoad }: { onLoad?: () => void }) {
   return <div className="cfive-epilogue-scene" aria-hidden="true">
     <img
       className="cfive-epilogue-art"
-      src="./chapter-five/lin-epilogue-backdrop.png"
+      src={asset('./chapter-five/lin-epilogue-backdrop.png')}
       alt=""
       draggable={false}
       onLoad={onLoad}
@@ -143,7 +144,7 @@ export default function LinEndingChapter() {
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
       <img
         className="cfour-scene-art"
-        src="./chapter-four/bridge-scene.png"
+        src={asset('./chapter-four/bridge-scene.png')}
         alt=""
         draggable={false}
         onLoad={() => setStage((current) => current === 'sceneLoading' ? 'sceneReveal' : current)}
@@ -155,7 +156,7 @@ export default function LinEndingChapter() {
           style={{ left: ghost.left }}
           key={ghost.id}
         >
-          <img className="ghost-sprite" src={`./art-test/${ghost.id}-standing.png`} alt="" draggable={false}/>
+          <img className="ghost-sprite" src={asset(`./art-test/${ghost.id}-standing.png`)} alt="" draggable={false}/>
         </div>)}
         <div className="world-player cfour-bridge-player" aria-label="站在桥头前的小孟婆">
           <i className="player-sprite"/>
@@ -185,7 +186,7 @@ export default function LinEndingChapter() {
 
     {stage === 'linImage' && <EndingImageSequence
       key="lin-ending-reaction"
-      src="./chapter-five/lin-ending.png"
+      src={asset('./chapter-five/lin-ending.png')}
       alt="林秀紧紧攥着女儿的旧照片，眼含泪花"
       fadeIn
       fadeOut
@@ -209,7 +210,7 @@ export default function LinEndingChapter() {
 
     {stage === 'jinImage' && <EndingImageSequence
       key="lin-ending-jin-drink"
-      src="./chapter-five/jin-ending.png"
+      src={asset('./chapter-five/jin-ending.png')}
       alt="金万山拒绝喝下孟婆汤"
       fadeIn
       fadeOut
@@ -233,7 +234,7 @@ export default function LinEndingChapter() {
 
     {stage === 'guImage' && <EndingImageSequence
       key="lin-ending-gu-drink"
-      src="./chapter-five/gu-ending.png"
+      src={asset('./chapter-five/gu-ending.png')}
       alt="顾沉端着孟婆汤，神情复杂"
       fadeIn
       fadeOut
@@ -272,7 +273,7 @@ export default function LinEndingChapter() {
 
     {stage === 'epilogueImage1' && <EndingImageSequence
       key="lin-epilogue-1"
-      src="./chapter-five/lin-epilogue-1.png"
+      src={asset('./chapter-five/lin-epilogue-1.png')}
       alt="转世后的林秀在桌前查看寻人资料"
       fadeIn
       fadeOut
@@ -281,7 +282,7 @@ export default function LinEndingChapter() {
 
     {stage === 'epilogueImage2' && <EndingImageSequence
       key="lin-epilogue-2"
-      src="./chapter-five/lin-epilogue-2.png"
+      src={asset('./chapter-five/lin-epilogue-2.png')}
       alt="报纸上刊登着林秀老去的寻亲照片"
       fadeIn
       fadeOut
@@ -290,7 +291,7 @@ export default function LinEndingChapter() {
 
     {showFinalImage && <EndingImageSequence
       key="lin-epilogue-3"
-      src="./chapter-five/lin-epilogue-3.png"
+      src={asset('./chapter-five/lin-epilogue-3.png')}
       alt="一双手捧着林秀老去的寻亲照片"
       fadeIn
       holdDuration={2000}
@@ -310,7 +311,7 @@ export default function LinEndingChapter() {
 
     {stage === 'epilogueFinalFadeOut' && <EndingImageSequence
       key="lin-epilogue-final-out"
-      src="./chapter-five/lin-epilogue-3.png"
+      src={asset('./chapter-five/lin-epilogue-3.png')}
       alt=""
       startFadingOut
       onComplete={() => setStage('ending')}

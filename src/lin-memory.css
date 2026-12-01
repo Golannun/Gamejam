@@ -11,7 +11,7 @@
 .lin-memory-viewport .lin-bridge-upper { top: 0; height: 74%; }
 .lin-memory-viewport .lin-bridge-lower { top: 74%; bottom: 0; height: 26%; }
 .lin-memory-viewport .bridge-mengpo { left: 43%; }
-.lin-memory-viewport .bridge-mengpo > i { width: 100%; height: 100%; background: url('../public/art-test/mengpo-steps.png') left center / 700% 100% no-repeat; }
+.lin-memory-viewport .bridge-mengpo > i { width: 100%; height: 100%; background: var(--asset-art-test-mengpo-steps-png, url('../public/art-test/mengpo-steps.png')) left center / 700% 100% no-repeat; }
 .lin-memory-viewport .bridge-lin { left: 55%; }
 .lin-memory-viewport .bridge-lin > img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .lin-memory-viewport .bridge-caption { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); color: #ded3bd8c; font: 9px 'Songti SC',serif; letter-spacing: .2em; }
@@ -20,7 +20,7 @@
 .lin-zone-street { background: #302d31; }
 .lin-zone-street::before {
   content: ''; position: absolute; inset: 0 0 30%;
-  background: url('/lin-memory/street-backdrop.png') top left / auto 100% no-repeat;
+  background: var(--asset-lin-memory-street-backdrop-png, url('../public/lin-memory/street-backdrop.png')) top left / auto 100% no-repeat;
   filter: blur(.55px) contrast(.96);
 }
 .lin-zone-studio { background: linear-gradient(180deg,#302932 0 69%,#493a3d 69% 70%,#302a2f 70% 100%); }
@@ -31,11 +31,11 @@
 .lin-memory-fragment-road { position: absolute; top: 0; height: 100%; overflow: hidden; background: linear-gradient(180deg,#25252d 0 69%,#333139 69% 70%,#28262c 70% 100%); }
 .lin-memory-fragment-road::before { content: ''; position: absolute; inset: 10% 0 30%; opacity: .72; background: radial-gradient(ellipse at 18% 28%,#96887622 0 8%,transparent 9%),radial-gradient(ellipse at 77% 54%,#c0a98918 0 12%,transparent 13%),linear-gradient(90deg,transparent,#7c6a5b14 48%,transparent); }
 .lin-memory-fragment-road .memory-ground { border-color: #80776b; background: repeating-linear-gradient(90deg,#39363a 0 92px,#454044 93px 96px); }
-.lin-zone-street .memory-ground { border: 0; background: url('/lin-memory/street-ground.png') top left / auto 100% no-repeat; }
+.lin-zone-street .memory-ground { border: 0; background: var(--asset-lin-memory-street-ground-png, url('../public/lin-memory/street-ground.png')) top left / auto 100% no-repeat; }
 .lin-street-road-art {
   position: absolute; top: 0; bottom: 0; pointer-events: none;
-  background: url('/lin-memory/fragment-backdrop.png') top left / 1480px auto no-repeat,
-              url('/lin-memory/fragment-ground.png') bottom left / 1480px auto no-repeat;
+  background: var(--asset-lin-memory-fragment-backdrop-png, url('../public/lin-memory/fragment-backdrop.png')) top left / 1480px auto no-repeat,
+              var(--asset-lin-memory-fragment-ground-png, url('../public/lin-memory/fragment-ground.png')) bottom left / 1480px auto no-repeat;
   mask-image: linear-gradient(to right, transparent, #000 12.16%);
   filter: blur(.55px) contrast(.96);
 }
@@ -53,29 +53,29 @@
   mask-image: linear-gradient(to right, #000, transparent);
 }
 .lin-scene-fade-studio {
-  --incoming-backdrop: url('/lin-memory/studio-backdrop.png');
-  --incoming-ground: url('/lin-memory/studio-ground.png');
+  --incoming-backdrop: var(--asset-lin-memory-studio-backdrop-png, url('../public/lin-memory/studio-backdrop.png'));
+  --incoming-ground: var(--asset-lin-memory-studio-ground-png, url('../public/lin-memory/studio-ground.png'));
 }
 .lin-scene-fade-fragment {
-  --incoming-backdrop: url('/lin-memory/fragment-backdrop.png');
-  --incoming-ground: url('/lin-memory/fragment-ground.png');
+  --incoming-backdrop: var(--asset-lin-memory-fragment-backdrop-png, url('../public/lin-memory/fragment-backdrop.png'));
+  --incoming-ground: var(--asset-lin-memory-fragment-ground-png, url('../public/lin-memory/fragment-ground.png'));
 }
 .lin-scene-fade-archive {
-  --incoming-backdrop: url('/lin-memory/archive-backdrop.png');
-  --incoming-ground: url('/lin-memory/archive-ground.png');
+  --incoming-backdrop: var(--asset-lin-memory-archive-backdrop-png, url('../public/lin-memory/archive-backdrop.png'));
+  --incoming-ground: var(--asset-lin-memory-archive-ground-png, url('../public/lin-memory/archive-ground.png'));
 }
 .lin-zone-studio,
 .lin-zone-office,
 .lin-memory-fragment-road.road-two { background-color: #302b2d; background-position: top left; background-size: auto 70%; background-repeat: no-repeat; }
-.lin-zone-studio { background-image: url('/lin-memory/studio-backdrop.png'); }
-.lin-zone-office { background-image: url('/lin-memory/archive-backdrop.png'); }
-.lin-memory-fragment-road.road-two { background-image: url('/lin-memory/fragment-backdrop.png'); }
+.lin-zone-studio { background-image: var(--asset-lin-memory-studio-backdrop-png, url('../public/lin-memory/studio-backdrop.png')); }
+.lin-zone-office { background-image: var(--asset-lin-memory-archive-backdrop-png, url('../public/lin-memory/archive-backdrop.png')); }
+.lin-memory-fragment-road.road-two { background-image: var(--asset-lin-memory-fragment-backdrop-png, url('../public/lin-memory/fragment-backdrop.png')); }
 .lin-zone-studio .memory-ground,
 .lin-zone-office .memory-ground,
 .lin-memory-fragment-road.road-two .memory-ground { border: 0; background-position: top left; background-size: auto 100%; background-repeat: no-repeat; }
-.lin-zone-studio .memory-ground { background-image: url('/lin-memory/studio-ground.png'); }
-.lin-zone-office .memory-ground { background-image: url('/lin-memory/archive-ground.png'); }
-.lin-memory-fragment-road.road-two .memory-ground { background-image: url('/lin-memory/fragment-ground.png'); }
+.lin-zone-studio .memory-ground { background-image: var(--asset-lin-memory-studio-ground-png, url('../public/lin-memory/studio-ground.png')); }
+.lin-zone-office .memory-ground { background-image: var(--asset-lin-memory-archive-ground-png, url('../public/lin-memory/archive-ground.png')); }
+.lin-memory-fragment-road.road-two .memory-ground { background-image: var(--asset-lin-memory-fragment-ground-png, url('../public/lin-memory/fragment-ground.png')); }
 .lin-memory-fragment-road.road-one { background: transparent; }
 .lin-memory-fragment-road.road-one::before, .lin-memory-fragment-road.road-two::before { content: none; }
 .memory-shard { position: absolute; z-index: 1; display: grid; place-items: center; width: 150px; height: 72px; border: 1px solid #c6b39835; background: #c8b99b0d; box-shadow: 0 0 30px #c8b99b0c; color: #d4c6af66; font: 14px 'Songti SC',serif; letter-spacing: .13em; font-style: normal; }
@@ -107,10 +107,10 @@
 .lin-player > .lin-mengpo-sprite {
   inset: auto 0 -5.3%; height: 113%; width: 100%;
   border: 0; box-shadow: none;
-  background: url('/chapter-three/mengpo/right-idle.png') center / 100% 100% no-repeat;
+  background: var(--asset-chapter-three-mengpo-right-idle-png, url('../public/chapter-three/mengpo/right-idle.png')) center / 100% 100% no-repeat;
 }
 .lin-player.walking > .lin-mengpo-sprite {
-  background-image: url('/chapter-three/mengpo/right-walk.png');
+  background-image: var(--asset-chapter-three-mengpo-right-walk-png, url('../public/chapter-three/mengpo/right-walk.png'));
   background-size: 400% 100%;
   animation: lin-explore-walk .85s steps(4, jump-none) infinite;
 }

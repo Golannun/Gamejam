@@ -1,3 +1,4 @@
+import { asset } from '../../assetUrls';
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
@@ -81,7 +82,7 @@ function DialoguePanel({
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
     <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}${className ? ` ${className}` : ''}`}>
-      {line.speaker !== 'narrator' && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
+      {line.speaker !== 'narrator' && <img className="vn-bust" src={asset(`./art-test/${line.speaker}-portrait.png`)} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
           {showLocation && <span className="eyebrow">奈何桥头</span>}
@@ -144,7 +145,7 @@ export default function JinEndingChapter() {
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
       <img
         className="cfour-scene-art"
-        src="./chapter-four/bridge-scene.png"
+        src={asset('./chapter-four/bridge-scene.png')}
         alt=""
         draggable={false}
         onLoad={() => setStage((current) => current === 'sceneLoading' ? 'sceneReveal' : current)}
@@ -156,7 +157,7 @@ export default function JinEndingChapter() {
           style={{ left: ghost.left }}
           key={ghost.id}
         >
-          <img className="ghost-sprite" src={`./art-test/${ghost.id}-standing.png`} alt="" draggable={false}/>
+          <img className="ghost-sprite" src={asset(`./art-test/${ghost.id}-standing.png`)} alt="" draggable={false}/>
         </div>)}
         <div className="world-player cfour-bridge-player" aria-label="站在桥头前的小孟婆">
           <i className="player-sprite"/>
@@ -188,7 +189,7 @@ export default function JinEndingChapter() {
 
     {stage === 'jinVictoryImage' && <EndingImageSequence
       key="jin-victory"
-      src="./chapter-five/jin-victory.png"
+      src={asset('./chapter-five/jin-victory.png')}
       alt="金万山得意地想象着取回财富"
       fadeIn
       fadeOut
@@ -212,7 +213,7 @@ export default function JinEndingChapter() {
 
     {stage === 'linGriefImage' && <EndingImageSequence
       key="jin-lin-grief"
-      src="./chapter-five/jin-lin-grief.jpg"
+      src={asset('./chapter-five/jin-lin-grief.jpg')}
       alt="林秀含泪看着女儿的旧照片和孟婆汤"
       fadeIn
       fadeOut
@@ -236,7 +237,7 @@ export default function JinEndingChapter() {
 
     {stage === 'guDrinkImage' && <EndingImageSequence
       key="jin-gu-drink"
-      src="./chapter-five/jin-gu-drink.png"
+      src={asset('./chapter-five/jin-gu-drink.png')}
       alt="顾沉端着孟婆汤，神情复杂"
       fadeIn
       fadeOut
@@ -247,7 +248,7 @@ export default function JinEndingChapter() {
     />}
 
     {showRitualScene && <SceneStill
-      src="./chapter-five/jin-ritual-items.png"
+      src={asset('./chapter-five/jin-ritual-items.png')}
       onLoad={stage === 'ritualSceneLoading'
         ? () => setStage('ritualSceneReveal')
         : undefined}
@@ -269,7 +270,7 @@ export default function JinEndingChapter() {
 
     {showLastImage && <EndingImageSequence
       key="jin-shadow"
-      src="./chapter-five/jin-shadow.png"
+      src={asset('./chapter-five/jin-shadow.png')}
       alt="屋内阴影逐渐吞没金万山"
       fadeIn
       holdDuration={0}
@@ -281,7 +282,7 @@ export default function JinEndingChapter() {
 
     {stage === 'shadowImageFadeOut' && <EndingImageSequence
       key="jin-shadow-final-out"
-      src="./chapter-five/jin-shadow.png"
+      src={asset('./chapter-five/jin-shadow.png')}
       alt=""
       startFadingOut
       onComplete={() => setStage('ending')}

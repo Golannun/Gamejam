@@ -1,10 +1,11 @@
+import { asset } from './assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
 import './jin.css';
 
 type SceneId = 'home' | 'cave' | 'bridge';
-type Speaker = 'mengpo' | 'jin' | 'evil';
+type Speaker = 'mengpo' | 'jin' | 'evil' | 'narrator';
 type Line = { speaker: Speaker; text: string };
 type Clue = { id: string; name: string; description: string };
 type Prop = { id: string; label: string; kind: string; x: number; y: number; clue?: Clue; lines: Line[] };
@@ -12,6 +13,11 @@ type Tile = { x: number; y: number };
 const GRID_COLUMNS = 20;
 const GRID_ROWS = 12;
 const WALK_BOUNDS = { minX: 1, maxX: 18, minY: 3, maxY: 11 };
+const LIN_MEMORY_VIEW_WIDTH = 1280;
+const LIN_MEMORY_PLAYER_SPEED = 225;
+const WALK_SPEED = GRID_COLUMNS * LIN_MEMORY_PLAYER_SPEED / LIN_MEMORY_VIEW_WIDTH;
+const PROP_BLOCK_DISTANCE = .62;
+const INTERACT_DISTANCE = 1.1;
 type Facing = 'left' | 'right' | 'up' | 'down';
 const art = './chapter-three';
 const propArt: Record<string, string> = {
@@ -47,20 +53,20 @@ const roomArt = [
   { name: 'foreground-coins-right', x: 91, y: 88, width: 9 },
 ];
 
-const cast: Record<Speaker, { name: string; role: string; portrait: string }> = {
+const cast: Record<Speaker, { name: string; role: string; portrait?: string }> = {
   mengpo: { name: '小孟婆', role: '新任引渡人', portrait: 'mengpo' },
   jin: { name: '金万山', role: '记忆中的商人', portrait: 'jin' },
   evil: { name: '邪神', role: '契约之主', portrait: 'evil' },
+  narrator: { name: '旁白', role: '' },
 };
 
 const arrivalLines: Line[] = [
-  { speaker: 'mengpo', text: '金万山年轻的时候……就是住在这样的地方吗？比我想的还要简陋。' },
-  { speaker: 'mengpo', text: '屋顶漏雨，灶台也是冷的。他当时一定很想改变自己的处境吧。' },
-];
-const jinLeavesLines: Line[] = [
-  { speaker: 'jin', text: '我受够这样的日子了。做再多苦工，也只够勉强填饱肚子。' },
-  { speaker: 'jin', text: '那本书说得是真的吗？只要照着仪式做，就能得到我想要的一切……' },
-  { speaker: 'jin', text: '去后山的山洞看看。无论如何，我都要试一试。' },
+  { speaker: 'mengpo', text: '这里就是金万山年轻的时候住的地方吗？' },
+  { speaker: 'mengpo', text: '奇怪，屋子明明很宽敞，房间里却几乎没有家具。' },
+  { speaker: 'mengpo', text: '都入夜了，这么黑却连一根蜡烛都没点。' },
+  { speaker: 'jin', text: '去死，让我活不了的都去死！' },
+  { speaker: 'narrator', text: '金万山本就陈旧的衣衫破布条一样挂在身上，额角被钝器击伤的地方还在汩汩流血。' },
+  { speaker: 'narrator', text: '他手中死死抓着一本书向后山踉跄地走，口中边咒骂边笑，却已经泪流满面。' },
 ];
 const caveArrivalLines: Line[] = [
   { speaker: 'mengpo', text: '洞里残留着香灰，还有一股散不去的腥甜气味。这里就是他第一次举行仪式的地方。' },
@@ -127,16 +133,34 @@ const props: Record<'home' | 'cave', Prop[]> = {
 };
 const clueById: Record<string, Clue> = Object.fromEntries(Object.values(props).flatMap((scene) => scene.flatMap((prop) => prop.clue ? [[prop.clue.id, prop.clue]] : [])));
 
-export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () => void; onMemoryComplete: () => void }) {
+export default function JinChapter({
+  onExit,
+  onMemoryComplete,
+  homeMusicSrc,
+  caveMusicSrc,
+  musicEnabled = true,
+  bgmVolume = .45,
+  sceneRevealComplete = true,
+}: {
+  onExit: () => void;
+  onMemoryComplete: () => void;
+  homeMusicSrc: string;
+  caveMusicSrc: string;
+  musicEnabled?: boolean;
+  bgmVolume?: number;
+  sceneRevealComplete?: boolean;
+}) {
   const [scene, setScene] = useState<SceneId>('home');
-  const [position, setPosition] = useState<Tile>({ x: 16, y: 8 });
   const [facing, setFacing] = useState<Facing>('left');
   const [walkFrame, setWalkFrame] = useState<number | null>(null);
-  const nextWalkFrame = useRef(0);
-  const stopWalkTimer = useRef<number | null>(null);
+  const playerRef = useRef<HTMLDivElement>(null);
+  const positionRef = useRef<Tile>({ x: 16, y: 8 });
+  const pressedKeys = useRef(new Set<string>());
   const [jinPosition, setJinPosition] = useState<Tile>({ x: 17, y: 7 });
   const [jinVisible, setJinVisible] = useState(true);
   const [introActive, setIntroActive] = useState(true);
+  const introStarted = useRef(false);
+  const [openingLineFade, setOpeningLineFade] = useState(false);
   const [inventory, setInventory] = useState<string[]>([]);
   const [examined, setExamined] = useState<string[]>([]);
   const [dialogue, setDialogue] = useState<Line[] | null>(null);
@@ -148,20 +172,30 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
   const [nearProp, setNearProp] = useState<Prop | null>(null);
   const finishAction = useRef<(() => void) | null>(null);
   const nearby = useRef<Prop | null>(null);
-  const movementLock = useRef(false);
-  const heldKey = useRef('');
-  const repeatTimer = useRef<number | null>(null);
   const locked = useRef(true);
-  const actionRef = useRef({ step: (_x: number, _y: number) => {}, inspect: (_prop: Prop) => {}, advance: () => {}, toggleInventory: () => {}, exit: () => {} });
+  const actionRef = useRef({ inspect: (_prop: Prop) => {}, advance: () => {}, toggleInventory: () => {}, exit: () => {} });
   const dialogueRef = useRef(dialogue);
+  const memoryBgmRef = useRef<HTMLAudioElement | null>(null);
   const currentProps = scene === 'bridge' ? [] : props[scene];
+  const sceneRef = useRef(scene);
+  const currentPropsRef = useRef(currentProps);
+  const facingRef = useRef(facing);
   const completed = examined.filter((id) => currentProps.some((prop) => prop.id === id)).length;
   const sceneDone = completed === currentProps.length;
   const gateOpen = scene === 'home' && sceneDone;
   const exitProp: Prop | null = scene === 'home' ? { id: 'home-exit', label: '山洞入口', kind: 'gate', x: 18, y: 8, lines: [] } : null;
+  const gateOpenRef = useRef(gateOpen);
+  const exitPropRef = useRef(exitProp);
 
   locked.current = Boolean(introActive || dialogue || inventoryOpen || bridgeFinished);
   dialogueRef.current = dialogue;
+  sceneRef.current = scene;
+  currentPropsRef.current = currentProps;
+  facingRef.current = facing;
+  gateOpenRef.current = gateOpen;
+  exitPropRef.current = exitProp;
+
+  const memoryMusicSrc = scene === 'home' ? homeMusicSrc : scene === 'cave' ? caveMusicSrc : null;
 
   const showDialogue = (lines: Line[], after?: () => void) => {
     finishAction.current = after ?? null;
@@ -171,8 +205,12 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
 
   const advanceDialogue = () => {
     if (!dialogueRef.current) return;
-    if (dialogueIndex < dialogueRef.current.length - 1) setDialogueIndex((index) => index + 1);
+    if (dialogueIndex < dialogueRef.current.length - 1) {
+      setOpeningLineFade(false);
+      setDialogueIndex((index) => index + 1);
+    }
     else {
+      setOpeningLineFade(false);
       setDialogue(null);
       const after = finishAction.current;
       finishAction.current = null;
@@ -186,8 +224,12 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
       if (!gateOpen) return;
       nearby.current = null;
       setNearProp(null);
+      sceneRef.current = 'cave';
+      currentPropsRef.current = props.cave;
+      gateOpenRef.current = false;
+      exitPropRef.current = null;
       setScene('cave');
-      setPosition({ x: 2, y: 8 });
+      positionRef.current = { x: 2, y: 8 };
       showDialogue(caveArrivalLines);
       return;
     }
@@ -204,28 +246,6 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
     });
   };
 
-  const step = (dx: number, dy: number) => {
-    if (locked.current || movementLock.current || scene === 'bridge') return;
-    const next = {
-      x: Math.max(WALK_BOUNDS.minX, Math.min(WALK_BOUNDS.maxX, position.x + dx)),
-      y: Math.max(WALK_BOUNDS.minY, Math.min(WALK_BOUNDS.maxY, position.y + dy)),
-    };
-    if (next.x === position.x && next.y === position.y) return;
-    if (props[scene].some((prop) => prop.x === next.x && prop.y === next.y)) return;
-    if (exitProp && next.x === exitProp.x && next.y === exitProp.y) {
-      if (gateOpen) inspect(exitProp);
-      return;
-    }
-    movementLock.current = true;
-    setFacing(dx < 0 ? 'left' : dx > 0 ? 'right' : dy < 0 ? 'up' : 'down');
-    setWalkFrame(nextWalkFrame.current);
-    nextWalkFrame.current = (nextWalkFrame.current + 1) % 4;
-    if (stopWalkTimer.current !== null) window.clearTimeout(stopWalkTimer.current);
-    stopWalkTimer.current = window.setTimeout(() => setWalkFrame(null), 220);
-    setPosition(next);
-    window.setTimeout(() => { movementLock.current = false; }, 185);
-  };
-
   const toggleInventory = () => { if (scene !== 'bridge' && !dialogueRef.current && !bridgeFinished) setInventoryOpen((open) => !open); };
   const chooseDeparture = (leave: boolean) => {
     setLeaveOptions(false);
@@ -236,55 +256,45 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
   const chooseResponse = (points: 1 | 2) => {
     showDialogue(responseLines[points], () => setBridgeFinished(true));
   };
-  const stopMoveRepeat = (key?: string) => {
-    if (key && heldKey.current !== key) return;
-    heldKey.current = '';
-    if (repeatTimer.current !== null) {
-      window.clearTimeout(repeatTimer.current);
-      window.clearInterval(repeatTimer.current);
-      repeatTimer.current = null;
-    }
-  };
-  const startMoveRepeat = (key: string, dx: number, dy: number) => {
-    stopMoveRepeat();
-    heldKey.current = key;
-    actionRef.current.step(dx, dy);
-    repeatTimer.current = window.setTimeout(() => {
-      actionRef.current.step(dx, dy);
-      repeatTimer.current = window.setInterval(() => actionRef.current.step(dx, dy), 195);
-    }, 250);
-  };
-
-  actionRef.current = { step, inspect, advance: advanceDialogue, toggleInventory, exit: onExit };
+  actionRef.current = { inspect, advance: advanceDialogue, toggleInventory, exit: onExit };
 
   useEffect(() => {
-    const timers: number[] = [];
-    const later = (callback: () => void, delay: number) => { timers.push(window.setTimeout(callback, delay)); };
-    later(() => { setWalkFrame(0); setPosition({ x: 15, y: 8 }); }, 480);
-    later(() => { setWalkFrame(2); setPosition({ x: 14, y: 8 }); }, 720);
-    later(() => setWalkFrame(null), 850);
-    later(() => showDialogue(arrivalLines, () => showDialogue(jinLeavesLines, () => {
-      later(() => setJinPosition({ x: 18, y: 8 }), 240);
-      later(() => setJinVisible(false), 630);
-      later(() => setIntroActive(false), 670);
-    })), 980);
-      return () => {
-        timers.forEach(window.clearTimeout);
-        if (stopWalkTimer.current !== null) window.clearTimeout(stopWalkTimer.current);
-      };
-  }, []);
+    if (!sceneRevealComplete || introStarted.current) return;
+    introStarted.current = true;
+    setOpeningLineFade(true);
+    showDialogue(arrivalLines, () => {
+      setJinPosition({ x: 18, y: 8 });
+      window.setTimeout(() => setJinVisible(false), 220);
+      window.setTimeout(() => setIntroActive(false), 430);
+    });
+  }, [sceneRevealComplete]);
+
+  useEffect(() => {
+    const audio = memoryBgmRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.currentTime = 0;
+    if (!memoryMusicSrc || !musicEnabled) return;
+
+    audio.src = memoryMusicSrc;
+    audio.volume = Math.min(1, Math.max(0, bgmVolume));
+    audio.load();
+    const start = () => {
+      audio.play().catch((error) => console.warn('[Jin memory BGM] playback failed', error));
+    };
+    start();
+    window.addEventListener('pointerdown', start, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', start);
+      audio.pause();
+    };
+  }, [bgmVolume, memoryMusicSrc, musicEnabled]);
 
   useEffect(() => {
     const keyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
-      const direction: Record<string, Tile> = {
-        arrowleft: { x: -1, y: 0 }, a: { x: -1, y: 0 },
-        arrowright: { x: 1, y: 0 }, d: { x: 1, y: 0 },
-        arrowup: { x: 0, y: -1 }, w: { x: 0, y: -1 },
-        arrowdown: { x: 0, y: 1 }, s: { x: 0, y: 1 },
-      };
-      const move = direction[key];
-      if (move) { event.preventDefault(); if (!event.repeat) startMoveRepeat(key, move.x, move.y); }
+      const moveKeys = new Set(['arrowleft', 'a', 'arrowright', 'd', 'arrowup', 'w', 'arrowdown', 's']);
+      if (moveKeys.has(key)) { event.preventDefault(); pressedKeys.current.add(key); }
       else if (!event.repeat && (key === 'f' || key === ' ')) {
         if (dialogueRef.current) actionRef.current.advance();
         else if (!locked.current && nearby.current) actionRef.current.inspect(nearby.current);
@@ -294,8 +304,8 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
         else if (!dialogueRef.current && !bridgeFinished) actionRef.current.exit();
       }
     };
-    const keyUp = (event: KeyboardEvent) => stopMoveRepeat(event.key.toLowerCase());
-    const blur = () => stopMoveRepeat();
+    const keyUp = (event: KeyboardEvent) => pressedKeys.current.delete(event.key.toLowerCase());
+    const blur = () => pressedKeys.current.clear();
     window.addEventListener('keydown', keyDown);
     window.addEventListener('keyup', keyUp);
     window.addEventListener('blur', blur);
@@ -303,39 +313,123 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
       window.removeEventListener('keydown', keyDown);
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
-      stopMoveRepeat();
+      pressedKeys.current.clear();
     };
   }, [inventoryOpen, bridgeFinished]);
 
   useEffect(() => {
-    const nearbyProp = [...currentProps, ...(gateOpen && exitProp ? [exitProp] : [])]
-      .map((prop) => ({ prop, distance: Math.abs(prop.x - position.x) + Math.abs(prop.y - position.y) }))
-      .filter((entry) => entry.distance <= 1)
-      .sort((a, b) => a.distance - b.distance)[0]?.prop ?? null;
-    nearby.current = nearbyProp;
-    setNearProp(nearbyProp);
-  }, [position, scene, gateOpen]);
+    let frame = 0;
+    let previousTime = 0;
+    let lastWalkFrame = -1;
+    let wasWalking = false;
+
+    const isBlocked = (x: number, y: number) => currentPropsRef.current.some((prop) => (
+      Math.abs(prop.x - x) < PROP_BLOCK_DISTANCE && Math.abs(prop.y - y) < PROP_BLOCK_DISTANCE
+    ));
+
+    const animate = (time: number) => {
+      const elapsed = previousTime === 0 ? 0 : Math.min(48, time - previousTime);
+      previousTime = time;
+      const player = playerRef.current;
+
+      if (player) {
+        const keys = pressedKeys.current;
+        let dx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
+        let dy = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
+        const canMove = !locked.current && sceneRef.current !== 'bridge';
+
+        if (!canMove) dx = 0;
+        if (!canMove) dy = 0;
+        if (dx !== 0 || dy !== 0) {
+          const length = Math.hypot(dx, dy);
+          dx /= length;
+          dy /= length;
+          const step = WALK_SPEED * elapsed / 1000;
+          const nextX = Math.max(WALK_BOUNDS.minX, Math.min(WALK_BOUNDS.maxX, positionRef.current.x + dx * step));
+          const nextY = Math.max(WALK_BOUNDS.minY, Math.min(WALK_BOUNDS.maxY, positionRef.current.y + dy * step));
+
+          if (!isBlocked(nextX, positionRef.current.y)) positionRef.current.x = nextX;
+          if (!isBlocked(positionRef.current.x, nextY)) positionRef.current.y = nextY;
+
+          const nextFacing: Facing = Math.abs(dx) >= Math.abs(dy)
+            ? dx < 0 ? 'left' : 'right'
+            : dy < 0 ? 'up' : 'down';
+          if (facingRef.current !== nextFacing) {
+            facingRef.current = nextFacing;
+            setFacing(nextFacing);
+          }
+        }
+
+        const walking = dx !== 0 || dy !== 0;
+        if (walking) {
+          const nextWalkFrame = Math.floor(time / 95) % 4;
+          if (nextWalkFrame !== lastWalkFrame) {
+            lastWalkFrame = nextWalkFrame;
+            setWalkFrame(nextWalkFrame);
+          }
+        } else if (wasWalking) {
+          setWalkFrame(null);
+        }
+        wasWalking = walking;
+
+        const { x, y } = positionRef.current;
+        player.style.left = `${(x + .5) * 100 / GRID_COLUMNS}%`;
+        player.style.top = `${(y + .5) * 100 / GRID_ROWS}%`;
+        player.classList.toggle('walking', walking);
+
+        const gate = exitPropRef.current;
+        if (
+          sceneRef.current === 'home'
+          && gateOpenRef.current
+          && gate
+          && x > gate.x - .45
+          && Math.abs(y - gate.y) < .35
+        ) {
+          pressedKeys.current.clear();
+          actionRef.current.inspect(gate);
+        }
+
+        const nearbyProp = [
+          ...currentPropsRef.current,
+          ...(gateOpenRef.current && gate ? [gate] : []),
+        ]
+          .map((prop) => ({ prop, distance: Math.abs(prop.x - x) + Math.abs(prop.y - y) }))
+          .filter((entry) => entry.distance <= INTERACT_DISTANCE)
+          .sort((left, right) => left.distance - right.distance)[0]?.prop ?? null;
+        if (nearby.current?.id !== nearbyProp?.id) {
+          nearby.current = nearbyProp;
+          setNearProp(nearbyProp);
+        }
+      }
+
+      frame = requestAnimationFrame(animate);
+    };
+
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const tileStyle = (tile: Tile) => ({ left: `${(tile.x + 0.5) * 100 / GRID_COLUMNS}%`, top: `${(tile.y + 0.5) * 100 / GRID_ROWS}%` });
   const sceneName = scene === 'home' ? '金万山的旧居' : scene === 'cave' ? '山洞祭坛' : '奈何桥 · 记忆之后';
   const activeLine = dialogue?.[dialogueIndex];
 
   return <section className="jin-game">
+    <audio ref={memoryBgmRef} loop preload="auto" hidden aria-hidden="true"/>
     <div className="jin-frame">
       {scene !== 'bridge' ? <>
         <div className={`jin-map jin-map-${scene}`} aria-label={`${sceneName}固定格子地图`}>
           {scene === 'home' ? roomArt.map(({ name, x, y, width }) => (
-            <img className={`jin-scenery ${name.startsWith('foreground-') || name === 'folding-screen' ? 'jin-foreground' : ''}`} key={name} src={`${art}/room/${name}.png`} style={{ left: `${x}%`, top: `${y}%`, width: `${width}%` }} alt="" draggable={false}/>
-          )) : <img className="jin-scenery cave-scatter" src={`${art}/cave/paper-and-coins.png`} alt="" draggable={false}/>}
+            <img className={`jin-scenery ${name.startsWith('foreground-') || name === 'folding-screen' ? 'jin-foreground' : ''}`} key={name} src={asset(`${art}/room/${name}.png`)} style={{ left: `${x}%`, top: `${y}%`, width: `${width}%` }} alt="" draggable={false}/>
+          )) : <img className="jin-scenery cave-scatter" src={asset(`${art}/cave/paper-and-coins.png`)} alt="" draggable={false}/>}
           {currentProps.map((prop) => <button className={`jin-prop prop-${prop.kind} ${examined.includes(prop.id) ? 'prop-examined' : ''} ${nearProp?.id === prop.id ? 'prop-nearby' : ''}`} style={tileStyle(prop)} key={prop.id} onClick={() => actionRef.current.inspect(prop)} aria-label={`调查${prop.label}`}>
-            {prop.kind === 'ledger' && <img className="jin-prop-surface" src={`${art}/room/small-cabinet.png`} alt="" draggable={false}/>}
-            <img className="jin-prop-art" src={`${art}/${propArt[prop.kind]}.png`} alt="" draggable={false}/>
-            {!examined.includes(prop.id) && <img className="jin-marker" src={`${art}/ui/investigate-marker.png`} alt=""/>}
+            {prop.kind === 'ledger' && <img className="jin-prop-surface" src={asset(`${art}/room/small-cabinet.png`)} alt="" draggable={false}/>}
+            <img className="jin-prop-art" src={asset(`${art}/${propArt[prop.kind]}.png`)} alt="" draggable={false}/>
+            {!examined.includes(prop.id) && <img className="jin-marker" src={asset(`${art}/ui/investigate-marker.png`)} alt=""/>}
             <span>{prop.label}</span>
           </button>)}
-          {exitProp && <button className={`jin-prop prop-gate ${nearProp?.id === exitProp.id ? 'prop-nearby' : ''}`} style={tileStyle(exitProp)} onClick={() => actionRef.current.inspect(exitProp)} aria-label={exitProp.label}><img className="jin-prop-art" src={`${art}/${propArt.gate}.png`} alt="" draggable={false}/><span>{exitProp.label}</span></button>}
-          {scene === 'home' && jinVisible && <div className={`jin-actor jin-young ${jinPosition.x !== 17 ? 'jin-leaving' : ''}`} style={tileStyle(jinPosition)}><img src="./art-test/jin-standing.png" alt="" draggable={false}/></div>}
-          <div className="jin-actor jin-player" style={tileStyle(position)} aria-label="小孟婆">
+          {exitProp && <button className={`jin-prop prop-gate ${nearProp?.id === exitProp.id ? 'prop-nearby' : ''}`} style={tileStyle(exitProp)} onClick={() => actionRef.current.inspect(exitProp)} aria-label={exitProp.label}><img className="jin-prop-art" src={asset(`${art}/${propArt.gate}.png`)} alt="" draggable={false}/><span>{exitProp.label}</span></button>}
+          {scene === 'home' && jinVisible && <div className={`jin-actor jin-young ${jinPosition.x !== 17 ? 'jin-leaving' : ''}`} style={tileStyle(jinPosition)}><img src={asset('./art-test/jin-standing.png')} alt="" draggable={false}/></div>}
+          <div className={`jin-actor jin-player${walkFrame !== null ? ' walking' : ''}`} ref={playerRef} style={tileStyle(positionRef.current)} aria-label="小孟婆">
             <div className="jin-player-art" style={{
               backgroundImage: `url('${art}/mengpo/${facing}-${walkFrame === null ? 'idle' : 'walk'}.png')`,
               backgroundSize: walkFrame === null ? '100% 100%' : '400% 100%',
@@ -348,12 +442,12 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
         <div className="bridge-memory" aria-label="第一章奈何桥场景">
           <div className="bridge-upper" style={{ height: '74%' }}/><div className="bridge-lower" style={{ top: '74%' }}/>
           <div className="bridge-person bridge-mengpo"><i/></div>
-          <div className="bridge-person bridge-jin"><img src="./art-test/jin-standing.png" alt="" draggable={false}/></div>
+          <div className="bridge-person bridge-jin"><img src={asset('./art-test/jin-standing.png')} alt="" draggable={false}/></div>
           <div className="bridge-caption">金万山的记忆已经结束</div>
         </div>
         <header className="bridge-memory-header"><span>奈何桥 · 第一章</span></header>
         {!activeLine && !bridgeFinished && <section className="bridge-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你会如何回应金万山？</h2><button onClick={() => chooseResponse(1)}><b>质问他</b><span>你明明知道会伤害无辜的人，却还是一次次献祭。</span></button><button onClick={() => chooseResponse(2)}><b>理解他的恐惧</b><span>你害怕契约惩罚，我能理解；但不能把别人的性命交出去。</span></button></section>}
-        {bridgeFinished && <section className="bridge-finished"><small>金万山 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
+        {bridgeFinished && <section className="bridge-finished"><small>金万山的过往 · 完成</small><h2>这段记忆暂告一段落</h2><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
       </>}
 
       <TaskGuide variant="chapter-one" ready={!introActive && !activeLine} eyebrow="调查线索"
@@ -367,9 +461,9 @@ export default function JinChapter({ onExit, onMemoryComplete }: { onExit: () =>
 
       {activeLine && <>
         <DialogueAdvanceLayer onAdvance={advanceDialogue}/>
-        <div className={`vn-dialogue voice-${activeLine.speaker} jin-vn`}>
-          <img className="vn-bust" src={`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`} alt="" draggable={false}/>
-          <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">金万山 · 记忆调查</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small></div><p className="vn-text">{activeLine.text}</p></div>
+        <div key={`jin-line-${dialogueIndex}`} className={`vn-dialogue voice-${activeLine.speaker}${activeLine.speaker === 'narrator' ? ' is-narrator' : ''} jin-vn${openingLineFade ? ' is-opening-line' : ''}`}>
+          {cast[activeLine.speaker].portrait && <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>}
+          <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">金万山的过往</span><strong>{cast[activeLine.speaker].name}</strong>{cast[activeLine.speaker].role && <small>{cast[activeLine.speaker].role}</small>}</div><p className="vn-text">{activeLine.text}</p></div>
         </div>
       </>}
 

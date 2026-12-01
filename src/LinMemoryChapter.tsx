@@ -1,3 +1,4 @@
+import { asset } from './assetUrls';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
@@ -382,7 +383,7 @@ export default function LinMemoryChapter({
         <div className="lin-memory-zone lin-zone-office" style={{ left: SCENE_THREE_START, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
           {(Object.entries(clueMeta) as Array<[ClueId, Clue]>).map(([id, clue]) => <button key={id} className={`lin-clue lin-clue-${clue.kind} ${investigated.includes(id) ? 'clue-done' : ''}`} style={{ left: clue.x - SCENE_THREE_START }} onClick={() => interactRef.current(id)} aria-label={`调查${clue.label}`}>
-            <img src={`./lin-memory/archive-${id}.png`} alt="" draggable={false}/>
+            <img src={asset(`./lin-memory/archive-${id}.png`)} alt="" draggable={false}/>
             <i>{investigated.includes(id) ? '✓' : '?'}</i><b>{clue.label}</b>
           </button>)}
         </div>
@@ -395,14 +396,14 @@ export default function LinMemoryChapter({
           <div className={`lin-scene-fade lin-scene-fade-${scene}`} key={scene} style={{ left: boundary - 180 }} aria-hidden="true"/>
         ))}
         {[SCENE_WIDTH, SCENE_TWO_START, SCENE_TWO_START + SCENE_WIDTH, SCENE_THREE_START].map((boundary, index) => (
-          <img className={`lin-paper-tear ${index % 2 ? 'lin-paper-tear-reversed' : ''}`} key={boundary} src="./lin-memory/paper-tear.png" style={{ left: boundary }} alt="" draggable={false}/>
+          <img className={`lin-paper-tear ${index % 2 ? 'lin-paper-tear-reversed' : ''}`} key={boundary} src={asset('./lin-memory/paper-tear.png')} style={{ left: boundary }} alt="" draggable={false}/>
         ))}
       </div>
       </> : <div className="bridge-memory" aria-label="第一章奈何桥场景">
-        <img className="bridge-upper lin-bridge-background lin-bridge-upper" src="./art-test/bridge-upper.jpg" alt="" draggable={false}/>
-        <img className="bridge-lower lin-bridge-background lin-bridge-lower" src="./art-test/bridge-lower.jpg" alt="" draggable={false}/>
+        <img className="bridge-upper lin-bridge-background lin-bridge-upper" src={asset('./art-test/bridge-upper.jpg')} alt="" draggable={false}/>
+        <img className="bridge-lower lin-bridge-background lin-bridge-lower" src={asset('./art-test/bridge-lower.jpg')} alt="" draggable={false}/>
         <div className="bridge-person bridge-mengpo"><i/></div>
-        <div className="bridge-person bridge-lin"><img src="./art-test/lin-standing.png" alt="" draggable={false}/></div>
+        <div className="bridge-person bridge-lin"><img src={asset('./art-test/lin-standing.png')} alt="" draggable={false}/></div>
         <div className="bridge-caption">林秀的记忆 · 奈何桥</div>
       </div>}
     </div>
@@ -422,8 +423,8 @@ export default function LinMemoryChapter({
       <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning} hint={transitioning ? '回忆中……' : '点击继续'}/>
       <div className={`vn-dialogue voice-${activeLine.speaker}`}>
         {cast[activeLine.speaker].portrait
-          ? <img className="vn-bust" src={`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`} alt="" draggable={false}/>
-          : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={`./lin-memory/${npcPortrait}-portrait.png`} alt="" draggable={false}/>}
+          ? <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>
+          : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${npcPortrait}-portrait.png`)} alt="" draggable={false}/>}
         <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' || dialogueKind === 'response' || dialogueKind === 'bridgeArrival' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small></div><p className="vn-text">{activeLine.text}</p></div>
       </div>
     </>}
@@ -435,6 +436,6 @@ export default function LinMemoryChapter({
 
 function BlockActor({ name, role, left, walking = false, transitionDuration, flip = false }: { name: string; role: 'lin' | 'passerby' | 'neighbor' | 'staff' | 'host'; left: number; walking?: boolean; transitionDuration?: number; flip?: boolean }) {
   return <div className={`memory-actor actor-${role} ${walking ? 'actor-walking' : ''}`} style={{ left, transitionDuration: transitionDuration === undefined ? undefined : `${transitionDuration}ms`, transitionTimingFunction: transitionDuration === undefined ? undefined : 'linear' }} aria-label={name}>
-    <img className={`lin-memory-sprite${flip ? ' lin-sprite-flipped' : ''}`} src={`./lin-memory/${role === 'lin' ? 'lin-side' : role}-standing.png`} alt="" draggable={false}/>
+    <img className={`lin-memory-sprite${flip ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${role === 'lin' ? 'lin-side' : role}-standing.png`)} alt="" draggable={false}/>
   </div>;
 }

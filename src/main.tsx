@@ -1,3 +1,4 @@
+import { asset, assetCssImage, initializeAssetUrls, isRemoteAssets } from './assetUrls';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import JinChapter from './JinChapter';
@@ -38,6 +39,7 @@ const checkpointKey = 'wangchuan.lastChapter';
 type GhostId = 'lin' | 'jin' | 'gu';
 type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'memoryCorridor' | 'linMemory' | 'guMemory' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
 type Config = {
+  _asset_urls?: Record<string, string>;
   ui_background?: { value: string };
   ui_panel?: { value: string };
   ui_accent?: { value: string };
@@ -56,6 +58,8 @@ type Config = {
   bgm_chapter_two?: { value: string };
   bgm_chapter_four?: { value: string };
   bgm_lin_memory?: { value: string };
+  bgm_jin_memory_home?: { value: string };
+  bgm_jin_memory_cave?: { value: string };
   image_diary_backdrop?: { value: string };
   image_ui_dialogue?: { value: string };
   image_ui_option?: { value: string };
@@ -111,7 +115,7 @@ function preloadImage(src: string) {
 }
 
 function preloadFirstChapter() {
-  const sources = new Set(firstChapterVisualSources);
+  const sources = new Set(firstChapterVisualSources.map(asset));
   return Promise.all([...sources].map(preloadImage));
 }
 
@@ -465,7 +469,7 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
           <div className="bridge-lower" />
         </>}
         {people.filter((entry) => memoryTarget === 'chapterFour' || (memoryTarget ? entry.id === memoryTarget || entry.id === (memoryTarget === 'jin' ? 'lin' : 'jin') : !onlyPerson || entry.id === onlyPerson)).map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
-          <img className="ghost-sprite" src={`./art-test/${entry.id}-standing.png`} alt="" draggable={false}/>
+          <img className="ghost-sprite" src={asset(`./art-test/${entry.id}-standing.png`)} alt="" draggable={false}/>
           {entry.id === memoryTarget && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter" onClick={() => onTalk(entry.id)}>F · 进入{entry.name}的记忆</button>}
         </div>)}
         {memoryTarget === 'chapterFour' && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter memory-corridor-judgment" style={{ left: judgmentEntranceX }} onClick={onJudgment}>F · 开始审判</button>}
@@ -491,7 +495,7 @@ function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', narratorE
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance}/>
     <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${!showPortrait ? ' is-no-portrait' : ''}${openingFade ? ' is-opening-line' : ''}`}>
-    {showPortrait && !isNarrator && voice.portrait && <img className="vn-bust" src={`./art-test/${voice.portrait}-portrait.png`} alt="" draggable={false}/>}
+    {showPortrait && !isNarrator && voice.portrait && <img className="vn-bust" src={asset(`./art-test/${voice.portrait}-portrait.png`)} alt="" draggable={false}/>}
     <div className="vn-box">
       <div className="vn-nameplate"><span className="eyebrow">{isNarrator ? narratorEyebrow : eyebrow}</span><strong>{voice.name}</strong>{!isNarrator && (!isGhost || showCharacterRoles) && <small>{voice.role}</small>}</div>
       <p className={`vn-text${textDensity}`}>{line.text}</p>
@@ -515,8 +519,8 @@ function InterviewQuestionPanel({ personId, onSelect }: { personId: GhostId; onS
   </section>;
 }
 
-function App() {
-  const [config, setConfig] = useState<Config>({});
+function App({ initialConfig }: { initialConfig: Config }) {
+  const [config] = useState<Config>(initialConfig);
   const [phase, setPhase] = useState<Phase>('menu');
   const [menuPanel, setMenuPanel] = useState<'title' | 'chapters' | 'exit'>('title');
   const [lastChapter, setLastChapter] = useState<ChapterEntry | null>(() => {
@@ -561,12 +565,16 @@ function App() {
     }, 2700);
     return () => window.clearTimeout(timer);
   }, [phase]);
-  const menuBgmSrc = config.bgm_main?.value ?? './audio/main-menu-loop.mp3';
-  const chapterOneBgmSrc = config.bgm_chapter_one?.value ?? './audio/wangchuan-chapter-one.mp3';
-  const chapterTwoBgmSrc = config.bgm_chapter_two?.value ?? './audio/wangchuan-variation-chapter-two.mp3';
-  const chapterFourBgmSrc = config.bgm_chapter_four?.value ?? './audio/wangchuan-chapter-four.mp3';
-  const linMemoryBgmSrc = config.bgm_lin_memory?.value ?? './audio/lin-memory-loop.mp3';
-  const chapterEndingBackdropSrc = config.image_diary_backdrop?.value || defaultChapterEndingBackdrop;
+  const menuBgmSrc = asset(config.bgm_main?.value ?? './audio/main-menu-loop.mp3');
+  const chapterOneBgmSrc = asset(config.bgm_chapter_one?.value ?? './audio/wangchuan-chapter-one.mp3');
+  const chapterTwoBgmSrc = asset(config.bgm_chapter_two?.value ?? './audio/wangchuan-variation-chapter-two.mp3');
+  const chapterFourBgmSrc = asset(config.bgm_chapter_four?.value ?? './audio/wangchuan-chapter-four.mp3');
+  const linMemoryBgmSrc = asset(config.bgm_lin_memory?.value ?? './audio/lin-memory-loop.mp3');
+  const chapterEndingBackdropSrc = isRemoteAssets
+    ? asset(config.image_diary_backdrop?.value || './assets/chapter-one/diary-backdrop.webp')
+    : defaultChapterEndingBackdrop;
+  const jinMemoryHomeBgmSrc = asset(config.bgm_jin_memory_home?.value ?? './audio/jin-memory-home.mp3');
+  const jinMemoryCaveBgmSrc = asset(config.bgm_jin_memory_cave?.value ?? './audio/jin-memory-cave.mp3');
 
   useEffect(() => {
     void preloadFirstChapter().catch((error) => {
@@ -582,12 +590,9 @@ function App() {
   }, [phase]);
 
   useEffect(() => {
-    fetch('./config.json').then((response) => response.json()).then((loaded: Config) => {
-      setConfig(loaded);
-      const saved = localStorage.getItem('wangchuan.moveSpeed');
-      setSpeed(saved ? Number(saved) : loaded.move_speed?.value ?? 230);
-    }).catch(() => undefined);
-  }, []);
+    const saved = localStorage.getItem('wangchuan.moveSpeed');
+    setSpeed(saved ? Number(saved) : initialConfig.move_speed?.value ?? 230);
+  }, [initialConfig]);
 
   useEffect(() => {
     const audio = menuBgmRef.current;
@@ -714,8 +719,8 @@ function App() {
     '--accent': config.ui_accent?.value ?? '#e3b86f',
     '--ink': config.ui_text?.value ?? '#f3eee5',
     '--diary-backdrop-image': `url("${chapterEndingBackdropSrc}")`,
-    '--dialogue-ui-image': `url("${config.image_ui_dialogue?.value ?? defaultDialogueUi}")`,
-    '--option-ui-image': `url("${config.image_ui_option?.value ?? defaultOptionUi}")`,
+    '--dialogue-ui-image': assetCssImage(config.image_ui_dialogue?.value ?? defaultDialogueUi),
+    '--option-ui-image': assetCssImage(config.image_ui_option?.value ?? defaultOptionUi),
   } as React.CSSProperties;
   const currentPerson = people.find((person) => person.id === speaker);
   const dialogueLines = currentPerson?.dialogue ?? [];
@@ -769,6 +774,10 @@ function App() {
         if (audio.readyState === 0) audio.load();
         void audio.play().catch((error) => console.warn('[BGM] chapter four playback failed', error));
       }
+    }
+    if (entry === 'jinChapter') {
+      setFadeTarget('jinChapter');
+      setSceneFade('in');
     }
     setPhase(entry);
   };
@@ -1083,7 +1092,15 @@ function App() {
       <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={0} blocked={memoryCorridorDialogue || sceneFade !== 'idle'} npcsSpread chapterTwo memoryTarget={memoryTarget} availablePeople={memoryTarget === 'chapterFour' ? [] : [memoryTarget]} onTalk={continueFromMemoryCorridor} onJudgment={continueFromMemoryCorridor}/>
       {memoryCorridorDialogue && sceneFade === 'idle' && <VisualNovelDialogue eyebrow="引魂廊" openingFade line={{ speaker: 'mengpo', text: memoryCorridorLines[memoryTarget] }} onAdvance={() => setMemoryCorridorDialogue(false)}/>}
     </section>}
-    {phase === 'jinChapter' && <JinChapter onExit={() => setPhase('menu')} onMemoryComplete={() => returnFromMemory('gu')}/>}
+    {phase === 'jinChapter' && <JinChapter
+      onExit={() => setPhase('menu')}
+      onMemoryComplete={() => returnFromMemory('gu')}
+      homeMusicSrc={jinMemoryHomeBgmSrc}
+      caveMusicSrc={jinMemoryCaveBgmSrc}
+      musicEnabled={config.audio_music_enabled?.value ?? true}
+      bgmVolume={config.bgm_volume?.value ?? .45}
+      sceneRevealComplete={sceneFade === 'idle'}
+    />}
     {phase === 'linMemory' && <LinMemoryChapter
       onExit={() => setPhase('menu')}
       onMemoryComplete={() => returnFromMemory('jin')}
@@ -1102,4 +1119,17 @@ function App() {
   </main></ChapterSettingsContext.Provider>;
 }
 
-createRoot(document.getElementById('root')!).render(<App />);
+async function bootstrap() {
+  let initialConfig: Config = {};
+  try {
+    const response = await fetch('./config.json');
+    if (!response.ok) throw new Error(`config.json returned ${response.status}`);
+    initialConfig = await response.json() as Config;
+  } catch (error) {
+    console.warn('[config] failed to load runtime configuration', error);
+  }
+  initializeAssetUrls(initialConfig);
+  createRoot(document.getElementById('root')!).render(<App initialConfig={initialConfig} />);
+}
+
+void bootstrap();

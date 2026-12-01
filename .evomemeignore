@@ -2,9 +2,22 @@
 node_modules/
 
 # Local game assets, if added later
-assets/
+/assets/
+art-source/
+release/
+src/assets/
 public/audio/
 public/ui/
+public/art-test/
+public/chapter-two/
+public/chapter-three/
+public/chapter-four/
+public/chapter-five/
+public/dialogue-font/
+public/gu-memory/
+public/lin-memory/
+public/title-screen/
+.evomeme-cover.mjs
 
 # Keep dist/ in the submission scope
 

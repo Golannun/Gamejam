@@ -1,3 +1,4 @@
+import { asset } from '../../assetUrls';
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
@@ -88,7 +89,7 @@ function DialoguePanel({
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
     <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
-      {line.speaker !== 'narrator' && <img className="vn-bust" src={`./art-test/${line.speaker}-portrait.png`} alt="" draggable={false}/>}
+      {line.speaker !== 'narrator' && <img className="vn-bust" src={asset(`./art-test/${line.speaker}-portrait.png`)} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
           {showLocation && <span className="eyebrow">奈何桥头</span>}
@@ -170,7 +171,7 @@ export default function GuEndingChapter() {
     <div className="cfour-scene" aria-label="第四章奈何桥场景">
       <img
         className="cfour-scene-art"
-        src="./chapter-four/bridge-scene.png"
+        src={asset('./chapter-four/bridge-scene.png')}
         alt=""
         draggable={false}
         onLoad={() => setStage((current) => current === 'sceneLoading' ? 'sceneReveal' : current)}
@@ -182,7 +183,7 @@ export default function GuEndingChapter() {
           style={{ left: ghost.left }}
           key={ghost.id}
         >
-          <img className="ghost-sprite" src={`./art-test/${ghost.id}-standing.png`} alt="" draggable={false}/>
+          <img className="ghost-sprite" src={asset(`./art-test/${ghost.id}-standing.png`)} alt="" draggable={false}/>
         </div>)}
         <div className="world-player cfour-bridge-player" aria-label="站在桥头前的小孟婆">
           <i className="player-sprite"/>
@@ -214,7 +215,7 @@ export default function GuEndingChapter() {
 
     {stage === 'guImage' && <EndingImageSequence
       key="gu-ending-opening"
-      src="./chapter-five/gu-opening.png"
+      src={asset('./chapter-five/gu-opening.png')}
       alt="顾沉得知自己被选中保留记忆，神情复杂"
       fadeIn
       fadeOut
@@ -238,7 +239,7 @@ export default function GuEndingChapter() {
 
     {stage === 'linImage' && <EndingImageSequence
       key="gu-ending-lin-grief"
-      src="./chapter-five/jin-lin-grief.jpg"
+      src={asset('./chapter-five/jin-lin-grief.jpg')}
       alt="林秀含泪看着女儿的旧照片和孟婆汤"
       fadeIn
       fadeOut
@@ -262,7 +263,7 @@ export default function GuEndingChapter() {
 
     {stage === 'jinImage' && <EndingImageSequence
       key="gu-ending-jin-resist"
-      src="./chapter-five/jin-ending.png"
+      src={asset('./chapter-five/jin-ending.png')}
       alt="金万山伸手拒绝喝下孟婆汤"
       fadeIn
       fadeOut
@@ -273,7 +274,7 @@ export default function GuEndingChapter() {
     />}
 
     {showAfterlifeImage1 && <SceneStill
-      src="./chapter-five/gu-afterlife-office.png"
+      src={asset('./chapter-five/gu-afterlife-office.png')}
       onLoad={stage === 'afterlifeImage1Loading'
         ? () => setStage('afterlifeImage1Reveal')
         : undefined}
@@ -294,7 +295,7 @@ export default function GuEndingChapter() {
     />}
 
     {showAfterlifeImage2 && <SceneStill
-      src="./chapter-five/gu-afterlife-records.png"
+      src={asset('./chapter-five/gu-afterlife-records.png')}
       onLoad={stage === 'afterlifeImage2Loading'
         ? () => setStage('afterlifeImage2Reveal')
         : undefined}
@@ -315,7 +316,7 @@ export default function GuEndingChapter() {
     />}
 
     {showAfterlifeImage3 && <SceneStill
-      src="./chapter-five/gu-afterlife-closeup.png"
+      src={asset('./chapter-five/gu-afterlife-closeup.png')}
       onLoad={stage === 'afterlifeImage3Loading'
         ? () => setStage('afterlifeImage3Reveal')
         : undefined}

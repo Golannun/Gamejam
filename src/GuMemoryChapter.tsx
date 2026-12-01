@@ -1,3 +1,4 @@
+import { asset } from './assetUrls';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
@@ -446,7 +447,7 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
   const renderEvidence = (item: Evidence, tabletop?: number) => {
     const placement = tabletop !== undefined ? ' gu-evidence-on-desk' : item.id === 'letter' ? ' gu-evidence-floor-letter' : '';
     return <button key={item.id} className={`gu-evidence gu-evidence-${item.shape} gu-evidence-with-art${placement} ${collected.includes(item.id) ? 'found' : ''}`} style={{ left: tabletop === undefined ? item.x : `${tabletop}%` }} onClick={() => interactRef.current(item.id)} aria-label={`调查${item.label}`}>
-      <img className="gu-evidence-sprite" src={`./gu-memory/evidence-${item.id}.png`} alt="" draggable={false}/>
+      <img className="gu-evidence-sprite" src={asset(`./gu-memory/evidence-${item.id}.png`)} alt="" draggable={false}/>
       <i>{collected.includes(item.id) ? '✓' : '?'}</i><b>{item.label}</b>
     </button>;
   };
@@ -456,26 +457,26 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
       <div className={`gu-viewport ${remaining <= 12 && mode === 'walk' ? 'gu-crumbling' : ''}`} ref={viewportRef}>
         <div className={`gu-world gu-world-${stage}`} ref={worldRef} style={{ width: MAP_WIDTH }}>
           <div className="gu-office-wall"/><div className="gu-office-floor"/>
-          {officeArt.map(({ asset, x, bottom, height }) => (
-            <img className="gu-office-prop" key={asset} src={`./gu-memory/${asset}.png`} style={{ left: x, bottom: `${bottom}%`, height: `${height}%` }} alt="" draggable={false}/>
+          {officeArt.map(({ asset: propName, x, bottom, height }) => (
+            <img className="gu-office-prop" key={propName} src={asset(`./gu-memory/${propName}.png`)} style={{ left: x, bottom: `${bottom}%`, height: `${height}%` }} alt="" draggable={false}/>
           ))}
           <div className="gu-office-furniture gu-office-cupboard" aria-hidden="true">
-            <img className="gu-furniture-base" src="./gu-memory/low-cupboard.png" alt=""/>
-            <img className="gu-cupboard-plant" src="./gu-memory/potted-plant.png" alt=""/>
-            <img className="gu-cupboard-documents" src="./gu-memory/cabinet-documents.png" alt=""/>
+            <img className="gu-furniture-base" src={asset('./gu-memory/low-cupboard.png')} alt=""/>
+            <img className="gu-cupboard-plant" src={asset('./gu-memory/potted-plant.png')} alt=""/>
+            <img className="gu-cupboard-documents" src={asset('./gu-memory/cabinet-documents.png')} alt=""/>
           </div>
           <div className="gu-office-furniture gu-office-desk" ref={officeDeskRef}>
-            <img className="gu-furniture-base" src="./gu-memory/long-desk.png" alt=""/>
-            <img className="gu-desk-documents" src="./gu-memory/desk-documents.png" alt=""/>
-            <img className="gu-desk-lamp" src="./gu-memory/desk-lamp.png" alt=""/>
+            <img className="gu-furniture-base" src={asset('./gu-memory/long-desk.png')} alt=""/>
+            <img className="gu-desk-documents" src={asset('./gu-memory/desk-documents.png')} alt=""/>
+            <img className="gu-desk-lamp" src={asset('./gu-memory/desk-lamp.png')} alt=""/>
             {stage === 1 && currentEvidence.filter((item) => tabletopPositions[item.id] !== undefined).map((item) => renderEvidence(item, tabletopPositions[item.id]))}
           </div>
           {stage === 2 && <div className="gu-office-night-light" aria-hidden="true"/>}
           {stage === 2 && !knifeRevealed
-            ? <button className="gu-memory-npc gu-friend-interact" type="button" style={{ left: FRIEND_X }} onClick={() => interactRef.current('friend')} aria-label="与记忆中的朋友对话"><img src="./art-test/gu-friend-portrait.png" alt="" draggable={false}/></button>
-            : stage !== 0 && <div className="gu-memory-npc" style={{ left: FRIEND_X }}><img src="./art-test/gu-friend-portrait.png" alt="" draggable={false}/></div>}
+            ? <button className="gu-memory-npc gu-friend-interact" type="button" style={{ left: FRIEND_X }} onClick={() => interactRef.current('friend')} aria-label="与记忆中的朋友对话"><img src={asset('./art-test/gu-friend-portrait.png')} alt="" draggable={false}/></button>
+            : stage !== 0 && <div className="gu-memory-npc" style={{ left: FRIEND_X }}><img src={asset('./art-test/gu-friend-portrait.png')} alt="" draggable={false}/></div>}
           {visibleEvidence.filter((item) => stage !== 1 || tabletopPositions[item.id] === undefined).map((item) => renderEvidence(item))}
-          {droppingKnife && <img className="gu-dagger-drop" src="./gu-memory/evidence-secondKnife.png" style={{ left: droppingKnife.x, animationDuration: `${KNIFE_DROP_MS}ms` }} alt="" draggable={false}/>}
+          {droppingKnife && <img className="gu-dagger-drop" src={asset('./gu-memory/evidence-secondKnife.png')} style={{ left: droppingKnife.x, animationDuration: `${KNIFE_DROP_MS}ms` }} alt="" draggable={false}/>}
           <button className={`gu-exit ${allCollected ? 'open' : 'locked'}`} style={{ left: 80 }} onClick={() => interactRef.current('exit')} aria-label="左侧记忆出口">
             <i>←</i><b>{allCollected ? '前往更早的记忆' : `线索 ${collected.length}/${currentEvidence.length}`}</b>
           </button>
@@ -496,7 +497,7 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
     {mode === 'dialogue' && line && <>
       <DialogueAdvanceLayer onAdvance={advanceDialogue} hint="点击继续 · 空间暂停震动"/>
       <div className={`gu-dialogue voice-${line.speaker}`}>
-        {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={`./art-test/${cast.friend.portrait}-portrait.png`} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={`./art-test/${cast[line.speaker].portrait}-portrait.png`} alt="" draggable={false}/> : null}
+        {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={asset(`./art-test/${cast.friend.portrait}-portrait.png`)} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={asset(`./art-test/${cast[line.speaker].portrait}-portrait.png`)} alt="" draggable={false}/> : null}
         <div className="gu-dialogue-box"><div className="gu-name"><small>{stageNames[stage]}</small><strong>{cast[line.speaker].name}</strong><span>{cast[line.speaker].role}</span></div><p>{line.text}</p></div>
       </div>
     </>}

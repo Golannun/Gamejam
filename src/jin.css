@@ -2,12 +2,12 @@
 .jin-frame { position: relative; width: min(100vw, 177.7778dvh); height: min(100dvh, 56.25vw); aspect-ratio: 16 / 9; overflow: hidden; background: #17161d; }
 .jin-map { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
 .jin-map-home {
-  background: url('/chapter-three/room/rear-wall.png') top / 100% 23% no-repeat,
-              url('/chapter-three/room/tile-floor.png') bottom / 100% 78% no-repeat #312821;
+  background: var(--asset-chapter-three-room-rear-wall-png, url('../public/chapter-three/room/rear-wall.png')) top / 100% 23% no-repeat,
+              var(--asset-chapter-three-room-tile-floor-png, url('../public/chapter-three/room/tile-floor.png')) bottom / 100% 78% no-repeat #312821;
 }
 .jin-map-cave {
-  background: url('/chapter-three/cave/rear-rock-wall.png') top / 100% 30% no-repeat,
-              url('/chapter-three/cave/stone-floor.png') bottom / 100% 82% no-repeat #302b27;
+  background: var(--asset-chapter-three-cave-rear-rock-wall-png, url('../public/chapter-three/cave/rear-rock-wall.png')) top / 100% 30% no-repeat,
+              var(--asset-chapter-three-cave-stone-floor-png, url('../public/chapter-three/cave/stone-floor.png')) bottom / 100% 82% no-repeat #302b27;
 }
 .jin-scenery { position: absolute; z-index: 2; height: auto; pointer-events: none; }
 .jin-scenery.jin-foreground { z-index: 6; }
@@ -44,6 +44,7 @@
     left .18s cubic-bezier(.22, .61, .36, 1),
     top .18s cubic-bezier(.22, .61, .36, 1);
 }
+.jin-player { transition: none; will-change: left, top; }
 .jin-player-art { position: absolute; inset: 0; background-repeat: no-repeat; filter: drop-shadow(0 2px 1px #1d150ea0); }
 .jin-young > img { width: 100%; height: 95%; object-fit: contain; object-position: center bottom; }
 .jin-leaving { opacity: .7; }
@@ -72,7 +73,7 @@
 .bridge-memory-header { position: absolute; z-index: 5; top: 13px; left: 16px; right: 16px; display: flex; align-items: center; gap: 14px; color: #e8deca; font: 12px 'Songti SC',serif; }
 .bridge-memory-header > span { padding: 8px 12px; border: 1px solid #ffffff2a; background: #18171ddf; }
 .bridge-person { position: absolute; z-index: 2; bottom: 18%; width: 12%; height: 39%; display: flex; justify-content: center; align-items: flex-end; filter: drop-shadow(0 5px 8px #0b0a0b77); }
-.bridge-mengpo { left: 43%; }.bridge-mengpo > i { width: 100%; height: 100%; background: url('../public/art-test/mengpo-steps.png') left center / 700% 100% no-repeat; }
+.bridge-mengpo { left: 43%; }.bridge-mengpo > i { width: 100%; height: 100%; background: var(--asset-art-test-mengpo-steps-png, url('../public/art-test/mengpo-steps.png')) left center / 700% 100% no-repeat; }
 .bridge-jin { left: 55%; }.bridge-jin img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
 .bridge-caption { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); color: #ded3bd8c; font: 9px 'Songti SC',serif; letter-spacing: .2em; }
 .bridge-choice-panel { position: absolute; z-index: 7; top: 30%; left: 50%; transform: translateX(-50%); width: min(620px, 76%); padding: clamp(17px, 3vw, 27px); border: 1px solid #d8c39b88; background: #1d1b22ed; box-shadow: 0 15px 50px #0008; }

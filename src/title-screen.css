@@ -17,7 +17,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url('../public/title-screen/bridge-title-background.png') center / cover no-repeat;
+  background: var(--asset-title-screen-bridge-title-background-png, url('../public/title-screen/bridge-title-background.png')) center / cover no-repeat;
 }
 
 .title-heading { position: absolute; top: 10.5%; left: 3.1%; text-shadow: 0 .15cqw .5cqw #000b; }

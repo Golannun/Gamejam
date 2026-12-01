@@ -1,3 +1,4 @@
+import { asset } from '../assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import './soup-refusal.css';
@@ -200,7 +201,7 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue, active =
       <div className="soup-refusal-art" aria-hidden="true">
         {Object.entries(frames).map(([id, file]) => (
           <img key={id} className={`soup-refusal-${id}`} data-layer={id}
-            src={`./chapter-two/soup-opening/${file}.png`} alt="" draggable={false} style={{ opacity: 0 }}/>
+            src={asset(`./chapter-two/soup-opening/${file}.png`)} alt="" draggable={false} style={{ opacity: 0 }}/>
         ))}
       </div>
       {lineIndex !== null && renderDialogue(lines[lineIndex], lineIndex, lines.length, advance)}
