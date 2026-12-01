@@ -1,3 +1,4 @@
+import { LanguageContext, translateUi, type Language, useUiText } from "./language";
 import { asset, assetCssImage, initializeAssetUrls, isRemoteAssets } from './assetUrls';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -17,6 +18,7 @@ import './style.css';
 import './title-screen.css';
 import './dialogue-ui.css';
 import './components/task-guide.css';
+import './english-ui.css';
 
 const chapterEntries = [
   ['diary', '第一章', '争渡'],
@@ -384,6 +386,7 @@ const memoryCorridorLines: Record<MemoryCorridorTarget, string> = {
 const memoryCorridorDestinations = { jin: 'jinChapter', gu: 'guMemory', chapterFour: 'chapterFour' } as const;
 
 function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0, onlyPerson = null, memoryTarget = null, onJudgment }:  { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number; onlyPerson?: GhostId | null; memoryTarget?: MemoryCorridorTarget | null; onJudgment?: () => void }) {
+  const t = useUiText();
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLDivElement>(null);
@@ -527,9 +530,9 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
         </>}
         {people.filter((entry) => memoryTarget === 'chapterFour' || (memoryTarget ? entry.id === memoryTarget || entry.id === (memoryTarget === 'jin' ? 'lin' : 'jin') : !onlyPerson || entry.id === onlyPerson)).map((entry) => <div className={`world-ghost ghost-${entry.id} ${npcsSpread ? 'npc-settled' : 'npc-gathered'}`} key={entry.id} style={{ left: ghostX[entry.id] }}>
           <img className="ghost-sprite" src={asset(`./art-test/${entry.id}-standing.png`)} alt="" draggable={false}/>
-          {entry.id === memoryTarget && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter" onClick={() => onTalk(entry.id)}>F · 进入{entry.name}的记忆</button>}
+          {entry.id === memoryTarget && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter" onClick={() => onTalk(entry.id)}>{t(`F · 进入${entry.name}的记忆`)}</button>}
         </div>)}
-        {memoryTarget === 'chapterFour' && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter memory-corridor-judgment" style={{ left: judgmentEntranceX }} onClick={onJudgment}>F · 开始审判</button>}
+        {memoryTarget === 'chapterFour' && canEnterMemory && !blocked && <button type="button" className="memory-corridor-enter memory-corridor-judgment" style={{ left: judgmentEntranceX }} onClick={onJudgment}>{t("F · 开始审判")}</button>}
         <div className="world-player" ref={player}>
           <i className="player-sprite"/>
         </div>
@@ -545,38 +548,44 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
 }
 
 function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', narratorEyebrow = '孟婆亭', showPortrait = true, showCharacterRoles = true, openingFade = false }: { line: StoryLine; onAdvance: () => void; eyebrow?: string; narratorEyebrow?: string; showPortrait?: boolean; showCharacterRoles?: boolean; openingFade?: boolean }) {
+  const t = useUiText();
   const voice = voiceMeta[line.speaker];
   const isNarrator = line.speaker === 'narrator';
   const isGhost = line.speaker === 'lin' || line.speaker === 'jin' || line.speaker === 'gu';
-  const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
+  const dialogueText = t(line.text);
+  const textDensity = dialogueText.length > 180 ? ' very-long' : dialogueText.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance}/>
     <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${!showPortrait ? ' is-no-portrait' : ''}${openingFade ? ' is-opening-line' : ''}`}>
     {showPortrait && !isNarrator && voice.portrait && <img className="vn-bust" src={asset(`./art-test/${voice.portrait}-portrait.png`)} alt="" draggable={false}/>}
     <div className="vn-box">
-      <div className="vn-nameplate"><span className="eyebrow">{isNarrator ? narratorEyebrow : eyebrow}</span><strong>{voice.name}</strong>{!isNarrator && (!isGhost || showCharacterRoles) && <small>{voice.role}</small>}</div>
-      <p className={`vn-text${textDensity}`}>{line.text}</p>
+      <div className="vn-nameplate"><span className="eyebrow">{t(isNarrator ? narratorEyebrow : eyebrow)}</span><strong>{t(voice.name)}</strong>{!isNarrator && (!isGhost || showCharacterRoles) && <small>{t(voice.role)}</small>}</div>
+      <p className={`vn-text${textDensity}`}>{dialogueText}</p>
     </div>
     </div>
   </>;
 }
 
 function InterviewQuestionPanel({ personId, onSelect }: { personId: GhostId; onSelect: (id: QuestionId) => void }) {
+  const t = useUiText();
   const person = voiceMeta[personId];
   const questions = interviews[personId].questions;
   return <section className="interview-choice-panel" aria-label={`${person.name}的问题选择`}>
     <header className="interview-choice-heading">
-      <h2>你想了解什么？</h2>
+      <h2>{t("你想了解什么？")}</h2>
     </header>
     <div className="interview-choice-duo">
       {(['A', 'B'] as QuestionId[]).map((id) => <button key={id} onClick={() => onSelect(id)}>
-        <b>{id}</b><span>{questions[id].text}</span>
+        <b>{id}</b><span>{t(questions[id].text)}</span>
       </button>)}
     </div>
   </section>;
 }
 
 function App({ initialConfig }: { initialConfig: Config }) {
+  const [language, setLanguage] = useState<Language>('zh-CN');
+  const t = (value: string) => translateUi(language, value);
+  useEffect(() => { document.documentElement.lang = language; }, [language]);
   const [config] = useState<Config>(initialConfig);
   const [phase, setPhase] = useState<Phase>('menu');
   const [menuPanel, setMenuPanel] = useState<'title' | 'chapters' | 'exit'>('title');
@@ -1153,7 +1162,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
   const chapterOneGuideOrder: GhostId[] = ['lin', 'jin', 'gu'];
   const chapterTwoInFirstScene = phase === 'chapterTwo' && (chapterTwoStage === 'sceneReveal' || chapterTwoStage === 'intro' || chapterTwoStage === 'transition' || chapterTwoStage === 'summary');
 
-  return <ChapterSettingsContext.Provider value={{ returnToMainMenu }}><main className="app" style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
+  return <LanguageContext.Provider value={language}><ChapterSettingsContext.Provider value={{ returnToMainMenu }}><main className="app" lang={language} style={palette} onPointerDownCapture={resumeMenuMusic} onKeyDownCapture={resumeMenuMusic}>
     <audio ref={menuBgmRef} src={menuBgmSrc} loop preload="auto" hidden />
     <audio ref={chapterOneBgmRef} src={chapterOneBgmSrc} loop preload="auto" hidden />
     <audio ref={chapterTwoBgmRef} src={chapterTwoBgmSrc} loop preload="auto" hidden />
@@ -1161,18 +1170,22 @@ function App({ initialConfig }: { initialConfig: Config }) {
     {phase === 'menu' && <section className="title-screen" aria-labelledby="game-title">
       <div className="title-art" aria-hidden="true"/>
       <div className="title-heading">
-        <h1 id="game-title">忘川<span>·</span>争渡</h1>
+        <h1 id="game-title">{language === 'en' ? 'The Last Crossing' : <>{t("忘川")}<span>·</span>争渡</>}</h1>
       </div>
-      <p className="title-inscription" aria-hidden="true"><span>两碗汤，</span><span>三段未了之念</span></p>
-      {menuPanel === 'title' && <nav className="title-nav" aria-label="主菜单">
-        <button className="title-item" onClick={() => { void beginGame(); }}>开始游戏</button>
-        <button className="title-item" disabled={!lastChapter} title={lastChapter ? '从上次进入的章节开头继续' : '尚无章节记录'} onClick={() => { if (lastChapter) openChapter(lastChapter); }}>继续游戏</button>
-        <button className="title-item" onClick={() => setMenuPanel('chapters')}>章节回顾</button>
-        <button className="title-item" onClick={() => setPhase('settings')}>设置</button>
-        <button className="title-item" onClick={() => { setMenuPanel('exit'); window.close(); }}>退出</button>
+      {language === 'zh-CN' && <p className="title-inscription" aria-hidden="true"><span>两碗汤，</span><span>三段未了之念</span></p>}
+      {language === 'en' && <p className="title-inscription-en" aria-hidden="true">Two bowls<br/>Three souls</p>}
+      <button type="button" className="title-language" lang={language === 'en' ? 'zh-CN' : 'en'} aria-label={language === 'en' ? '切换为中文' : 'Switch to English'} onClick={() => setLanguage(language === 'en' ? 'zh-CN' : 'en')}>
+        {language === 'en' ? '中文' : 'English'}
+      </button>
+      {menuPanel === 'title' && <nav className="title-nav" aria-label={t("主菜单")}>
+        <button className="title-item" onClick={() => { void beginGame(); }}>{t("开始游戏")}</button>
+        <button className="title-item" disabled={!lastChapter} title={t(lastChapter ? '从上次进入的章节开头继续' : '尚无章节记录')} onClick={() => { if (lastChapter) openChapter(lastChapter); }}>{t("继续游戏")}</button>
+        <button className="title-item" onClick={() => setMenuPanel('chapters')}>{t("章节回顾")}</button>
+        <button className="title-item" onClick={() => setPhase('settings')}>{t("设置")}</button>
+        <button className="title-item" onClick={() => { setMenuPanel('exit'); window.close(); }}>{t("退出")}</button>
       </nav>}
-      {menuPanel === 'chapters' && <section className="title-panel" aria-label="章节回顾">
-        <h2>章节回顾</h2>
+      {menuPanel === 'chapters' && <section className="title-panel" aria-label={t("章节回顾")}>
+        <h2>{t("章节回顾")}</h2>
         <div className="title-chapters">
           {chapterEntries.map(([entry, chapter, name]) => entry === 'chapterFive'
             ? <div className="title-chapter-hover" key={entry}>
@@ -1180,12 +1193,12 @@ function App({ initialConfig }: { initialConfig: Config }) {
                   type="button"
                   className="title-chapter-hover-trigger"
                   aria-haspopup="true"
-                  aria-label="第五章轮回，悬停查看人物入口"
+                  aria-label={t("第五章轮回，悬停查看人物入口")}
                   onClick={(event) => event.preventDefault()}
                 >
-                  <small>{chapter}</small>{name}
+                  <small>{t(chapter)}</small>{t(name)}
                 </button>
-                <div className="title-chapter-submenu" role="group" aria-label="第五章人物入口">
+                <div className="title-chapter-submenu" role="group" aria-label={t("第五章人物入口")}>
                   {chapterFiveChoices.map((choice) => <button
                     type="button"
                     key={choice.id}
@@ -1194,31 +1207,31 @@ function App({ initialConfig }: { initialConfig: Config }) {
                       setPhase(choice.id === 'lin' ? 'linEnding' : choice.id === 'jin' ? 'jinEnding' : 'guEnding');
                     }}
                   >
-                    <span>{choice.note}</span>
+                    <span>{t(choice.note)}</span>
                   </button>)}
                 </div>
               </div>
-            : <button key={entry} onClick={() => openChapter(entry)}><small>{chapter}</small>{name}</button>)}
+            : <button key={entry} onClick={() => openChapter(entry)}><small>{t(chapter)}</small>{t(name)}</button>)}
         </div>
-        <button className="title-back" onClick={() => setMenuPanel('title')}>返回主菜单</button>
+        <button className="title-back" onClick={() => setMenuPanel('title')}>{t("返回主菜单")}</button>
       </section>}
-      {menuPanel === 'exit' && <section className="title-panel" aria-label="退出游戏">
-        <h2>退出游戏</h2>
-        <p>可关闭当前窗口结束游戏。</p>
-        <button className="title-back" onClick={() => setMenuPanel('title')}>返回主菜单</button>
+      {menuPanel === 'exit' && <section className="title-panel" aria-label={t("退出游戏")}>
+        <h2>{t("退出游戏")}</h2>
+        <p>{t("可关闭当前窗口结束游戏。")}</p>
+        <button className="title-back" onClick={() => setMenuPanel('title')}>{t("返回主菜单")}</button>
       </section>}
       {chapterOneLaunchState !== 'idle' && <section className={`chapter-one-loader is-${chapterOneLaunchState}`} role="status" aria-live="polite">
         <span className="chapter-one-loader-mark" aria-hidden="true"/>
-        <strong>{chapterOneLaunchState === 'error' ? '第一章载入失败' : '正在展开第一幕'}</strong>
-        <p>{chapterOneLaunchState === 'error' ? '第一章资源未能完成加载。' : '正在加载第一幕场景与人物。'}</p>
-        {chapterOneLaunchState === 'error' && <button onClick={() => { void beginGame(); }}>重新加载</button>}
+        <strong>{t(chapterOneLaunchState === 'error' ? '第一章载入失败' : '正在展开第一幕')}</strong>
+        <p>{t(chapterOneLaunchState === 'error' ? '第一章资源未能完成加载。' : '正在加载第一幕场景与人物。')}</p>
+        {chapterOneLaunchState === 'error' && <button onClick={() => { void beginGame(); }}>{t("重新加载")}</button>}
       </section>}
     </section>}
 
-    {phase === 'settings' && <section className="subpage"><div className="eyebrow">设置 / SETTINGS</div><h2>游玩设置</h2><div className="setting-row"><div><strong>移动速度</strong><small>调整小孟婆在奈何桥上的行走速度</small></div><output>{speed}</output><input aria-label="移动速度" type="range" min="120" max="360" step="10" value={speed} onChange={(event) => updateSpeed(Number(event.target.value))}/></div><div className="setting-help"><b>操作方式</b><span>电脑：A / D 或方向键移动，F 或空格交谈</span></div><button className="secondary-button" onClick={() => setPhase('menu')}>返回主页面</button></section>}
+    {phase === 'settings' && <section className="subpage"><div className="eyebrow">{t("设置 / SETTINGS")}</div><h2>{t("游玩设置")}</h2><div className="setting-row"><div><strong>{t("移动速度")}</strong><small>{t("调整小孟婆在奈何桥上的行走速度")}</small></div><output>{speed}</output><input aria-label={t("移动速度")} type="range" min="120" max="360" step="10" value={speed} onChange={(event) => updateSpeed(Number(event.target.value))}/></div><div className="setting-help"><b>{t("操作方式")}</b><span>{t("电脑：A / D 或方向键移动，F 或空格交谈")}</span></div><button className="secondary-button" onClick={() => setPhase('menu')}>{t("返回主页面")}</button></section>}
 
     {phase === 'chapterOneOpening' && <section className="chapter-one-opening" aria-label="第一章序言">
-      <p>忘川之畔，孟婆以汤渡魂，一饮而忘前尘。</p>
+      <p>{t("忘川之畔，孟婆以汤渡魂，一饮而忘前尘。")}</p>
     </section>}
 
     {(['prologue', 'explore', 'argument', 'chapterTwo'] as Phase[]).includes(phase) && <section className={`explore-screen${chapterTwoInFirstScene || phase !== 'chapterTwo' ? ' chapter-one-screen' : ''}`}>
@@ -1245,7 +1258,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
       {phase === 'chapterTwo' && activeLine && <VisualNovelDialogue line={activeLine} onAdvance={advanceChapterTwo} openingFade={chapterTwoStage === 'intro' && chapterTwoIndex === 0} eyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'} narratorEyebrow={chapterTwoInFirstScene ? '孟婆亭' : '引魂廊'}/>}
     </section>}
 
-    {phase === 'chapterThreeQuestioning' && <section className="explore-screen chapter-one-screen chapter-three-questioning" aria-label="第三章 · 质问">
+    {phase === 'chapterThreeQuestioning' && <section className="explore-screen chapter-one-screen chapter-three-questioning" aria-label={t("第三章 · 质问")}>
       <BridgeWorld
         speed={speed}
         backgroundColor={config.ui_background?.value ?? '#17161d'}
@@ -1263,42 +1276,42 @@ function App({ initialConfig }: { initialConfig: Config }) {
         showCharacterRoles={false}
         openingFade={questioningIndex === 0}
       />}
-      {questioningStage === 'linChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label="选择如何回应林秀">
+      {questioningStage === 'linChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label={t("选择如何回应林秀")}>
         <header className="interview-choice-heading">
-          <h2>你选择：</h2>
+          <h2>{t("你选择：")}</h2>
         </header>
         <div className="interview-choice-duo">
           <button onClick={() => chooseLinResponse('comfort')}>
-            <b>选项一、安慰她。</b><span>执念可以与爱共存。</span>
+            <b>{t("选项一、安慰她。")}</b><span>{t("执念可以与爱共存。")}</span>
           </button>
           <button onClick={() => chooseLinResponse('question')}>
-            <b>选项二、质问她。</b><span>执念对爱而言是无法忽视的阻碍。</span>
+            <b>{t("选项二、质问她。")}</b><span>{t("执念对爱而言是无法忽视的阻碍。")}</span>
           </button>
         </div>
       </section>}
-      {questioningStage === 'jinChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label="选择如何回应金万山">
+      {questioningStage === 'jinChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label={t("选择如何回应金万山")}>
         <header className="interview-choice-heading">
-          <h2>你选择：</h2>
+          <h2>{t("你选择：")}</h2>
         </header>
         <div className="interview-choice-duo">
           <button onClick={() => chooseJinResponse('question')}>
-            <b>选项一、质问他。</b><span>对于人命，你尚未麻木。</span>
+            <b>{t("选项一、质问他。")}</b><span>{t("对于人命，你尚未麻木。")}</span>
           </button>
           <button onClick={() => chooseJinResponse('understand')}>
-            <b>选项二、理解他。</b><span>忧惧确是避无可避。</span>
+            <b>{t("选项二、理解他。")}</b><span>{t("忧惧确是避无可避。")}</span>
           </button>
         </div>
       </section>}
-      {questioningStage === 'guChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label="选择如何回应顾沉">
+      {questioningStage === 'guChoice' && <section className="interview-choice-panel chapter-three-response-choice" aria-label={t("选择如何回应顾沉")}>
         <header className="interview-choice-heading">
-          <h2>你选择：</h2>
+          <h2>{t("你选择：")}</h2>
         </header>
         <div className="interview-choice-duo">
           <button onClick={() => chooseGuResponse('accuse')}>
-            <b>选项一、指出他的过错。</b><span>你的怨愤并非仇恨。</span>
+            <b>{t("选项一、指出他的过错。")}</b><span>{t("你的怨愤并非仇恨。")}</span>
           </button>
           <button onClick={() => chooseGuResponse('acknowledge')}>
-            <b>选项二、承认他受到的伤害。</b><span>对与错，的确不能简单分辨。</span>
+            <b>{t("选项二、承认他受到的伤害。")}</b><span>{t("对与错，的确不能简单分辨。")}</span>
           </button>
         </div>
       </section>}
@@ -1306,22 +1319,22 @@ function App({ initialConfig }: { initialConfig: Config }) {
 
     {phase === 'chapterThreeEnding' && <section className="chapter-end chapter-three-ending">
       <EndSeal/>
-      <h2>第三章终了</h2>
+      <h2>{t("第三章终了")}</h2>
       <span className="end-rule"/>
-      <p className="chapter-one-ending-note">当一切真相袒露，唯有短命而无知的人类，仍会选择坚持自己的执念。</p>
+      <p className="chapter-one-ending-note">{t("当一切真相袒露，唯有短命而无知的人类，仍会选择坚持自己的执念。")}</p>
     </section>}
 
     {phase === 'ending' && <section className="chapter-end chapter-one-ending">
       <EndSeal/>
-      <h2>第一章终了</h2>
+      <h2>{t("第一章终了")}</h2>
       <span className="end-rule"/>
-      <p className="chapter-one-ending-note">不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。</p>
+      <p className="chapter-one-ending-note">{t("不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。")}</p>
     </section>}
     {phase === 'chapterTwoEnding' && <section className="chapter-end chapter-two-ending">
       <EndSeal/>
-      <h2>第二章终了</h2>
+      <h2>{t("第二章终了")}</h2>
       <span className="end-rule"/>
-      <p className="chapter-one-ending-note">记忆是很奇妙的东西，当记忆被摊开，它骗得了自己，却骗不了别人。</p>
+      <p className="chapter-one-ending-note">{t("记忆是很奇妙的东西，当记忆被摊开，它骗得了自己，却骗不了别人。")}</p>
     </section>}
     {phase === 'soupRefusal' && <SoupRefusalCutscene active={sceneFade === 'idle'} onFinish={finishSoupRefusal} renderDialogue={(line, _index, _total, onAdvance) => <VisualNovelDialogue line={line} onAdvance={onAdvance} eyebrow="孟婆亭" showPortrait={false}/>}/>}
     {phase === 'chapterFour' && <ChapterFour
@@ -1333,7 +1346,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
     {phase === 'guEnding' && <GuEndingChapter onComplete={finishChapterFive}/>}
     {phase === 'memoryCorridor' && <section className="explore-screen memory-corridor" aria-label="引魂廊 · 记忆之间">
       <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={0} blocked={memoryCorridorDialogue || sceneFade !== 'idle'} npcsSpread chapterTwo memoryTarget={memoryTarget} availablePeople={memoryTarget === 'chapterFour' ? [] : [memoryTarget]} onTalk={continueFromMemoryCorridor} onJudgment={continueFromMemoryCorridor}/>
-      {memoryCorridorDialogue && sceneFade === 'idle' && <VisualNovelDialogue eyebrow="引魂廊" openingFade line={{ speaker: 'mengpo', text: memoryCorridorLines[memoryTarget] }} onAdvance={() => setMemoryCorridorDialogue(false)}/>}
+      {memoryCorridorDialogue && sceneFade === 'idle' && <VisualNovelDialogue eyebrow="引魂廊" openingFade line={{ speaker: 'mengpo', text: t(memoryCorridorLines[memoryTarget]) }} onAdvance={() => setMemoryCorridorDialogue(false)}/>}
     </section>}
     {phase === 'jinChapter' && <JinChapter
       onExit={() => setPhase('menu')}
@@ -1360,7 +1373,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
       earlyStrength: config.gu_early_shake_strength?.value ?? 12,
     }}/>}
     {sceneFade !== 'idle' && <div className={`scene-mask scene-mask-${sceneFade} scene-mask-target-${fadeTarget}`} aria-hidden="true" onAnimationEnd={completeSceneMask}/>}
-  </main></ChapterSettingsContext.Provider>;
+  </main></ChapterSettingsContext.Provider></LanguageContext.Provider>;
 }
 
 async function bootstrap() {

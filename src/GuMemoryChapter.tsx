@@ -1,3 +1,4 @@
+import { useUiText } from "./language";
 import { asset } from './assetUrls';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
@@ -117,6 +118,7 @@ const evidence: Record<Stage, Evidence[]> = {
 };
 
 export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sceneRevealComplete = true }: { onExit: () => void; onMemoryComplete: () => void; settings: GuMemorySettings; sceneRevealComplete?: boolean }) {
+  const t = useUiText();
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const officeDeskRef = useRef<HTMLDivElement>(null);
@@ -477,8 +479,8 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
           <div className={`gu-player ${facing === 'left' ? 'face-left' : ''}`} ref={playerRef} aria-label="小孟婆的观测影子"><i className="gu-player-sprite"/></div>
         </div>
       </div>
-      <header className="gu-header"><button onClick={onExit}>← 返回章节</button><div className={`gu-timer ${remaining <= 12 ? 'urgent' : ''}`}><small>空间崩塌倒计时</small><b>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</b></div></header>
-      <TaskGuide variant="chapter-one" ready={mode !== 'dialogue' && mode !== 'transition'} eyebrow="关键证据" title={stageNames[stage]} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
+      <header className="gu-header"><button onClick={onExit}>{t("← 返回章节")}</button><div className={`gu-timer ${remaining <= 12 ? 'urgent' : ''}`}><small>{t("空间崩塌倒计时")}</small><b>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</b></div></header>
+      <TaskGuide variant="chapter-one" ready={mode !== 'dialogue' && mode !== 'transition'} eyebrow="关键证据" title={t(stageNames[stage])} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
         id: item.id,
         label: item.label,
         complete: collected.includes(item.id),
@@ -492,10 +494,10 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
       <DialogueAdvanceLayer onAdvance={advanceDialogue} hint="点击继续 · 空间暂停震动"/>
       <div className={`gu-dialogue voice-${line.speaker}${openingLineFade && stage === 0 && dialogueIndex === 0 ? ' is-opening-line' : ''}`}>
         {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={asset(`./art-test/${cast.friend.portrait}-portrait.png`)} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={asset(`./art-test/${cast[line.speaker].portrait}-portrait.png`)} alt="" draggable={false}/> : null}
-        <div className="gu-dialogue-box"><div className="gu-name"><small>{stageNames[stage]}</small><strong>{cast[line.speaker].name}</strong><span>{cast[line.speaker].role}</span></div><p>{line.text}</p></div>
+        <div className="gu-dialogue-box"><div className="gu-name"><small>{t(stageNames[stage])}</small><strong>{t(cast[line.speaker].name)}</strong><span>{t(cast[line.speaker].role)}</span></div><p>{t(line.text)}</p></div>
       </div>
     </>}
-    {mode === 'collapsed' && <section className="gu-result"><small>记忆空间崩塌</small><h2>线索还没来得及拼完整</h2><p>顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。</p><button onClick={() => enterStage(stageRef.current)}>重新进入记忆</button></section>}
+    {mode === 'collapsed' && <section className="gu-result"><small>{t("记忆空间崩塌")}</small><h2>{t("线索还没来得及拼完整")}</h2><p>{t("顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。")}</p><button onClick={() => enterStage(stageRef.current)}>{t("重新进入记忆")}</button></section>}
     {mode === 'walk' && <div className="gu-controls-hint">方向键 / A D 移动　·　靠近证据后按 F　·　收齐证据后从左侧出口离开</div>}
   </section>;
 }

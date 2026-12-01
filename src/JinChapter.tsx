@@ -1,3 +1,4 @@
+import { useUiText } from "./language";
 import { asset } from './assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
@@ -139,6 +140,7 @@ export default function JinChapter({
   bgmVolume?: number;
   sceneRevealComplete?: boolean;
 }) {
+  const t = useUiText();
   const [scene, setScene] = useState<SceneId>('home');
   const [facing, setFacing] = useState<Facing>('left');
   const [walkFrame, setWalkFrame] = useState<number | null>(null);
@@ -460,17 +462,17 @@ export default function JinChapter({
     <audio ref={memoryBgmRef} loop preload="auto" hidden aria-hidden="true"/>
     <div className="jin-frame">
       <>
-        <div className={`jin-map jin-map-${scene}`} aria-label={`${sceneName}固定格子地图`}>
+        <div className={`jin-map jin-map-${scene}`} aria-label={`${t(sceneName)}`}>
           {scene === 'home' ? roomArt.map(({ name, x, y, width }) => (
             <img className={`jin-scenery ${name.startsWith('foreground-') || name === 'folding-screen' ? 'jin-foreground' : ''}`} key={name} src={asset(`${art}/room/${name}.png`)} style={{ left: `${x}%`, top: `${y}%`, width: `${width}%` }} alt="" draggable={false}/>
           )) : <img className="jin-scenery cave-scatter" src={asset(`${art}/cave/paper-and-coins.png`)} alt="" draggable={false}/>}
-          {currentProps.map((prop) => <button className={`jin-prop prop-${prop.kind} ${examined.includes(prop.id) ? 'prop-examined' : ''} ${nearProp?.id === prop.id ? 'prop-nearby' : ''}`} style={tileStyle(prop)} key={prop.id} onClick={() => actionRef.current.inspect(prop)} aria-label={`调查${prop.label}`}>
+          {currentProps.map((prop) => <button className={`jin-prop prop-${prop.kind} ${examined.includes(prop.id) ? 'prop-examined' : ''} ${nearProp?.id === prop.id ? 'prop-nearby' : ''}`} style={tileStyle(prop)} key={prop.id} onClick={() => actionRef.current.inspect(prop)} aria-label={`${t("调查")}${t(prop.label)}`}>
             {prop.kind === 'ledger' && <img className="jin-prop-surface" src={asset(`${art}/room/small-cabinet.png`)} alt="" draggable={false}/>}
             <img className="jin-prop-art" src={asset(`${art}/${propArt[prop.kind]}.png`)} alt="" draggable={false}/>
             {!examined.includes(prop.id) && <img className="jin-marker" src={asset(`${art}/ui/investigate-marker.png`)} alt=""/>}
-            <span>{prop.label}</span>
+            <span>{t(prop.label)}</span>
           </button>)}
-          {exitProp && <button className={`jin-prop prop-gate ${nearProp?.id === exitProp.id ? 'prop-nearby' : ''}`} style={tileStyle(exitProp)} onClick={() => actionRef.current.inspect(exitProp)} aria-label={exitProp.label}><img className="jin-prop-art" src={asset(`${art}/${propArt.gate}.png`)} alt="" draggable={false}/><span>{exitProp.label}</span></button>}
+          {exitProp && <button className={`jin-prop prop-gate ${nearProp?.id === exitProp.id ? 'prop-nearby' : ''}`} style={tileStyle(exitProp)} onClick={() => actionRef.current.inspect(exitProp)} aria-label={t(exitProp.label)}><img className="jin-prop-art" src={asset(`${art}/${propArt.gate}.png`)} alt="" draggable={false}/><span>{t(exitProp.label)}</span></button>}
           {scene === 'home' && jinVisible && <div
             className={`jin-actor jin-young ${jinPosition.x !== 17 ? 'jin-leaving' : ''}`}
             style={{
@@ -479,7 +481,7 @@ export default function JinChapter({
               transitionTimingFunction: 'linear',
             }}
           ><img src={asset('./art-test/jin-standing.png')} alt="" draggable={false}/></div>}
-          <div className={`jin-actor jin-player${walkFrame !== null ? ' walking' : ''}`} ref={playerRef} style={tileStyle(positionRef.current)} aria-label="小孟婆">
+          <div className={`jin-actor jin-player${walkFrame !== null ? ' walking' : ''}`} ref={playerRef} style={tileStyle(positionRef.current)} aria-label={t("小孟婆")}>
             <div className="jin-player-art" style={{
               backgroundImage: `url('${art}/mengpo/${facing}-${walkFrame === null ? 'idle' : 'walk'}.png')`,
               backgroundSize: walkFrame === null ? '100% 100%' : '400% 100%',
@@ -487,7 +489,7 @@ export default function JinChapter({
             }}/>
           </div>
         </div>
-        <header className="jin-hud"><button className="jin-bag-button" onClick={() => setInventoryOpen(true)}>背包 <b>{inventory.length}</b></button></header>
+        <header className="jin-hud"><button className="jin-bag-button" onClick={() => setInventoryOpen(true)}>{t("背包")} <b>{inventory.length}</b></button></header>
       </>
 
       <TaskGuide
@@ -511,11 +513,11 @@ export default function JinChapter({
         <DialogueAdvanceLayer onAdvance={advanceDialogue}/>
         <div key={`jin-line-${dialogueIndex}`} className={`vn-dialogue voice-${activeLine.speaker}${activeLine.speaker === 'narrator' ? ' is-narrator' : ''} jin-vn${openingLineFade ? ' is-opening-line' : ''}`}>
           {cast[activeLine.speaker].portrait && <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>}
-          <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">金万山的过往</span><strong>{cast[activeLine.speaker].name}</strong>{cast[activeLine.speaker].role && <small>{cast[activeLine.speaker].role}</small>}</div><p className="vn-text">{activeLine.text}</p></div>
+          <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t('金万山的过往')}</span><strong>{t(cast[activeLine.speaker].name)}</strong>{cast[activeLine.speaker].role && <small>{t(cast[activeLine.speaker].role)}</small>}</div><p className="vn-text">{t(activeLine.text)}</p></div>
         </div>
       </>}
 
-      {inventoryOpen && <div className="jin-overlay" onClick={() => setInventoryOpen(false)}><section className="inventory-card" onClick={(event) => event.stopPropagation()}><header><div><small>记忆碎片</small><h2>随身线索</h2></div><button onClick={() => setInventoryOpen(false)}>×</button></header>{inventory.length === 0 ? <p className="empty-bag">背包还是空的。调查屋里的方块物件来收集线索。</p> : <div className="clue-list">{inventory.map((id, index) => <article key={id}><b>{String(index + 1).padStart(2, '0')}</b><div><strong>{clueById[id]?.name}</strong><p>{clueById[id]?.description}</p></div></article>)}</div>}<footer><span>{inventory.length} 件线索</span><button onClick={() => setInventoryOpen(false)}>返回探索</button></footer></section></div>}
+      {inventoryOpen && <div className="jin-overlay" onClick={() => setInventoryOpen(false)}><section className="inventory-card" onClick={(event) => event.stopPropagation()}><header><div><small>{t("记忆碎片")}</small><h2>{t("随身线索")}</h2></div><button onClick={() => setInventoryOpen(false)}>×</button></header>{inventory.length === 0 ? <p className="empty-bag">{t("背包还是空的。调查屋里的方块物件来收集线索。")}</p> : <div className="clue-list">{inventory.map((id, index) => <article key={id}><b>{String(index + 1).padStart(2, '0')}</b><div><strong>{t(clueById[id]?.name ?? '')}</strong><p>{t(clueById[id]?.description ?? '')}</p></div></article>)}</div>}<footer><span>{inventory.length} {t("件线索")}</span><button onClick={() => setInventoryOpen(false)}>{t("返回探索")}</button></footer></section></div>}
     </div>
   </section>;
 }

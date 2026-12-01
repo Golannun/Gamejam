@@ -1,0 +1,79 @@
+@font-face {
+  font-family: 'Crossing Display';
+  src: url('./assets/english-fonts/CormorantGaramond.ttf') format('truetype');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Crossing Text';
+  src: url('./assets/english-fonts/SourceSerif4.ttf') format('truetype');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+.title-language {
+  position: absolute;
+  z-index: 9;
+  top: 3.5%;
+  right: 3.1%;
+  min-height: 32px;
+  padding: .3em .8em;
+  border: 1px solid #c5a67b;
+  background: #241b16db;
+  color: #f1d7ad;
+  font: 600 clamp(14px, 1.45cqw, 24px)/1.15 'Crossing Display', KaiTi, serif;
+}
+.title-language:is(:hover, :focus-visible) {
+  background: #ead0a7;
+  color: #352015;
+}
+.title-language:focus-visible { outline: 2px solid #f2d29c; outline-offset: 3px; }
+
+.app[lang='en'] {
+  --dialogue-kai: 'Crossing Text', 'Game Dialogue Kai', Georgia, KaiTi, serif;
+  --english-display: 'Crossing Display', 'Game Dialogue Kai', Georgia, KaiTi, serif;
+  font-family: var(--dialogue-kai);
+}
+.app[lang='en'] .title-heading { top: 12.5%; width: 33%; }
+.app[lang='en'] .title-heading h1 {
+  font: 700 5.7cqw/.92 var(--english-display);
+  letter-spacing: -.035em;
+  white-space: normal;
+  text-wrap: balance;
+}
+.title-inscription-en {
+  position: absolute;
+  top: 18%;
+  left: 35.7%;
+  width: 7.5%;
+  margin: 0;
+  color: #251b16;
+  text-align: center;
+  font: 700 1.68cqw/1.16 var(--english-display);
+}
+.app[lang='en'] :is(.title-item, .title-panel, .title-panel h2, .title-chapters button, .title-back, .title-chapter-submenu button, .chapter-settings__paper,
+  .task-guide__title, .chapter-dock button, .vn-nameplate strong, .gu-name strong, .chapter-end h2) {
+  font-family: var(--english-display);
+  letter-spacing: normal;
+}
+.app[lang='en'] .title-item { font-size: 1.9cqw; }
+.app[lang='en'] .title-panel { width: 34%; }
+.app[lang='en'] .title-chapters button { overflow-wrap: anywhere; }
+.app[lang='en'] :is(.subpage, .subpage h2, .chapter-one-opening p, .chapter-one-loader, .chapter-one-loader strong,
+  .gu-dialogue-box p, .vn-text, .dialogue-advance-layer > span, .task-guide, .lin-zone-caption, .lin-zone-caption strong,
+  .chapter-two-scoreboard, .chapter-two-scoreboard > strong, .gu-timer, .gu-timer b) {
+  font-family: var(--dialogue-kai);
+}
+.app[lang='en'] .task-guide :is(h2, b, p) { overflow-wrap: break-word; }
+
+.app[lang='en'] .chapter-one-opening p {
+  max-width: min(88vw, 32em);
+  letter-spacing: .025em;
+}
+
+.app[lang='en'] :is(.vn-box .vn-text, .gu-dialogue-box > p) {
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  letter-spacing: normal;
+}

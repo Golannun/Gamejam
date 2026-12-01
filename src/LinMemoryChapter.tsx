@@ -1,3 +1,4 @@
+import { useUiText } from "./language";
 import { asset } from './assetUrls';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
@@ -123,6 +124,7 @@ export default function LinMemoryChapter({
   bgmVolume?: number;
   sceneRevealComplete?: boolean;
 }) {
+  const t = useUiText();
   const bgmRef = useRef<HTMLAudioElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -368,7 +370,7 @@ export default function LinMemoryChapter({
             <i>{investigated.includes(id) ? '✓' : '?'}</i><b>{clue.label}</b>
           </button>)}
         </div>
-        <div className="lin-player" ref={playerRef} aria-label="小孟婆"><i className="lin-mengpo-sprite"/></div>
+        <div className="lin-player" ref={playerRef} aria-label={t("小孟婆")}><i className="lin-mengpo-sprite"/></div>
         {([
           ['studio', SCENE_TWO_START],
           ['fragment', SCENE_TWO_START + SCENE_WIDTH],
@@ -388,7 +390,7 @@ export default function LinMemoryChapter({
       { id: 'journey', label: '寻亲经历', complete: progress >= 2, detail: progress >= 2 ? '已回看' : '待前行' },
       { id: 'clues', label: '旧物线索', complete: investigated.length === Object.keys(clueMeta).length, detail: `${investigated.length} / ${Object.keys(clueMeta).length}` },
     ]}/>
-    <div className="lin-zone-caption" key={zoneIndex}><small>{zoneIndex === 1 || zoneIndex === 3 ? '记忆碎片路段' : `记忆场景 ${zoneIndex === 0 ? 1 : zoneIndex === 2 ? 2 : 3} / 3`}</small><strong>{zoneNames[zoneIndex]}</strong></div>
+    <div className="lin-zone-caption" key={zoneIndex}><small>{t(zoneIndex === 1 || zoneIndex === 3 ? '记忆碎片路段' : `记忆场景 ${zoneIndex === 0 ? 1 : zoneIndex === 2 ? 2 : 3} / 3`)}</small><strong>{t(zoneNames[zoneIndex])}</strong></div>
     <div className="lin-touch-controls" onPointerLeave={releaseMove}>
       <button aria-label="向左移动" onPointerDown={pressMove(-1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>←</button>
       <button aria-label="向右移动" onPointerDown={pressMove(1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>→</button>
@@ -400,7 +402,7 @@ export default function LinMemoryChapter({
         {cast[activeLine.speaker].portrait
           ? <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>
           : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${npcPortrait}-portrait.png`)} alt="" draggable={false}/>}
-        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small></div><p className="vn-text">{activeLine.text}</p></div>
+        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t(dialogueKind === 'truth' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查')}</span><strong>{t(cast[activeLine.speaker].name)}</strong><small>{t(cast[activeLine.speaker].role)}</small></div><p className="vn-text">{t(activeLine.text)}</p></div>
       </div>
     </>}
   </section>;

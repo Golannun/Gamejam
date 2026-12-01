@@ -1,3 +1,4 @@
+import { useUiText } from "../../language";
 import { asset } from '../../assetUrls';
 import { useEffect, useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
@@ -42,10 +43,12 @@ const choices: Array<{ id: GhostId; label: string }> = [
 ];
 
 function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; onAdvance: () => void; openingFade?: boolean }) {
+  const t = useUiText();
   const speaker = cast[line.speaker];
   const isNarrator = line.speaker === 'narrator';
   const showRole = line.speaker === 'mengpo';
-  const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
+  const dialogueText = t(line.text);
+  const textDensity = dialogueText.length > 180 ? ' very-long' : dialogueText.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
     <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${line.inner ? ' cfour-inner-dialogue' : ''}${openingFade ? ' is-opening-line' : ''}`}>
@@ -53,16 +56,17 @@ function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; o
       <div className="vn-box">
         <div className="vn-nameplate">
           <span className="eyebrow">奈何桥头</span>
-          <strong>{isNarrator ? '旁白' : speaker.name}</strong>
-          {showRole && <small>{speaker.role}</small>}
+          <strong>{t(isNarrator ? '旁白' : speaker.name)}</strong>
+          {showRole && <small>{t(speaker.role)}</small>}
         </div>
-        <p className={`vn-text${textDensity}`}>{line.inner ? `（内心）${line.text}` : line.text}</p>
+        <p className={`vn-text${textDensity}`}>{line.inner ? t('（内心）') + dialogueText : dialogueText}</p>
       </div>
     </div>
   </>;
 }
 
 export default function ChapterFour({ onContinue }: { onContinue: (winner: GhostId) => void; walkSpeed?: number }) {
+  const t = useUiText();
   const [stage, setStage] = useState<Stage>('dialogue');
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [winner, setWinner] = useState<GhostId | null>(null);
@@ -123,7 +127,7 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
     {stage === 'choice' && <section className="cfour-choice-panel" aria-label="选择保留前世记忆的亡魂">
       <div className="cfour-choice-stack">
         {choices.map((choice) => <button className={`cfour-choice-option is-${choice.id}`} key={choice.id} onClick={() => chooseWinner(choice.id)}>
-          <strong>{choice.label}</strong>
+          <strong>{t(choice.label)}</strong>
         </button>)}
       </div>
     </section>}
@@ -145,7 +149,7 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
 
     {(stage === 'ending' || stage === 'endingOut') && <section className="cfour-ending chapter-end">
       <EndSeal/>
-      <h2>第四章终了</h2>
+      <h2>{t("第四章终了")}</h2>
     </section>}
   </section>;
 }

@@ -1,3 +1,4 @@
+import { useUiText } from "../language";
 import { asset } from '../assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -89,6 +90,7 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue, active =
   renderDialogue: (line: Line, index: number, total: number, advance: () => void) => ReactNode;
   active?: boolean;
 }) {
+  const t = useUiText();
   const stage = useRef<HTMLDivElement>(null);
   const playback = useRef<AbortController>(null);
   const finishCallback = useRef(onFinish);
@@ -206,6 +208,6 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue, active =
       </div>
       {lineIndex !== null && renderDialogue(lines[lineIndex], lineIndex, lines.length, advance)}
     </div>
-    {active && <button type="button" className="soup-refusal-skip" onClick={finish}>跳过</button>}
+    {active && <button type="button" className="soup-refusal-skip" onClick={finish}>{t("跳过")}</button>}
   </section>;
 }

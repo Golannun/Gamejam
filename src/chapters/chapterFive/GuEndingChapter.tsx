@@ -1,3 +1,4 @@
+import { useUiText } from '../../language';
 import { asset } from '../../assetUrls';
 import { useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
@@ -84,8 +85,10 @@ function DialoguePanel({
   openingFade: boolean;
   showLocation?: boolean;
 }) {
+  const t = useUiText();
   const speaker = cast[line.speaker];
-  const textDensity = line.text.length > 180 ? ' very-long' : line.text.length > 100 ? ' long' : '';
+  const dialogueText = t(line.text);
+  const textDensity = dialogueText.length > 180 ? ' very-long' : dialogueText.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
     <div className={`vn-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingFade ? ' is-opening-line' : ''}`}>
@@ -93,10 +96,10 @@ function DialoguePanel({
       <div className="vn-box">
         <div className="vn-nameplate">
           {showLocation && <span className="eyebrow">奈何桥头</span>}
-          <strong>{speaker.name}</strong>
-          {line.speaker === 'mengpo' && <small>{speaker.role}</small>}
+          <strong>{t(speaker.name)}</strong>
+          {line.speaker === 'mengpo' && <small>{t(speaker.role)}</small>}
         </div>
-        <p className={`vn-text${textDensity}`}>{line.text}</p>
+        <p className={`vn-text${textDensity}`}>{dialogueText}</p>
       </div>
     </div>
   </>;

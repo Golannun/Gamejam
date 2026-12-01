@@ -346,6 +346,10 @@
   white-space: nowrap;
 }
 
+.app[lang='en'] .chapter-three-response-choice .interview-choice-duo > button {
+  column-gap: 10px;
+}
+
 @keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mask-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
