@@ -1,3 +1,4 @@
+import { useUiText } from "../language";
 export default function DialogueAdvanceLayer({
   onAdvance,
   locked = false,
@@ -7,13 +8,14 @@ export default function DialogueAdvanceLayer({
   locked?: boolean;
   hint?: string;
 }) {
+  const t = useUiText();
   return <button
     className={`dialogue-advance-layer${locked ? ' is-locked' : ''}`}
     type="button"
     disabled={locked}
-    aria-label={hint}
+    aria-label={t(hint)}
     onClick={onAdvance}
   >
-    <span>{hint}</span>
+    <span>{t(hint)}</span>
   </button>;
 }

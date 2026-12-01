@@ -1,3 +1,4 @@
+import { useUiText } from "./language";
 import { asset } from './assetUrls';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
@@ -138,6 +139,7 @@ export default function LinMemoryChapter({
   musicEnabled?: boolean;
   bgmVolume?: number;
 }) {
+  const t = useUiText();
   const bgmRef = useRef<HTMLAudioElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
@@ -387,7 +389,7 @@ export default function LinMemoryChapter({
             <i>{investigated.includes(id) ? '✓' : '?'}</i><b>{clue.label}</b>
           </button>)}
         </div>
-        <div className="lin-player" ref={playerRef} aria-label="小孟婆"><i className="lin-mengpo-sprite"/></div>
+        <div className="lin-player" ref={playerRef} aria-label={t("小孟婆")}><i className="lin-mengpo-sprite"/></div>
         {([
           ['studio', SCENE_TWO_START],
           ['fragment', SCENE_TWO_START + SCENE_WIDTH],
@@ -413,7 +415,7 @@ export default function LinMemoryChapter({
       { id: 'journey', label: '寻亲经历', complete: progress >= 2, detail: progress >= 2 ? '已回看' : '待前行' },
       { id: 'clues', label: '旧物线索', complete: investigated.length === Object.keys(clueMeta).length, detail: `${investigated.length} / ${Object.keys(clueMeta).length}` },
     ]}/>
-    <div className="lin-zone-caption" key={zoneIndex}><small>{zoneIndex === 1 || zoneIndex === 3 ? '记忆碎片路段' : `记忆场景 ${zoneIndex === 0 ? 1 : zoneIndex === 2 ? 2 : 3} / 3`}</small><strong>{zoneNames[zoneIndex]}</strong></div>
+    <div className="lin-zone-caption" key={zoneIndex}><small>{t(zoneIndex === 1 || zoneIndex === 3 ? '记忆碎片路段' : `记忆场景 ${zoneIndex === 0 ? 1 : zoneIndex === 2 ? 2 : 3} / 3`)}</small><strong>{t(zoneNames[zoneIndex])}</strong></div>
     <div className="lin-touch-controls" onPointerLeave={releaseMove}>
       <button aria-label="向左移动" onPointerDown={pressMove(-1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>←</button>
       <button aria-label="向右移动" onPointerDown={pressMove(1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>→</button>
@@ -425,12 +427,12 @@ export default function LinMemoryChapter({
         {cast[activeLine.speaker].portrait
           ? <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>
           : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${npcPortrait}-portrait.png`)} alt="" draggable={false}/>}
-        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{dialogueKind === 'truth' || dialogueKind === 'response' || dialogueKind === 'bridgeArrival' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查'}</span><strong>{cast[activeLine.speaker].name}</strong><small>{cast[activeLine.speaker].role}</small></div><p className="vn-text">{activeLine.text}</p></div>
+        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t(dialogueKind === 'truth' || dialogueKind === 'response' || dialogueKind === 'bridgeArrival' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查')}</span><strong>{t(cast[activeLine.speaker].name)}</strong><small>{t(cast[activeLine.speaker].role)}</small></div><p className="vn-text">{t(activeLine.text)}</p></div>
       </div>
     </>}
-    {mode === 'departure' && location === 'memory' && <section className="lin-departure-panel"><small>记忆调查完成</small><h2>要回奈何桥了吗？</h2><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回到奈何桥，听听林秀怎么说。</span></button><button onClick={() => chooseDeparture(false)}><b>再等等</b><span>再看看这些记忆，也许我还需要想一想。</span></button></section>}
-    {mode === 'choice' && location === 'bridge' && <section className="lin-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你想如何回应林秀？</h2><button onClick={() => chooseResponse('A')}><b>安慰她</b><span>我相信你没有忘记女儿。只是这么多年过去，你始终不愿放弃找到她的希望。</span></button><button onClick={() => chooseResponse('B')}><b>质问她</b><span>如果下一世不再有人因为你的寻亲经历而关注你，你还愿意继续寻找吗？</span></button></section>}
-    {mode === 'ending' && <section className="lin-ending"><small>林秀 · 记忆调查完成</small><h2>{responseChoice === 'A' ? '她仍想记得女儿' : '她也害怕失去帮助'}</h2><p>{responseChoice === 'A' ? '“哪怕转世之后一切都要重新开始，我也想再找她一次。”' : '“要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？”'}</p><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
+    {mode === 'departure' && location === 'memory' && <section className="lin-departure-panel"><small>{t("记忆调查完成")}</small><h2>{t("要回奈何桥了吗？")}</h2><button onClick={() => chooseDeparture(true)}><b>{t("出去吧")}</b><span>{t("是时候回到奈何桥，听听林秀怎么说。")}</span></button><button onClick={() => chooseDeparture(false)}><b>{t("再等等")}</b><span>{t("再看看这些记忆，也许我还需要想一想。")}</span></button></section>}
+    {mode === 'choice' && location === 'bridge' && <section className="lin-choice-panel"><small>{t("孟婆汤前 · 最后的回应")}</small><h2>{t("你想如何回应林秀？")}</h2><button onClick={() => chooseResponse('A')}><b>{t("安慰她")}</b><span>{t("我相信你没有忘记女儿。只是这么多年过去，你始终不愿放弃找到她的希望。")}</span></button><button onClick={() => chooseResponse('B')}><b>{t("质问她")}</b><span>{t("如果下一世不再有人因为你的寻亲经历而关注你，你还愿意继续寻找吗？")}</span></button></section>}
+    {mode === 'ending' && <section className="lin-ending"><small>{t("林秀 · 记忆调查完成")}</small><h2>{t(responseChoice === 'A' ? '她仍想记得女儿' : '她也害怕失去帮助')}</h2><p>{t(responseChoice === 'A' ? '“哪怕转世之后一切都要重新开始，我也想再找她一次。”' : '“要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？”')}</p><button onClick={onMemoryComplete}>{t("回到奈何桥走廊")}</button></section>}
   </section>;
 }
 

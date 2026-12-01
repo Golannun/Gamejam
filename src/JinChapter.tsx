@@ -1,3 +1,4 @@
+import { useUiText } from "./language";
 import { asset } from './assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
@@ -150,6 +151,7 @@ export default function JinChapter({
   bgmVolume?: number;
   sceneRevealComplete?: boolean;
 }) {
+  const t = useUiText();
   const [scene, setScene] = useState<SceneId>('home');
   const [facing, setFacing] = useState<Facing>('left');
   const [walkFrame, setWalkFrame] = useState<number | null>(null);
@@ -429,7 +431,7 @@ export default function JinChapter({
           </button>)}
           {exitProp && <button className={`jin-prop prop-gate ${nearProp?.id === exitProp.id ? 'prop-nearby' : ''}`} style={tileStyle(exitProp)} onClick={() => actionRef.current.inspect(exitProp)} aria-label={exitProp.label}><img className="jin-prop-art" src={asset(`${art}/${propArt.gate}.png`)} alt="" draggable={false}/><span>{exitProp.label}</span></button>}
           {scene === 'home' && jinVisible && <div className={`jin-actor jin-young ${jinPosition.x !== 17 ? 'jin-leaving' : ''}`} style={tileStyle(jinPosition)}><img src={asset('./art-test/jin-standing.png')} alt="" draggable={false}/></div>}
-          <div className={`jin-actor jin-player${walkFrame !== null ? ' walking' : ''}`} ref={playerRef} style={tileStyle(positionRef.current)} aria-label="小孟婆">
+          <div className={`jin-actor jin-player${walkFrame !== null ? ' walking' : ''}`} ref={playerRef} style={tileStyle(positionRef.current)} aria-label={t("小孟婆")}>
             <div className="jin-player-art" style={{
               backgroundImage: `url('${art}/mengpo/${facing}-${walkFrame === null ? 'idle' : 'walk'}.png')`,
               backgroundSize: walkFrame === null ? '100% 100%' : '400% 100%',
@@ -446,8 +448,8 @@ export default function JinChapter({
           <div className="bridge-caption">金万山的记忆已经结束</div>
         </div>
         <header className="bridge-memory-header"><span>奈何桥 · 第一章</span></header>
-        {!activeLine && !bridgeFinished && <section className="bridge-choice-panel"><small>孟婆汤前 · 最后的回应</small><h2>你会如何回应金万山？</h2><button onClick={() => chooseResponse(1)}><b>质问他</b><span>你明明知道会伤害无辜的人，却还是一次次献祭。</span></button><button onClick={() => chooseResponse(2)}><b>理解他的恐惧</b><span>你害怕契约惩罚，我能理解；但不能把别人的性命交出去。</span></button></section>}
-        {bridgeFinished && <section className="bridge-finished"><small>金万山的过往 · 完成</small><h2>这段记忆暂告一段落</h2><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
+        {!activeLine && !bridgeFinished && <section className="bridge-choice-panel"><small>{t("孟婆汤前 · 最后的回应")}</small><h2>{t("你会如何回应金万山？")}</h2><button onClick={() => chooseResponse(1)}><b>{t("质问他")}</b><span>{t("你明明知道会伤害无辜的人，却还是一次次献祭。")}</span></button><button onClick={() => chooseResponse(2)}><b>{t("理解他的恐惧")}</b><span>{t("你害怕契约惩罚，我能理解；但不能把别人的性命交出去。")}</span></button></section>}
+        {bridgeFinished && <section className="bridge-finished"><small>{t("金万山的过往 · 完成")}</small><h2>{t("这段记忆暂告一段落")}</h2><button onClick={onMemoryComplete}>{t("回到奈何桥走廊")}</button></section>}
       </>}
 
       <TaskGuide variant="chapter-one" ready={!introActive && !activeLine} eyebrow="调查线索"
@@ -457,17 +459,17 @@ export default function JinChapter({
           id: prop.id, label: prop.label, complete: examined.includes(prop.id), detail: examined.includes(prop.id) ? '已调查' : '待调查',
         }))}/>
 
-      {scene === 'cave' && leaveOptions && !activeLine && <aside className="jin-departure-options"><small>调查完成</small><strong>接下来要？</strong><button onClick={() => chooseDeparture(true)}><b>出去吧</b><span>是时候回去了</span></button><button onClick={() => chooseDeparture(false)}><b>再调查一下</b><span>还是再调查一下吧</span></button></aside>}
+      {scene === 'cave' && leaveOptions && !activeLine && <aside className="jin-departure-options"><small>{t("调查完成")}</small><strong>{t("接下来要？")}</strong><button onClick={() => chooseDeparture(true)}><b>{t("出去吧")}</b><span>{t("是时候回去了")}</span></button><button onClick={() => chooseDeparture(false)}><b>{t("再调查一下")}</b><span>{t("还是再调查一下吧")}</span></button></aside>}
 
       {activeLine && <>
         <DialogueAdvanceLayer onAdvance={advanceDialogue}/>
         <div key={`jin-line-${dialogueIndex}`} className={`vn-dialogue voice-${activeLine.speaker}${activeLine.speaker === 'narrator' ? ' is-narrator' : ''} jin-vn${openingLineFade ? ' is-opening-line' : ''}`}>
           {cast[activeLine.speaker].portrait && <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>}
-          <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">金万山的过往</span><strong>{cast[activeLine.speaker].name}</strong>{cast[activeLine.speaker].role && <small>{cast[activeLine.speaker].role}</small>}</div><p className="vn-text">{activeLine.text}</p></div>
+          <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t('金万山的过往')}</span><strong>{t(cast[activeLine.speaker].name)}</strong>{cast[activeLine.speaker].role && <small>{t(cast[activeLine.speaker].role)}</small>}</div><p className="vn-text">{t(activeLine.text)}</p></div>
         </div>
       </>}
 
-      {inventoryOpen && <div className="jin-overlay" onClick={() => setInventoryOpen(false)}><section className="inventory-card" onClick={(event) => event.stopPropagation()}><header><div><small>记忆碎片</small><h2>随身线索</h2></div><button onClick={() => setInventoryOpen(false)}>×</button></header>{inventory.length === 0 ? <p className="empty-bag">背包还是空的。调查屋里的方块物件来收集线索。</p> : <div className="clue-list">{inventory.map((id, index) => <article key={id}><b>{String(index + 1).padStart(2, '0')}</b><div><strong>{clueById[id]?.name}</strong><p>{clueById[id]?.description}</p></div></article>)}</div>}<footer><span>{inventory.length} 件线索</span><button onClick={() => setInventoryOpen(false)}>返回探索</button></footer></section></div>}
+      {inventoryOpen && <div className="jin-overlay" onClick={() => setInventoryOpen(false)}><section className="inventory-card" onClick={(event) => event.stopPropagation()}><header><div><small>{t("记忆碎片")}</small><h2>{t("随身线索")}</h2></div><button onClick={() => setInventoryOpen(false)}>×</button></header>{inventory.length === 0 ? <p className="empty-bag">{t("背包还是空的。调查屋里的方块物件来收集线索。")}</p> : <div className="clue-list">{inventory.map((id, index) => <article key={id}><b>{String(index + 1).padStart(2, '0')}</b><div><strong>{t(clueById[id]?.name ?? '')}</strong><p>{t(clueById[id]?.description ?? '')}</p></div></article>)}</div>}<footer><span>{inventory.length} 件线索</span><button onClick={() => setInventoryOpen(false)}>返回探索</button></footer></section></div>}
     </div>
   </section>;
 }

@@ -1,3 +1,4 @@
+import { useUiText } from "./language";
 import { asset } from './assetUrls';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
@@ -135,6 +136,7 @@ const responseLines: Record<'A' | 'B', Line[]> = {
   ],
 };
 export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: { onExit: () => void; onMemoryComplete: () => void; settings: GuMemorySettings }) {
+  const t = useUiText();
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const officeDeskRef = useRef<HTMLDivElement>(null);
@@ -483,8 +485,8 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
           <div className={`gu-player ${facing === 'left' ? 'face-left' : ''}`} ref={playerRef} aria-label="小孟婆的观测影子"><i className="gu-player-sprite"/></div>
         </div>
       </div>
-      <header className="gu-header"><button onClick={onExit}>← 返回章节</button><div className={`gu-timer ${remaining <= 12 ? 'urgent' : ''}`}><small>空间崩塌倒计时</small><b>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</b></div></header>
-      <TaskGuide variant="chapter-one" ready={mode !== 'dialogue' && mode !== 'transition'} eyebrow="关键证据" title={stageNames[stage]} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
+      <header className="gu-header"><button onClick={onExit}>{t("← 返回章节")}</button><div className={`gu-timer ${remaining <= 12 ? 'urgent' : ''}`}><small>{t("空间崩塌倒计时")}</small><b>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</b></div></header>
+      <TaskGuide variant="chapter-one" ready={mode !== 'dialogue' && mode !== 'transition'} eyebrow="关键证据" title={t(stageNames[stage])} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
         id: item.id,
         label: item.label,
         complete: collected.includes(item.id),
@@ -498,12 +500,12 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings }: 
       <DialogueAdvanceLayer onAdvance={advanceDialogue} hint="点击继续 · 空间暂停震动"/>
       <div className={`gu-dialogue voice-${line.speaker}`}>
         {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={asset(`./art-test/${cast.friend.portrait}-portrait.png`)} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={asset(`./art-test/${cast[line.speaker].portrait}-portrait.png`)} alt="" draggable={false}/> : null}
-        <div className="gu-dialogue-box"><div className="gu-name"><small>{stageNames[stage]}</small><strong>{cast[line.speaker].name}</strong><span>{cast[line.speaker].role}</span></div><p>{line.text}</p></div>
+        <div className="gu-dialogue-box"><div className="gu-name"><small>{t(stageNames[stage])}</small><strong>{t(cast[line.speaker].name)}</strong><span>{t(cast[line.speaker].role)}</span></div><p>{t(line.text)}</p></div>
       </div>
     </>}
-    {mode === 'choice' && <section className="gu-choice"><small>真相揭露 · 顾沉</small><h2>你要如何回应他？</h2><button onClick={() => selectResponse('A')}><b>指出他的过错</b><span>你先侵吞财产，又想杀人灭口。你真的觉得自己只是一个被背叛的人吗？</span></button><button onClick={() => selectResponse('B')}><b>承认他受到的伤害</b><span>他确实杀死了你，这件事不能因此被抹去。但你也不能把自己先前的所作所为一并忘掉。</span></button></section>}
-    {mode === 'collapsed' && <section className="gu-result"><small>记忆空间崩塌</small><h2>线索还没来得及拼完整</h2><p>顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。</p><button onClick={() => enterStage(stageRef.current)}>重新进入记忆</button></section>}
-    {mode === 'ending' && <section className="gu-result gu-final"><small>顾沉 · 记忆调查完成</small><h2>这段记忆暂告一段落</h2><p>顾沉低下头，似乎仍不愿承认自己曾经起过杀心。</p><button onClick={onMemoryComplete}>回到奈何桥走廊</button></section>}
+    {mode === 'choice' && <section className="gu-choice"><small>{t("真相揭露 · 顾沉")}</small><h2>{t("你要如何回应他？")}</h2><button onClick={() => selectResponse('A')}><b>{t("指出他的过错")}</b><span>{t("你先侵吞财产，又想杀人灭口。你真的觉得自己只是一个被背叛的人吗？")}</span></button><button onClick={() => selectResponse('B')}><b>{t("承认他受到的伤害")}</b><span>{t("他确实杀死了你，这件事不能因此被抹去。但你也不能把自己先前的所作所为一并忘掉。")}</span></button></section>}
+    {mode === 'collapsed' && <section className="gu-result"><small>{t("记忆空间崩塌")}</small><h2>{t("线索还没来得及拼完整")}</h2><p>{t("顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。")}</p><button onClick={() => enterStage(stageRef.current)}>{t("重新进入记忆")}</button></section>}
+    {mode === 'ending' && <section className="gu-result gu-final"><small>{t("顾沉 · 记忆调查完成")}</small><h2>{t("这段记忆暂告一段落")}</h2><p>{t("顾沉低下头，似乎仍不愿承认自己曾经起过杀心。")}</p><button onClick={onMemoryComplete}>{t("回到奈何桥走廊")}</button></section>}
     {mode === 'walk' && <div className="gu-controls-hint">方向键 / A D 移动　·　靠近证据后按 F　·　收齐证据后从左侧出口离开</div>}
   </section>;
 }
