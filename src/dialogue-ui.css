@@ -125,6 +125,15 @@
   padding-inline: clamp(18px, 5vw, 65px);
 }
 
+.app .soup-refusal .vn-dialogue > .vn-box {
+  height: clamp(150px, 25vh, 205px) !important;
+  padding: 41px clamp(18px, 5vw, 65px) clamp(8px, 1.6vh, 15px) !important;
+}
+
+.app .soup-refusal .vn-dialogue .vn-text {
+  letter-spacing: .045em;
+}
+
 .app .vn-dialogue.is-no-portrait .vn-nameplate {
   justify-content: flex-start;
 }

@@ -115,6 +115,7 @@ button { cursor: pointer; }
 .world-layer-corridor :is(.world-player, .world-ghost) { bottom: var(--corridor-ground); }
 .world-ghost { width: calc(var(--actor-height) * .65); transition: left .85s cubic-bezier(.18,.76,.25,1); }
 .world-layer-corridor-initial .world-ghost { transition: none; }
+.world-layer-instant-layout .world-ghost { transition: none; }
 .world-ghost { isolation: isolate; }
 .ghost-lin { height: calc(var(--actor-height) * .93); }
 .ghost-jin { height: calc(var(--actor-height) * 1.06); }
@@ -220,6 +221,7 @@ button { cursor: pointer; }
 .chapter-two-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
 .chapter-three-ending { animation: chapter-one-ending-in var(--mask-motion-duration) var(--mask-motion-ease) both; }
 .chapter-one-ending-note { width: min(720px, 72%); margin: clamp(18px, 3.2vh, 30px) 0 0; color: #c5b79f; font: 500 clamp(14px, 1.35vw, 19px)/1.75 'KaiTi', 'STKaiti', 'Kaiti SC', serif; letter-spacing: .08em; text-align: center; }
+.chapter-one-ending-note--single-line:lang(zh-CN) { width: min(1080px, calc(100% - 64px)); white-space: nowrap; }
 @keyframes chapter-one-ending-in { from { opacity: 0; } to { opacity: 1; } }
 .end-seal { width: 44px; height: 44px; margin-bottom: 17px; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); place-items: center; border: 1px solid #a94d44; color: #b8544b; font: 11px/1 'KaiTi', 'STKaiti', 'Kaiti SC', serif; writing-mode: horizontal-tb; }
 .chapter-end h2 { margin: 0; color: #dfd3b9; font: 500 clamp(28px, 4vw, 44px) 'KaiTi', 'STKaiti', 'Kaiti SC', 'Songti SC', serif; letter-spacing: .3em; text-indent: .3em; }

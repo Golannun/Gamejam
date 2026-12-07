@@ -133,6 +133,11 @@
 .task-guide--chapter-one .task-guide__description {
   margin-bottom: .4em;
 }
+.task-guide__hint {
+  margin: .7em 0 0;
+  font-size: inherit;
+  line-height: 1.4;
+}
 
 .chapter-settings {
   width: min(72vw, 340px);

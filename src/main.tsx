@@ -67,7 +67,7 @@ type Config = {
   image_ui_dialogue?: { value: string };
   image_ui_option?: { value: string };
 };
-type DialogueLine = { speaker: 'mengpo' | 'npc'; text: string };
+type DialogueLine = { speaker: 'mengpo' | 'npc' | 'narrator'; text: string };
 type Person = { id: GhostId; name: string; role: string; dialogue: DialogueLine[] };
 type VoiceId = 'mengpo' | 'narrator' | GhostId;
 type StoryLine = { speaker: VoiceId; text: string; openingFade?: boolean };
@@ -128,13 +128,13 @@ const prologueLines: StoryLine[] = [
   { speaker: 'lin', text: '请问，这里就是奈何桥吗？' },
   { speaker: 'mengpo', text: '正是。三位是来投胎的亡魂吧？请随我来。' },
   { speaker: 'mengpo', text: '三位稍等，我这就为你们准备孟婆汤。' },
-  { speaker: 'mengpo', text: '（小孟婆拿起汤勺，从锅中舀出孟婆汤，依次盛入碗中。打到第三碗时，汤锅已经见底。桌上只摆着两碗孟婆汤。）' },
+  { speaker: 'narrator', text: '小孟婆拿起汤勺，从锅中舀出孟婆汤，依次盛入碗中。打到第三碗时，汤锅已经见底。桌上只摆着两碗孟婆汤。' },
   { speaker: 'mengpo', text: '咦？怎么只剩两碗了？' },
   { speaker: 'jin', text: '两碗？你没弄错吧？我们可是三个人！这要怎么分？' },
   { speaker: 'lin', text: '那……是不是有一个人就没法喝汤了？！' },
   { speaker: 'gu', text: '先别急。孟婆大人，照规矩来说，少一碗汤会有什么后果？' },
   { speaker: 'mengpo', text: '有人将无法抹去执念再入轮回。孟婆汤需要特殊材料熬制，现有材料已经用完，短时间内无法重新熬制。' },
-  { speaker: 'mengpo', text: '亡魂又不能长时间滞留奈何桥，必须尽快完成引渡，否则你们的魂魄将会残损，即使重入轮回也无法修补。' },
+  { speaker: 'mengpo', text: '亡魂又不能长时间滞留孟婆亭，必须尽快完成引渡，否则你们的魂魄将会残损，即使重入轮回也无法修补。' },
   { speaker: 'gu', text: '所以，有一个人可以不用喝汤？' },
   { speaker: 'jin', text: '这……这真是……' },
   { speaker: 'mengpo', text: '是的。三位之中，两人需要喝下孟婆汤，忘却前世；有一人能够保留记忆，带着记忆转世。' },
@@ -181,14 +181,14 @@ const chapterThreeLinResponses: Record<'comfort' | 'question', StoryLine[]> = {
   question: [
     { speaker: 'mengpo', text: '你并不是个坚强的人，如果执意记得，对你也好、你的女儿也好，留下的只会是痛苦。' },
     { speaker: 'lin', text: '我当然愿意！可是……这些年一直有人帮我打听消息，也有人愿意听我讲女儿的事。要是没有了这些帮助，光靠我一个人，又怎么找得到她呢？' },
-    { speaker: 'lin', text: '可是......可是，如果不能见到她，如果我连记得她的资格都没有，我又算是什么？我这一生又在执着什么？' },
+    { speaker: 'lin', text: '可是……可是，如果不能见到她，如果我连记得她的资格都没有，我又算是什么？我这一生又在执着什么？' },
   ],
 };
 
 const chapterThreeFollowupLines: StoryLine[] = [
   { speaker: 'mengpo', text: '（看向金万山）你当真草菅人命，贪心不足，此生已尽，你连来生也要贪图吗？' },
   { speaker: 'jin', text: '我也是没有办法！我若是违约，下一世就会遭受惩罚！' },
-  { speaker: 'lin', text: '哪怕是如此，你......你怎么狠得下心杀那么多人啊！' },
+  { speaker: 'lin', text: '哪怕是如此，你……你怎么狠得下心杀那么多人啊！' },
   { speaker: 'gu', text: '我就说么，前面那么一口咬定是为了荣华富贵，结果只是个怕死鬼。' },
 ];
 
@@ -234,7 +234,7 @@ const people: Person[] = [
     { speaker: 'npc', text: '孟婆大人，我求求您，让我保留记忆吧。我有一个女儿，她很小的时候就走失了。这些年来，我一直在找她，可始终没有消息。' },
     { speaker: 'mengpo', text: '这么多年过去，你还没有放弃吗？' },
     { speaker: 'npc', text: '怎么能放弃呢？她是我的女儿啊。我怕自己喝下孟婆汤，就再也记不起她的模样了。如果能带着记忆转世，至少我还能继续找她。' },
-    { speaker: 'npc', text: '（林秀拿出一张旧照片。）' },
+    { speaker: 'narrator', text: '林秀拿出一张旧照片。' },
     { speaker: 'npc', text: '您看，这是她小时候的样子。我一直带着这张照片，从来没有弄丢过。' },
   ] },
   { id: 'jin', name: '金万山', role: '藏财的商人', dialogue: [
@@ -380,12 +380,12 @@ type MemoryCorridorTarget = 'jin' | 'gu' | 'chapterFour';
 const judgmentEntranceX = 930;
 const memoryCorridorLines: Record<MemoryCorridorTarget, string> = {
   jin: '这就是林秀最终的答案了，接下来应当去看金万山还隐藏了什么秘密。',
-  gu: '也许多说也无益。最后还剩下顾沉身上的谜团未曾解开......',
+  gu: '也许多说也无益。最后还剩下顾沉身上的谜团未曾解开……',
   chapterFour: '问询都已结束，各人的执念也昭然若揭，该做出最终的决定了。',
 };
 const memoryCorridorDestinations = { jin: 'jinChapter', gu: 'guMemory', chapterFour: 'chapterFour' } as const;
 
-function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0, onlyPerson = null, memoryTarget = null, onJudgment }:  { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number; onlyPerson?: GhostId | null; memoryTarget?: MemoryCorridorTarget | null; onJudgment?: () => void }) {
+function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, onTalk, chapterTwo = false, interviewPerson = null, availablePeople, playerResetSignal = 0, onlyPerson = null, memoryTarget = null, onJudgment, instantGhostLayout = false }:  { speed: number; backgroundColor: string; heardCount: number; blocked: boolean; npcsSpread: boolean; onTalk: (id: GhostId) => void; chapterTwo?: boolean; interviewPerson?: GhostId | null; availablePeople?: GhostId[]; playerResetSignal?: number; onlyPerson?: GhostId | null; memoryTarget?: MemoryCorridorTarget | null; onJudgment?: () => void; instantGhostLayout?: boolean }) {
   const t = useUiText();
   const host = useRef<HTMLDivElement>(null);
   const world = useRef<HTMLDivElement>(null);
@@ -523,7 +523,7 @@ function BridgeWorld({ speed, backgroundColor, heardCount, blocked, npcsSpread, 
 
   return <>
     <div className="world-viewport" ref={host} aria-label="奈何桥横版场景">
-      <div className={`world-layer${chapterTwo ? ' world-layer-corridor' : ''}${onlyPerson ? ' world-layer-corridor-initial' : ''}`} ref={world} style={{ width: 1400, backgroundColor }}>
+      <div className={`world-layer${chapterTwo ? ' world-layer-corridor' : ''}${onlyPerson ? ' world-layer-corridor-initial' : ''}${instantGhostLayout ? ' world-layer-instant-layout' : ''}`} ref={world} style={{ width: 1400, backgroundColor }}>
         {chapterTwo ? <div className="bridge-corridor" /> : <>
           <div className="bridge-upper" />
           <div className="bridge-lower" />
@@ -556,7 +556,7 @@ function VisualNovelDialogue({ line, onAdvance, eyebrow = '奈何桥', narratorE
   const textDensity = dialogueText.length > 180 ? ' very-long' : dialogueText.length > 100 ? ' long' : '';
   return <>
     <DialogueAdvanceLayer onAdvance={onAdvance}/>
-    <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${!showPortrait ? ' is-no-portrait' : ''}${openingFade ? ' is-opening-line' : ''}`}>
+    <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${!showPortrait && !isNarrator ? ' is-no-portrait' : ''}${openingFade ? ' is-opening-line' : ''}`}>
     {showPortrait && !isNarrator && voice.portrait && <img className="vn-bust" src={asset(`./art-test/${voice.portrait}-portrait.png`)} alt="" draggable={false}/>}
     <div className="vn-box">
       <div className="vn-nameplate"><span className="eyebrow">{t(isNarrator ? narratorEyebrow : eyebrow)}</span><strong>{t(voice.name)}</strong>{!isNarrator && (!isGhost || showCharacterRoles) && <small>{t(voice.role)}</small>}</div>
@@ -814,7 +814,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
     : phase === 'argument'
       ? argumentLines[argumentIndex]
       : phase === 'explore' && interviewLine
-        ? { speaker: interviewLine.speaker === 'npc' ? speaker! : 'mengpo', text: interviewLine.text }
+        ? { speaker: interviewLine.speaker === 'npc' ? speaker! : interviewLine.speaker, text: interviewLine.text }
         : phase === 'chapterTwo' && chapterTwoStage !== 'sceneReveal' && chapterTwoStage !== 'transition' && chapterTwoStage !== 'walk' && chapterTwoStage !== 'choice'
           ? chapterTwoLine
           : undefined;
@@ -1235,14 +1235,14 @@ function App({ initialConfig }: { initialConfig: Config }) {
     </section>}
 
     {(['prologue', 'explore', 'argument', 'chapterTwo'] as Phase[]).includes(phase) && <section className={`explore-screen${chapterTwoInFirstScene || phase !== 'chapterTwo' ? ' chapter-one-screen' : ''}`}>
-      <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={phase === 'chapterTwo' ? interviewed.length : heard.length} blocked={phase === 'chapterTwo' ? chapterTwoStage !== 'walk' : phase !== 'explore' || Boolean(speaker) || heard.length === 3 || sceneFade !== 'idle'} npcsSpread={phase === 'chapterTwo' ? true : npcsSpread} onTalk={phase === 'chapterTwo' ? startInterview : startConversation} chapterTwo={phase === 'chapterTwo' && !chapterTwoInFirstScene} interviewPerson={chapterTwoPerson} availablePeople={phase === 'chapterTwo' ? chapterTwoStage === 'walk' ? chapterTwoAvailablePeople : [] : undefined} playerResetSignal={chapterOnePlayerReset} onlyPerson={phase === 'chapterTwo' && !chapterTwoInFirstScene ? chapterTwoVisiblePerson : null}/>
-      {phase !== 'chapterTwo' && <TaskGuide variant="chapter-one" ready={phase === 'explore' && !speaker && sceneFade === 'idle'} key="chapter-one" eyebrow="本章目标" title="聆听逝者的过往" description="请与三位亡魂分别交谈，知悉他们的经历与诉求" items={chapterOneGuideOrder.map((id) => people.find((person) => person.id === id)!).map((person) => ({
+      <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={phase === 'chapterTwo' ? interviewed.length : heard.length} blocked={phase === 'chapterTwo' ? chapterTwoStage !== 'walk' : phase !== 'explore' || Boolean(speaker) || heard.length === 3 || sceneFade !== 'idle'} npcsSpread={phase === 'chapterTwo' ? true : npcsSpread} onTalk={phase === 'chapterTwo' ? startInterview : startConversation} chapterTwo={phase === 'chapterTwo' && !chapterTwoInFirstScene} interviewPerson={chapterTwoPerson} availablePeople={phase === 'chapterTwo' ? chapterTwoStage === 'walk' ? chapterTwoAvailablePeople : [] : undefined} playerResetSignal={chapterOnePlayerReset} onlyPerson={phase === 'chapterTwo' && !chapterTwoInFirstScene ? chapterTwoVisiblePerson : null} instantGhostLayout={sceneFade !== 'idle'}/>
+      {phase !== 'chapterTwo' && <TaskGuide variant="chapter-one" ready={phase === 'explore' && !speaker && sceneFade === 'idle'} key="chapter-one" eyebrow="本章目标" title="聆听逝者的过往" description="请与三位亡魂分别交谈，知悉他们的经历与诉求" hint="使用“A”“D”键控制小孟婆行走，靠近人物后按“F”键开始交谈" items={chapterOneGuideOrder.map((id) => people.find((person) => person.id === id)!).map((person) => ({
         id: person.id,
         label: person.name,
         complete: heard.includes(person.id),
         detail: heard.includes(person.id) ? '已了解' : '待交谈',
       }))}/>}
-      {phase === 'chapterTwo' && <TaskGuide variant="chapter-one" ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="本章目标" title="探索逝者的执念" description="向三位亡魂深入了解他们放不下的原因，每次只能提出一个问题。" items={people.map((person) => {
+      {phase === 'chapterTwo' && <TaskGuide variant="chapter-one" ready={!activeLine && (chapterTwoStage === 'walk' || chapterTwoStage === 'choice')} key="chapter-two" eyebrow="本章目标" title="探索逝者的执念" description="向三位亡魂深入了解他们放不下的原因，每次只能提出一个问题。" hint="使用“A”“D”键控制小孟婆行走，靠近人物后按“F”键开始交谈" items={people.map((person) => {
         const selected = interviewChoices[person.id];
         return {
           id: person.id,
@@ -1328,7 +1328,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
       <EndSeal/>
       <h2>{t("第一章终了")}</h2>
       <span className="end-rule"/>
-      <p className="chapter-one-ending-note">{t("不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。")}</p>
+      <p className="chapter-one-ending-note chapter-one-ending-note--single-line">{t("不甘离去的魂灵，对于常年游走于生死与遗忘之间的孟婆而言，实在是常见之物。")}</p>
     </section>}
     {phase === 'chapterTwoEnding' && <section className="chapter-end chapter-two-ending">
       <EndSeal/>

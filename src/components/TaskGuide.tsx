@@ -7,6 +7,31 @@ type ChapterSettings = {
 
 export const ChapterSettingsContext = createContext<ChapterSettings | null>(null);
 
+export function ChapterSettingsDock() {
+  const t = useUiText();
+  const settings = useContext(ChapterSettingsContext);
+  const settingsDialog = useRef<HTMLDialogElement>(null);
+
+  if (!settings) return null;
+
+  return <div className="chapter-tools">
+    <nav className="chapter-dock" aria-label={t("局内菜单")}>
+      <button type="button" aria-haspopup="dialog" onClick={() => {
+        settingsDialog.current?.showModal();
+      }}>{t("设置")}</button>
+    </nav>
+    <dialog className="chapter-settings" ref={settingsDialog} aria-label={t("局内设置")} onKeyDown={(event) => event.stopPropagation()}>
+      <div className="chapter-settings__stack">
+        <button type="button" className="chapter-settings__paper" onClick={() => settingsDialog.current?.close()}>{t("返回游戏")}</button>
+        <button type="button" className="chapter-settings__paper" onClick={() => {
+          settingsDialog.current?.close();
+          settings.returnToMainMenu();
+        }}>{t("返回主菜单")}</button>
+      </div>
+    </dialog>
+  </div>;
+}
+
 type TaskGuideItem = {
   id: string;
   label: string;
@@ -18,13 +43,14 @@ type TaskGuideProps = {
   eyebrow: string;
   title: string;
   description: string;
+  hint?: string;
   items: TaskGuideItem[];
   ready: boolean;
   variant?: 'default' | 'chapter-one';
   className?: string;
 };
 
-export default function TaskGuide({ eyebrow, title, description, items, ready, variant = 'default', className = '' }: TaskGuideProps) {
+export default function TaskGuide({ eyebrow, title, description, hint, items, ready, variant = 'default', className = '' }: TaskGuideProps) {
   const t = useUiText();
   const settings = useContext(ChapterSettingsContext);
   const [collapsed, setCollapsed] = useState(false);
@@ -62,6 +88,7 @@ export default function TaskGuide({ eyebrow, title, description, items, ready, v
           <em>{t(item.detail ?? (item.complete ? '已完成' : '待调查'))}</em>
         </li>)}
       </ul>
+      {hint && <p className="task-guide__hint">{t(hint)}</p>}
     </aside>}
     {settings && <dialog className="chapter-settings" ref={settingsDialog} aria-label={t("局内设置")} onKeyDown={(event) => event.stopPropagation()}>
       <div className="chapter-settings__stack">

@@ -1,6 +1,6 @@
 import { useUiText } from "./language";
 import { asset } from './assetUrls';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
 import './lin-memory.css';
@@ -20,6 +20,9 @@ const SCENE_THREE_START = SCENE_TWO_START + SCENE_WIDTH + ROAD_WIDTH;
 const MAP_WIDTH = SCENE_THREE_START + SCENE_WIDTH;
 const ZONE_WIDTH = SCENE_WIDTH;
 const VIEW_WIDTH = 1280;
+const PLAYER_START_X = 180;
+const LIN_OPENING_X = 470;
+const LIN_SCENE_TRIGGER_DISTANCE = Math.abs(LIN_OPENING_X - PLAYER_START_X) / 2;
 
 const cast: Record<Speaker, { name: string; role: string; color: string; clothes: string; portrait?: string }> = {
   mengpo: { name: '小孟婆', role: '新任引渡人', color: '#e6cba8', clothes: '#9e6552', portrait: 'mengpo' },
@@ -30,8 +33,8 @@ const cast: Record<Speaker, { name: string; role: string; color: string; clothes
 };
 
 const openingLines: Line[] = [
-  { speaker: 'mengpo', text: '林秀的记忆，从女儿刚走失的时候开始。' },
-  { speaker: 'mengpo', text: '沿着这条路往前，我想看看她后来经历了什么。' },
+  { speaker: 'mengpo', text: '看来我已经进入林秀执念伊始的时刻，看周围的景象，此时应当是几十年前吧？' },
+  { speaker: 'mengpo', text: '前面那个似乎是林秀？她的神色看起来不大对，过去看看她在做什么吧。' },
 ];
 const sceneOneMurmur: Line[] = [
   { speaker: 'mengpo', text: '照片被她攥得发皱。她把每一张相似的脸都看得很仔细。' },
@@ -129,7 +132,7 @@ export default function LinMemoryChapter({
   const viewportRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
-  const playerX = useRef(180);
+  const playerX = useRef(PLAYER_START_X);
   const direction = useRef(0);
   const modeRef = useRef<Mode>('dialogue');
   const progressRef = useRef(0);
@@ -140,6 +143,7 @@ export default function LinMemoryChapter({
   const interactRef = useRef<(id: TargetId) => void>(() => {});
   const timerRef = useRef<number | null>(null);
   const openingStartedRef = useRef(false);
+  const linSceneStartedRef = useRef(false);
   const [mode, setMode] = useState<Mode>('dialogue');
   const [dialogueKind, setDialogueKind] = useState<DialogueKind>('opening');
   const [dialogue, setDialogue] = useState<Line[]>([]);
@@ -148,9 +152,7 @@ export default function LinMemoryChapter({
   const [progress, setProgress] = useState(0);
   const [investigated, setInvestigated] = useState<ClueId[]>([]);
   const [heardVignettes, setHeardVignettes] = useState<VignetteId[]>([]);
-  const [zoneIndex, setZoneIndex] = useState(0);
-  const zoneRef = useRef(0);
-  const [linSceneOneX, setLinSceneOneX] = useState(470);
+  const [linSceneOneX, setLinSceneOneX] = useState(LIN_OPENING_X);
   const [linWalking, setLinWalking] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
   const chaseDuration = Math.max(1600, Math.round((655 - 470) / Math.max(20, chaseSpeed) * 1000));
@@ -237,7 +239,11 @@ export default function LinMemoryChapter({
       setHeardVignettes(nextHeard);
       startSequence('vignette', vignetteMeta[vignetteId].lines);
     }
-    else if (id === 'lin') startSequence('sceneOneMurmur', sceneOneMurmur);
+    else if (id === 'lin') {
+      if (linSceneStartedRef.current) return;
+      linSceneStartedRef.current = true;
+      startSequence('sceneOneMurmur', sceneOneMurmur);
+    }
     else if (id === 'interview') startSequence('sceneTwo', sceneTwoLines);
     else {
       const clueId = id as ClueId;
@@ -288,6 +294,10 @@ export default function LinMemoryChapter({
                 ? (nextVignette ? vignetteMeta[nextVignette].x + 112 : MAP_WIDTH - 65)
                 : MAP_WIDTH - 65;
           playerX.current = Math.max(65, Math.min(limit, playerX.current + direction.current * 225 * elapsed / 1000));
+          if (!linSceneStartedRef.current && Math.abs(playerX.current - linSceneOneX) <= LIN_SCENE_TRIGGER_DISTANCE) {
+            linSceneStartedRef.current = true;
+            startSequence('sceneOneMurmur', sceneOneMurmur);
+          }
         } else direction.current = 0;
         const scale = viewport.clientWidth / VIEW_WIDTH;
         const cameraX = Math.max(0, Math.min(MAP_WIDTH - VIEW_WIDTH, playerX.current - VIEW_WIDTH * 0.39));
@@ -295,8 +305,6 @@ export default function LinMemoryChapter({
         player.style.transform = `translateX(-50%) scaleX(${direction.current < 0 ? -1 : 1})`;
         player.classList.toggle('walking', direction.current !== 0);
         world.style.transform = `scale(${scale}) translate3d(${-cameraX}px,0,0)`;
-        const zone = playerX.current < SCENE_WIDTH ? 0 : playerX.current < SCENE_TWO_START ? 1 : playerX.current < SCENE_THREE_START ? 2 : playerX.current < SCENE_THREE_START + SCENE_WIDTH ? 3 : 4;
-        if (zone !== zoneRef.current) { zoneRef.current = zone; setZoneIndex(zone); }
         const stageVignettes: VignetteId[] = progressRef.current === 1 ? ['searchFailed', 'mediaInvite'] : progressRef.current === 2 ? ['donation', 'eventFocus'] : [];
         const nextVignette = stageVignettes.find((id) => !heardVignettesRef.current.includes(id));
         const targets: Array<{ id: TargetId; x: number }> = progressRef.current === 0
@@ -325,20 +333,12 @@ export default function LinMemoryChapter({
     };
   }, [onExit]);
 
-  const pressMove = (value: -1 | 1) => (event: PointerEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    if (modeRef.current !== 'walk') return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    direction.current = value;
-  };
-  const releaseMove = () => { direction.current = 0; };
   const activeLine = dialogue[dialogueIndex];
   const activeVignette = dialogueKind === 'vignette' ? heardVignettes[heardVignettes.length - 1] : undefined;
   const npcPortrait = activeLine?.speaker === 'passerby'
     ? activeVignette === 'searchFailed' ? 'neighbor' : 'passerby'
     : activeLine?.speaker === 'host' || activeLine?.speaker === 'staff' ? activeLine.speaker : undefined;
   const flipNpcPortrait = activeLine?.speaker === 'passerby' || (activeLine?.speaker === 'staff' && activeVignette === 'donation');
-  const zoneNames = ['街巷 · 女儿刚走失', '记忆碎片之路', '寻亲节目 · 公众关注', '记忆碎片之路', '旧居与办公室 · 未拆的信'];
   const progressTitle = progress === 0 ? '记忆片段一 · 寻找刚刚开始' : progress === 1 ? '记忆片段二 · 镜头前的林秀' : '记忆片段三 · 没有拆开的线索';
   return <section className="lin-memory-demo">
     <audio ref={bgmRef} src={bgmSrc} loop preload="auto" autoPlay={musicEnabled} hidden/>
@@ -355,7 +355,7 @@ export default function LinMemoryChapter({
           <BlockActor name="林秀 · 接到邀请" role="lin" left={850}/><BlockActor name="节目工作人员" role="staff" left={960}/>
         </div>
         <div className="lin-memory-zone lin-zone-studio" style={{ left: SCENE_TWO_START, width: ZONE_WIDTH }}>
-          <div className="studio-banner">寻亲进行时</div><div className="memory-ground"/>
+          <div className="memory-ground"/>
           <BlockActor name="林秀" role="lin" left={570}/><BlockActor name="主持人" role="host" left={750}/>
         </div>
         <div className="lin-memory-fragment-road road-two" style={{ left: SCENE_TWO_START + SCENE_WIDTH, width: ROAD_WIDTH }} aria-label="连接记忆片段的碎忆长路">
@@ -390,11 +390,6 @@ export default function LinMemoryChapter({
       { id: 'journey', label: '寻亲经历', complete: progress >= 2, detail: progress >= 2 ? '已回看' : '待前行' },
       { id: 'clues', label: '旧物线索', complete: investigated.length === Object.keys(clueMeta).length, detail: `${investigated.length} / ${Object.keys(clueMeta).length}` },
     ]}/>
-    <div className="lin-zone-caption" key={zoneIndex}><small>{t(zoneIndex === 1 || zoneIndex === 3 ? '记忆碎片路段' : `记忆场景 ${zoneIndex === 0 ? 1 : zoneIndex === 2 ? 2 : 3} / 3`)}</small><strong>{t(zoneNames[zoneIndex])}</strong></div>
-    <div className="lin-touch-controls" onPointerLeave={releaseMove}>
-      <button aria-label="向左移动" onPointerDown={pressMove(-1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>←</button>
-      <button aria-label="向右移动" onPointerDown={pressMove(1)} onPointerUp={releaseMove} onPointerCancel={releaseMove} onLostPointerCapture={releaseMove}>→</button>
-    </div>
     </>
     {mode === 'dialogue' && activeLine && <>
       <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning} hint={transitioning ? '回忆中……' : '点击继续'}/>
@@ -402,7 +397,7 @@ export default function LinMemoryChapter({
         {cast[activeLine.speaker].portrait
           ? <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>
           : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${npcPortrait}-portrait.png`)} alt="" draggable={false}/>}
-        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t(dialogueKind === 'truth' ? '奈何桥 · 林秀的回应' : '林秀 · 记忆调查')}</span><strong>{t(cast[activeLine.speaker].name)}</strong><small>{t(cast[activeLine.speaker].role)}</small></div><p className="vn-text">{t(activeLine.text)}</p></div>
+        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t(dialogueKind === 'truth' ? '奈何桥 · 林秀的回应' : '林秀的过往')}</span><strong>{t(cast[activeLine.speaker].name)}</strong><small>{t(cast[activeLine.speaker].role)}</small></div><p className="vn-text">{t(activeLine.text)}</p></div>
       </div>
     </>}
   </section>;

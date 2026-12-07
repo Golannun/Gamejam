@@ -60,7 +60,7 @@ const afterlifeDialogueLines: Line[] = [
 
 const ritualDialogueLines: Line[] = [
   { speaker: 'jin', text: '（他翻开古书，熟练地摆放祭祀器物。）' },
-  { speaker: 'jin', text: '（低声）只要继续，一切都会没事的......' },
+  { speaker: 'jin', text: '（低声）只要继续，一切都会没事的……' },
   { speaker: 'narrator', text: '烛火摇曳，屋内的阴影逐渐将他的影子吞没，连带他低声的呢喃一同逐渐模糊。' },
   { speaker: 'narrator', text: '一世的逃脱，最终也不过是一时的逃脱。躲得过一世，只是因为没有足够的勇气思考下一世。' },
 ];

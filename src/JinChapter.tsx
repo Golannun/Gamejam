@@ -78,25 +78,25 @@ const truthLines: Line[] = [
   { speaker: 'narrator', text: '然而邪术诡谲，他的灵魂被邪神刻下印记，如果不继续提供活人祭品，自己将性命不保。' },
   { speaker: 'narrator', text: '为了苟活，他后来又献祭了许多人命。直到自身寿数走到尽头，金万山只来得及将自己的财富与秘密悉数藏起，就一命呜呼。' },
   { speaker: 'narrator', text: '他执意保留前世记忆，不只是为了自己的巨量财富，更是为了继续与邪神的交易，避免自身遭到厄运的反噬。' },
-  { speaker: 'mengpo', text: '看来这就是金万山所隐藏的最大秘密，那么顾沉......' },
+  { speaker: 'mengpo', text: '看来这就是金万山所隐藏的最大秘密，那么顾沉……' },
 ];
 
 const props: Record<'home' | 'cave', Prop[]> = {
   home: [
     { id: 'cold-stove', label: '冷灶台', kind: 'stove', x: 4, y: 7, clue: { id: 'hunger', name: '冷灶台', description: '冷透的灶台，暗示着主人生活的困窘。' }, lines: [
       { speaker: 'mengpo', text: '看起来已经很久没有开火了。' },
-      { speaker: 'jin', text: '好饿......' },
+      { speaker: 'jin', text: '好饿……' },
       { speaker: 'narrator', text: '他捂着肚子，难受得直不起腰，却又强撑着往外走。' },
-      { speaker: 'jin', text: '不行，我必须去上工，否则这个月还不上欠款，只会饿更多的肚子......' },
+      { speaker: 'jin', text: '不行，我必须去上工，否则这个月还不上欠款，只会饿更多的肚子……' },
     ] },
     { id: 'debt-ledger', label: '欠账簿', kind: 'ledger', x: 9, y: 4, clue: { id: 'debts', name: '欠账簿', description: '记载着金万山每月所需还债数目的账册。' }, lines: [
       { speaker: 'mengpo', text: '根据账簿来看，金万山应当欠了一位王姓财主一笔不小的钱款。' },
-      { speaker: 'jin', text: '（跪在地上哀求）求您再宽限几天吧，我后天就领工钱了，到时候就可以还上这个月的债务......' },
+      { speaker: 'jin', text: '（跪在地上哀求）求您再宽限几天吧，我后天就领工钱了，到时候就可以还上这个月的债务……' },
       { speaker: 'narrator', text: '那财主却不领情，在他家里打量着，话里话外暗示他用房产抵押。' },
-      { speaker: 'jin', text: '（白了脸色）可我去哪儿住呢......' },
+      { speaker: 'jin', text: '（白了脸色）可我去哪儿住呢……' },
     ] },
     { id: 'old-book', label: '古书', kind: 'book', x: 14, y: 6, clue: { id: 'book', name: '邪术古书', description: '一本记载着人祭邪术的古书，似乎有将人命转化为财宝的能力。' }, lines: [
-      { speaker: 'mengpo', text: '这是......记载人祭邪术的书？' },
+      { speaker: 'mengpo', text: '这是……记载人祭邪术的书？' },
       { speaker: 'jin', text: '邪神大人在上，这是我为您带来的祭品。' },
       { speaker: 'narrator', text: '金万山将一张写着财主八字的纸条在祭坛上烧了，很快，一股不详的黑气升起。' },
       { speaker: 'evil', text: '我收到了你的祭品，你的愿望将会满足。' },
@@ -106,7 +106,7 @@ const props: Record<'home' | 'cave', Prop[]> = {
   cave: [
     { id: 'altar', label: '祭坛铜钱', kind: 'altar', x: 10, y: 5, clue: { id: 'coin', name: '祭祀铜钱', description: '金万山试图用来替代人命的献祭品，似乎并未发挥效用。' }, lines: [
       { speaker: 'mengpo', text: '这铜钱上有某种法力，看起来应当是人祭的替代品。' },
-      { speaker: 'evil', text: '不够......不够......再带不来令我满意的祭品，就用你自己的命来填补吧。' },
+      { speaker: 'evil', text: '不够……不够……再带不来令我满意的祭品，就用你自己的命来填补吧。' },
       { speaker: 'narrator', text: '金万山的嘴张了张，却惨白着脸说不出话来，他耸起的肩膀垮了下去，似乎是向命运低头了。' },
       { speaker: 'narrator', text: '不久后，村子里开始不断有人离奇死亡。' },
     ] },

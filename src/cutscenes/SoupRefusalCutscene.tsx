@@ -2,6 +2,7 @@ import { useUiText } from "../language";
 import { asset } from '../assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { ChapterSettingsDock } from '../components/TaskGuide';
 import './soup-refusal.css';
 
 const frames = {
@@ -22,27 +23,31 @@ type Motion = { layer: Layer; from: Pose; to: Pose; duration: number };
 type Beat = { motions?: Motion[]; hold?: number };
 type Guest = 'lin' | 'jin' | 'gu';
 const reachLayers = { lin: 'linReach', jin: 'jinReach', gu: 'guReach' } as const;
-const reachPoses: Record<Guest, Pose> = { lin: { x: 16, y: -8 }, jin: { x: 40, y: -3, angle: 22 }, gu: { x: 52, y: -7 } };
-type Line = { speaker: Guest | 'mengpo'; text: string };
+const reachPoses: Record<Guest, Pose> = { lin: { x: 16, y: -8 }, jin: { x: 40, y: 0.3, angle: 22 }, gu: { x: 51.5, y: -3.7 } };
+type Line = { speaker: Guest | 'mengpo' | 'narrator'; text: string };
 
 const lines: Line[] = [
-  { speaker: 'mengpo', text: '汤已经准备好了。' },
+  { speaker: 'mengpo', text: '想清楚了，你们当真都不愿主动喝汤？' },
+  { speaker: 'narrator', text: '小孟婆向三人确认，得到了一阵短暂的静默。' },
   { speaker: 'lin', text: '不行……我还不能忘记她。' },
   { speaker: 'jin', text: '这碗汤，我不能喝。' },
   { speaker: 'gu', text: '我不能忘了那个人。' },
   { speaker: 'mengpo', text: '……看来，得先听听你们的理由。' },
 ];
 
-const timing = { fade: 500, serve: 1060, pause: 430, crossfade: 400, withdraw: 820, finalHold: 800 };
+const timing = { fade: 500, serve: 1060, pause: 430, crossfade: 400, handExit: 600, offerWithdraw: 1100 };
 const offer = { x: 30, y: 39 };
 const bowl = { x: 40, y: 37 };
 const hidden = { opacity: 0 };
 const table = { x: 0, y: 0 };
 const below = (pose: Pose) => ({ ...pose, y: pose.y + 39 });
-const guests: Record<Guest, { at: Pose; entry: Pose; approach: number; feedback: Pose; response: number }> = {
-  lin: { at: { x: 16, y: -5 }, entry: { x: 11, y: -48 }, approach: 1110, feedback: { ...bowl, y: 38.1 }, response: 475 },
-  jin: { at: { x: 39, y: -4 }, entry: { x: 41, y: -55 }, approach: 990, feedback: bowl, response: 440 },
-  gu: { at: { x: 51, y: -11 }, entry: { x: 67, y: -38 }, approach: 850, feedback: { x: 36.2, y: 38.3, angle: -6 }, response: 380 },
+const bowlAfterLin = { ...bowl, y: 40.3 };
+const bowlAfterGu = { x: 36.2, y: 41.6, angle: -6 };
+const lower = (pose: Pose) => ({ ...pose, y: pose.y + 3.3 });
+const guests: Record<Guest, { at: Pose; entry: Pose; approach: number; bowlAfter?: Pose; response: number }> = {
+  lin: { at: { x: 16, y: -5 }, entry: { x: 11, y: -48 }, approach: 1110, bowlAfter: bowlAfterLin, response: 475 },
+  jin: { at: lower({ x: 39, y: -4 }), entry: lower({ x: 41, y: -55 }), approach: 990, response: 440 },
+  gu: { at: lower({ x: 47.8, y: -11 }), entry: lower({ x: 67, y: -38 }), approach: 850, bowlAfter: bowlAfterGu, response: 380 },
 };
 
 function frame({ x, y, opacity = 1, angle = 0 }: Pose) {
@@ -140,13 +145,15 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue, active =
       await play({ motions: [move('table', { ...table, ...hidden }, table, timing.fade)] });
       await play(serve);
       await speak(0);
+      await speak(1);
+      await play({ motions: [move('offer', offer, { ...below(offer), ...hidden }, timing.offerWithdraw)] });
 
+      let bowlPose = bowl;
       for (const [index, guest] of (['lin', 'jin', 'gu'] as const).entries()) {
         if (signal.aborted) return;
-        const { at, entry, approach, feedback, response } = guests[guest];
+        const { at, entry, approach, bowlAfter, response } = guests[guest];
         const reach = ready.has(reachLayers[guest]) ? reachLayers[guest] : guest;
         const reachAt = reach === guest ? at : reachPoses[guest];
-        if (index > 0) await play(serve);
         await play({ motions: [move(reach, { ...entry, ...hidden }, reachAt, approach)], hold: timing.pause });
         if (reach !== guest) {
           await play({ motions: [
@@ -154,26 +161,28 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue, active =
             move(guest, { ...at, ...hidden }, at, timing.crossfade),
           ] });
         }
-        const handAfter = guest === 'gu' ? { ...at, x: at.x - 2.1, y: at.y + 1.3 } : at;
-        await play({ motions: [
-          move('bowl', bowl, feedback, response),
-          move(guest, at, handAfter, response),
-        ] });
-        const restingBowl = guest === 'gu' ? { ...feedback, angle: -2 } : feedback;
-        if (guest === 'gu') await play({ motions: [move('bowl', feedback, restingBowl, 175)] });
-        await speak(index + 1);
-        await play({ motions: [move(guest, handAfter, { ...entry, ...hidden }, 600)] });
-        if (guest === 'gu') {
-          await play({ hold: timing.finalHold });
-          await play({ motions: [move('offer', offer, below(offer), timing.withdraw)] });
-          await speak(4);
-        } else {
-          await play({ motions: [
-            move('offer', offer, below(offer), timing.withdraw),
-            move('bowl', feedback, below(bowl), timing.withdraw),
-          ] });
+        const handAfter = bowlAfter
+          ? {
+            ...at,
+            x: at.x + bowlAfter.x - bowlPose.x,
+            y: at.y + bowlAfter.y - bowlPose.y,
+          }
+          : at;
+        const motions: Motion[] = [move(guest, at, handAfter, response)];
+        if (bowlAfter) {
+          motions.push(move('bowl', bowlPose, bowlAfter, response));
+          bowlPose = bowlAfter;
         }
+        await play({ motions });
+        const restingBowl = guest === 'gu' && bowlAfter ? { ...bowlAfter, angle: -2 } : bowlAfter;
+        if (guest === 'gu' && bowlAfter) {
+          await play({ motions: [move('bowl', bowlAfter, restingBowl!, 175)] });
+          bowlPose = restingBowl!;
+        }
+        await speak(index + 2);
+        await play({ motions: [move(guest, handAfter, { ...entry, ...hidden }, timing.handExit)] });
       }
+      await speak(5);
     };
 
     void run().catch((error: unknown) => {
@@ -208,6 +217,7 @@ export default function SoupRefusalCutscene({ onFinish, renderDialogue, active =
       </div>
       {lineIndex !== null && renderDialogue(lines[lineIndex], lineIndex, lines.length, advance)}
     </div>
+    {active && <ChapterSettingsDock/>}
     {active && <button type="button" className="soup-refusal-skip" onClick={finish}>{t("跳过")}</button>}
   </section>;
 }

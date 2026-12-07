@@ -48,7 +48,7 @@ const cast: Record<Speaker, { name: string; role: string; portrait?: string }> =
   mengpo: { name: '小孟婆', role: '记忆的观测者', portrait: 'mengpo' },
   gu: { name: '顾沉', role: '记忆中的合伙人', portrait: 'gu' },
   friend: { name: '朋友', role: '共同经营者', portrait: 'gu-friend' },
-  narrator: { name: '记忆回声', role: '片段旁白' },
+  narrator: { name: '旁白', role: '' },
 };
 
 const entryLines: Record<Stage, Line[]> = {
@@ -492,9 +492,9 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
     </>
     {mode === 'dialogue' && line && <>
       <DialogueAdvanceLayer onAdvance={advanceDialogue} hint="点击继续 · 空间暂停震动"/>
-      <div className={`gu-dialogue voice-${line.speaker}${openingLineFade && stage === 0 && dialogueIndex === 0 ? ' is-opening-line' : ''}`}>
+      <div className={`gu-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingLineFade && stage === 0 && dialogueIndex === 0 ? ' is-opening-line' : ''}`}>
         {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={asset(`./art-test/${cast.friend.portrait}-portrait.png`)} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={asset(`./art-test/${cast[line.speaker].portrait}-portrait.png`)} alt="" draggable={false}/> : null}
-        <div className="gu-dialogue-box"><div className="gu-name"><small>{t(stageNames[stage])}</small><strong>{t(cast[line.speaker].name)}</strong><span>{t(cast[line.speaker].role)}</span></div><p>{t(line.text)}</p></div>
+        <div className="gu-dialogue-box"><div className="gu-name"><small>{t(stageNames[stage])}</small><strong>{t(cast[line.speaker].name)}</strong>{line.speaker !== 'narrator' && <span>{t(cast[line.speaker].role)}</span>}</div><p>{t(line.text)}</p></div>
       </div>
     </>}
     {mode === 'collapsed' && <section className="gu-result"><small>{t("记忆空间崩塌")}</small><h2>{t("线索还没来得及拼完整")}</h2><p>{t("顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。")}</p><button onClick={() => enterStage(stageRef.current)}>{t("重新进入记忆")}</button></section>}

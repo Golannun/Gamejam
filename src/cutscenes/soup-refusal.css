@@ -30,6 +30,7 @@
 
 .soup-refusal-skip {
   position: absolute;
+  z-index: 60;
   right: 54px;
   bottom: auto;
   top: 48px;
