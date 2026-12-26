@@ -107,7 +107,7 @@
   padding-inline-start: var(--dialogue-text-inset);
 }
 
-.app :is(.vn-dialogue.is-narrator .vn-box, .gu-dialogue.voice-narrator .gu-dialogue-box, .gu-dialogue.voice-friend .gu-dialogue-box, .cfour-chapter .vn-dialogue.is-narrator .vn-box) {
+.app .gu-dialogue.voice-friend .gu-dialogue-box {
   padding-inline-start: var(--dialogue-text-inset);
 }
 
@@ -359,6 +359,68 @@
   column-gap: 10px;
 }
 
+.app .chapter-three-questioning .chapter-three-response-choice {
+  animation: chapter-three-choice-fade-in .9s ease both;
+}
+
+@keyframes chapter-three-choice-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.app .cfour-chapter .cfour-choice-panel {
+  width: min(680px, calc(100% - 32px));
+  animation: cfour-choice-fade-in .9s ease both;
+}
+
+.app .cfour-choice-panel .interview-choice-duo > button > b {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-inline: 0;
+  color: inherit;
+  font: 500 clamp(14px, 1.5vw, 19px)/1.4 var(--dialogue-kai);
+  letter-spacing: normal;
+  text-align: center;
+}
+
+@keyframes cfour-choice-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.app .interview-choice-panel .interview-choice-duo > button {
+  padding: 9px clamp(42px, 6vw, 68px);
+  border: 0;
+  background: transparent var(--asset-ui-choice-frame-warm-paper-png, url('../public/ui/choice-frame-warm-paper.png')) center / 100% 100% no-repeat;
+  box-shadow: none;
+  color: #3b291e;
+  text-shadow: 0 1px 0 #f0dfbd66;
+  filter: drop-shadow(0 5px 4px #100b0866);
+  transition: filter .18s ease, transform .18s ease;
+}
+
+.app .interview-choice-panel .interview-choice-duo > button::before,
+.app .interview-choice-panel .interview-choice-duo > button::after {
+  content: none;
+}
+
+.app .interview-choice-panel .interview-choice-duo > button > :is(b, span) {
+  color: inherit;
+}
+
+.app .interview-choice-panel .interview-choice-duo > button:is(:hover, :focus-visible, :active) {
+  border-color: transparent;
+  background: transparent var(--asset-ui-choice-frame-warm-paper-png, url('../public/ui/choice-frame-warm-paper.png')) center / 100% 100% no-repeat;
+  color: #2c1d15;
+  filter: brightness(1.055) drop-shadow(0 0 5px #b9915c66) drop-shadow(0 6px 5px #100b0873);
+  transform: translateY(-1px);
+}
+
+.app .interview-choice-panel .interview-choice-duo > button:focus-visible {
+  outline: 2px solid #d4b77e;
+  outline-offset: 2px;
+}
+
 @keyframes dialogue-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes mask-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -366,9 +428,19 @@
   animation: narrator-opening-fade var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
 }
 
+.app :is(.vn-dialogue, .gu-dialogue).is-closing-fade {
+  pointer-events: none;
+  animation: chapter-one-dialogue-fade-out .9s ease both;
+}
+
 @keyframes narrator-opening-fade {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes chapter-one-dialogue-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 .dialogue-advance-layer {

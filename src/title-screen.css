@@ -65,6 +65,8 @@
 }
 .title-item:focus-visible, .title-panel button:focus-visible { outline: 2px solid #f4d79a; outline-offset: -2px; }
 .title-item:disabled { opacity: .5; cursor: default; }
+.title-item-test { color: #f0d29a; letter-spacing: .14em; }
+.title-item-test::after { background: linear-gradient(90deg, #d3ad7c99, transparent); }
 
 .title-panel {
   position: absolute; left: 3.1%; top: 49%; width: 31%; max-height: 48%;

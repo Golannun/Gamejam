@@ -1,21 +1,24 @@
 import { useUiText } from "./language";
 import { asset } from './assetUrls';
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
+import ClueBagButton from './components/ClueBagButton';
 import {
   disposeNativeBridge,
   initializeNativeVibration,
   invokesNativeVibration,
   type NativeHapticStyle,
 } from './nativeBridge';
+import { setMengpoWalking, stopMengpoWalking } from './mengpoWalkAudio';
 import './gu-memory.css';
 
 type Speaker = 'mengpo' | 'gu' | 'friend' | 'narrator';
-type Line = { speaker: Speaker; text: string };
+type Line = { speaker: Speaker; text: string; openingFade?: boolean; closingFade?: boolean };
 type EvidenceId = 'corpse' | 'knife' | 'cup' | 'letter' | 'ledger' | 'contract' | 'exitAgreement' | 'secondKnife';
 type Stage = 0 | 1 | 2;
-type Mode = 'dialogue' | 'walk' | 'collapsed' | 'transition' | 'knifeDrop';
+type Mode = 'dialogue' | 'walk' | 'itemReveal' | 'choice' | 'collapsed' | 'transition' | 'knifeDrop';
+type CaseChoiceId = 'A' | 'B' | 'C';
 type Evidence = { id: EvidenceId; label: string; x: number; shape: string; lines: Line[] };
 export type GuMemorySettings = {
   hapticEnabled: boolean;
@@ -28,6 +31,8 @@ type TremorKind = 'entry' | 'ambient' | 'clue' | 'urgent';
 const MAP_WIDTH = 1900;
 const FRIEND_X = 1050;
 const KNIFE_DROP_MS = 720;
+const EVIDENCE_KEY_INTERACT_DISTANCE = 56;
+const EVIDENCE_HOVER_DISTANCE = 145;
 const friendConfrontation: Line[] = [
   { speaker: 'friend', text: '你约我来，是想把账目的事说清楚吗？' },
   { speaker: 'gu', text: '……我本来以为，我们还有商量的余地。' },
@@ -45,7 +50,7 @@ const officeArt = [
 const timeLimits = [38, 52, 78] as const;
 const stageNames = ['第一段 · 死亡现场', '第二段 · 账目疑云', '第三段 · 背叛与杀意'] as const;
 const cast: Record<Speaker, { name: string; role: string; portrait?: string }> = {
-  mengpo: { name: '小孟婆', role: '记忆的观测者', portrait: 'mengpo' },
+  mengpo: { name: '小孟婆', role: '新任引渡人', portrait: 'mengpo' },
   gu: { name: '顾沉', role: '记忆中的合伙人', portrait: 'gu' },
   friend: { name: '朋友', role: '共同经营者', portrait: 'gu-friend' },
   narrator: { name: '旁白', role: '' },
@@ -53,9 +58,8 @@ const cast: Record<Speaker, { name: string; role: string; portrait?: string }> =
 
 const entryLines: Record<Stage, Line[]> = {
   0: [
-    { speaker: 'mengpo', text: '这片记忆在排斥我。空间会时不时震动……我得尽快找出关键线索，在它彻底崩塌前离开。' },
-    { speaker: 'gu', text: '是他背叛了我……他夺走了我的一切。' },
-    { speaker: 'mengpo', text: '顾沉只记得自己死在这里，却把死亡之前发生的事藏了起来。' },
+    { speaker: 'mengpo', text: '这里的空间看起来很不稳定，顾沉似乎很抗拒回忆当下场景发生的事。', openingFade: true },
+    { speaker: 'mengpo', text: '先快速检查一下凶案现场吧，或许可以找到一些蹊跷，借助这些破绽勘破当前的不稳定区域，了解更多信息。', closingFade: true },
   ],
   1: [
     { speaker: 'friend', text: '顾沉，最近账目上的几笔款项始终对不上。我已经查过几次，希望你能给我一个解释。' },
@@ -69,19 +73,43 @@ const entryLines: Record<Stage, Line[]> = {
   ],
 };
 
+const postEvidenceLines: Line[] = [
+  { speaker: 'mengpo', text: '如果按照顾沉自己的说法去解释这些线索，似乎也能说通，但有一点非常奇怪——', openingFade: true, closingFade: true },
+];
+const caseChoices: Array<{ id: CaseChoiceId; label: string }> = [
+  { id: 'A', label: '尸体手上的切创' },
+  { id: 'B', label: '被弃置在现场的凶器' },
+  { id: 'C', label: '碎片四散的茶杯' },
+];
+const caseOutcomeLines: Record<CaseChoiceId, Line[]> = {
+  A: [
+    { speaker: 'mengpo', text: '根据尸体手上的创口，顾沉死前可能争抢过锐器。', openingFade: true },
+    { speaker: 'mengpo', text: '但这并不奇怪，面对他人企图行凶刺伤自己，争夺锐器是很正常的反应。', closingFade: true },
+    { speaker: 'narrator', text: '真相的光芒自小孟婆指尖溜走，顾沉的记忆猝然崩塌，一切陷入无边的黑暗。' },
+  ],
+  B: [
+    { speaker: 'mengpo', text: '凶器被随意丢在现场，凶手似乎对于自己杀人这件事感到极度意外和惊慌。', openingFade: true },
+    { speaker: 'mengpo', text: '但这也符合顾沉自己的说法，朋友与他之间没有明面上的矛盾，行凶之后有惊慌情绪也是正常的。这不是决定性的线索。', closingFade: true },
+    { speaker: 'narrator', text: '真相的光芒自小孟婆指尖溜走，顾沉的记忆猝然崩塌，一切陷入无边的黑暗。' },
+  ],
+  C: [
+    { speaker: 'mengpo', text: '茶杯的碎片呈溅射状分布，应该是有人用力将它掷向地面导致的。尸体下面有残留的茶水，说明茶杯在顾沉死亡前就已碎裂。', openingFade: true },
+    { speaker: 'mengpo', text: '在凶案发生前，他们之间似乎已经爆发了冲突？这是否与顾沉的死因直接关联？', closingFade: true },
+    { speaker: 'narrator', text: '顾沉的记忆仍在崩塌，似乎在阻止任何人窥探真相。但破绽撕出的口子中传来微弱的光亮，引领着小孟婆的步伐。' },
+    { speaker: 'mengpo', text: '看来这就是突破口了，从缝隙中继续向前吧。' },
+  ],
+};
+
 const evidence: Record<Stage, Evidence[]> = {
   0: [
     { id: 'corpse', label: '顾沉的尸体', x: 1450, shape: 'body', lines: [
-      { speaker: 'mengpo', text: '顾沉倒在办公室里。记忆没有留下清晰的经过，只剩下一场冲突的残影。' },
-      { speaker: 'gu', text: '我明明只是想拿回属于自己的东西……' },
+      { speaker: 'mengpo', text: '尸体上有一个三寸左右宽的贯穿伤，应该是顾沉的死因。右手指腹和虎口存在切创，他可能曾与人争抢过什么。', openingFade: true, closingFade: true },
     ] },
     { id: 'knife', label: '带血的匕首', x: 1120, shape: 'knife', lines: [
-      { speaker: 'mengpo', text: '一把带血的匕首。它确实是凶器，可记忆把是谁先拔刀的部分撕掉了。' },
-      { speaker: 'narrator', text: '袖口里闪过一道寒光，画面随即破碎。' },
+      { speaker: 'mengpo', text: '匕首被随意丢在地上，上面没有擦拭过血液的痕迹。', openingFade: true, closingFade: true },
     ] },
     { id: 'cup', label: '破碎的茶杯', x: 790, shape: 'cup', lines: [
-      { speaker: 'mengpo', text: '茶杯碎在地上。两个人在死前争吵过，这场冲突恐怕不是突然发生的。' },
-      { speaker: 'friend', text: '账目你总得给我一个解释。我们不能再这样合作下去了。' },
+      { speaker: 'mengpo', text: '顾沉与朋友在死亡前可能发生过争执，两人关系或许早已出现裂痕。', openingFade: true, closingFade: true },
     ] },
   ],
   1: [
@@ -128,32 +156,48 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
   const modeRef = useRef<Mode>('dialogue');
   const stageRef = useRef<Stage>(0);
   const collectedRef = useRef<EvidenceId[]>([]);
+  const bagOpenRef = useRef(false);
   const nearbyRef = useRef<string | null>(null);
+  const keyboardEvidenceRef = useRef<EvidenceId | null>(null);
+  const hoverableEvidenceRef = useRef<EvidenceId | null>(null);
   const knifeRevealedRef = useRef(false);
   const timeLeftRef = useRef<number>(timeLimits[0]);
   const advanceRef = useRef<() => void>(() => {});
-  const interactRef = useRef<(id: string) => void>(() => {});
+  const itemRevealAdvanceRef = useRef<() => void>(() => {});
+  const interactRef = useRef<(id: string, source?: 'keyboard' | 'pointer') => void>(() => {});
   const completeRef = useRef<(() => void) | null>(null);
+  const itemRevealCompleteRef = useRef<(() => void) | null>(null);
   const onExitRef = useRef(onExit);
   const settingsRef = useRef(settings);
   const hapticTimerRef = useRef<number | null>(null);
   const stageTimerRef = useRef<number | null>(null);
+  const dialogueCloseTimerRef = useRef<number | null>(null);
+  const itemRevealTimerRef = useRef<number | null>(null);
+  const dialogueClosingRef = useRef(false);
   const tremorRef = useRef<(kind: TremorKind) => void>(() => {});
   const openingStartedRef = useRef(false);
   const [stage, setStage] = useState<Stage>(0);
   const [collected, setCollected] = useState<EvidenceId[]>([]);
+  const [keyboardEvidence, setKeyboardEvidence] = useState<EvidenceId | null>(null);
+  const [hoverableEvidence, setHoverableEvidence] = useState<EvidenceId | null>(null);
+  const [bagOpen, setBagOpen] = useState(false);
   const [mode, setMode] = useState<Mode>('dialogue');
   const [dialogue, setDialogue] = useState<Line[]>([]);
   const [dialogueIndex, setDialogueIndex] = useState(0);
   const [openingLineFade, setOpeningLineFade] = useState(false);
+  const [dialogueClosing, setDialogueClosing] = useState(false);
   const [remaining, setRemaining] = useState<number>(timeLimits[0]);
   const [knifeRevealed, setKnifeRevealed] = useState(false);
   const [facing, setFacing] = useState<'left' | 'right'>('left');
-  const [hapticAvailable, setHapticAvailable] = useState<boolean | null>(null);
+  const [revealedEvidence, setRevealedEvidence] = useState<Evidence | null>(null);
+  const [revealedLines, setRevealedLines] = useState<Line[]>([]);
+  const [itemMemoryIndex, setItemMemoryIndex] = useState<number | null>(null);
+  const [itemRevealExit, setItemRevealExit] = useState<'idle' | 'dialogueOut' | 'itemOut' | 'toBag'>('idle');
 
   stageRef.current = stage;
   modeRef.current = mode;
   collectedRef.current = collected;
+  bagOpenRef.current = bagOpen;
   onExitRef.current = onExit;
   settingsRef.current = settings;
 
@@ -189,16 +233,12 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
         : stageRef.current === 1
           ? 'medium'
           : 'light';
-      void invokesNativeVibration(style).then((result) => {
-        if (!result.ok) setHapticAvailable(false);
-      });
+      void invokesNativeVibration(style);
       if (style === 'heavy') {
         if (hapticTimerRef.current !== null) window.clearTimeout(hapticTimerRef.current);
         hapticTimerRef.current = window.setTimeout(() => {
           hapticTimerRef.current = null;
-          void invokesNativeVibration('medium').then((result) => {
-            if (!result.ok) setHapticAvailable(false);
-          });
+          void invokesNativeVibration('medium');
         }, 145);
       }
     }
@@ -209,10 +249,34 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
   const startDialogue = (lines: Line[], onComplete: () => void) => {
     direction.current = 0;
     nearbyRef.current = null;
+    keyboardEvidenceRef.current = null;
+    hoverableEvidenceRef.current = null;
+    setKeyboardEvidence(null);
+    setHoverableEvidence(null);
     setDialogue(lines);
     setDialogueIndex(0);
     completeRef.current = onComplete;
     setModeRef('dialogue');
+  };
+  const openItemReveal = (item: Evidence, lines: Line[], onComplete: () => void) => {
+    direction.current = 0;
+    nearbyRef.current = null;
+    keyboardEvidenceRef.current = null;
+    hoverableEvidenceRef.current = null;
+    setKeyboardEvidence(null);
+    setHoverableEvidence(null);
+    setRevealedEvidence(item);
+    setRevealedLines(lines);
+    itemRevealCompleteRef.current = onComplete;
+    setModeRef('itemReveal');
+  };
+  const finishItemReveal = () => {
+    if (modeRef.current !== 'itemReveal') return;
+    const onComplete = itemRevealCompleteRef.current;
+    itemRevealCompleteRef.current = null;
+    setRevealedEvidence(null);
+    setRevealedLines([]);
+    onComplete?.();
   };
   const enterStage = (next: Stage) => {
     stageRef.current = next;
@@ -231,18 +295,65 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
       tremorRef.current('entry');
     }, 320);
   };
+  const transitionToStage = (next: Stage) => {
+    setModeRef('transition');
+    if (stageTimerRef.current !== null) window.clearTimeout(stageTimerRef.current);
+    stageTimerRef.current = window.setTimeout(() => {
+      stageTimerRef.current = null;
+      enterStage(next);
+    }, 900);
+  };
+  const chooseCase = (choice: CaseChoiceId) => {
+    if (modeRef.current !== 'choice') return;
+    startDialogue(caseOutcomeLines[choice], () => transitionToStage(choice === 'C' ? 1 : 0));
+  };
   const collapse = () => { direction.current = 0; setModeRef('collapsed'); };
 
   const advanceDialogue = () => {
-    if (dialogueIndex < dialogue.length - 1) {
-      setOpeningLineFade(false);
-      setDialogueIndex((index) => index + 1);
+    if (dialogueClosingRef.current) return;
+    const finish = () => {
+      dialogueClosingRef.current = false;
+      setDialogueClosing(false);
+      if (dialogueIndex < dialogue.length - 1) {
+        setOpeningLineFade(false);
+        setDialogueIndex((index) => index + 1);
+        return;
+      }
+      completeRef.current?.();
+      completeRef.current = null;
+    };
+    if (!dialogue[dialogueIndex]?.closingFade) {
+      finish();
       return;
     }
-    completeRef.current?.();
-    completeRef.current = null;
+    dialogueClosingRef.current = true;
+    setDialogueClosing(true);
+    if (dialogueCloseTimerRef.current !== null) window.clearTimeout(dialogueCloseTimerRef.current);
+    dialogueCloseTimerRef.current = window.setTimeout(() => {
+      dialogueCloseTimerRef.current = null;
+      finish();
+    }, 900);
   };
   advanceRef.current = advanceDialogue;
+
+  const advanceItemReveal = () => {
+    if (modeRef.current !== 'itemReveal' || itemRevealExit !== 'idle' || itemMemoryIndex === null) return;
+    if (itemMemoryIndex < revealedLines.length - 1) {
+      setItemMemoryIndex(itemMemoryIndex + 1);
+      return;
+    }
+    setItemRevealExit('dialogueOut');
+    if (itemRevealTimerRef.current !== null) window.clearTimeout(itemRevealTimerRef.current);
+    itemRevealTimerRef.current = window.setTimeout(() => {
+      setItemMemoryIndex(null);
+      setItemRevealExit(stageRef.current === 0 ? 'toBag' : 'itemOut');
+      itemRevealTimerRef.current = window.setTimeout(() => {
+        itemRevealTimerRef.current = null;
+        finishItemReveal();
+      }, 900);
+    }, 900);
+  };
+  itemRevealAdvanceRef.current = advanceItemReveal;
 
   useEffect(() => {
     if (!sceneRevealComplete || openingStartedRef.current) return;
@@ -250,6 +361,18 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
     setOpeningLineFade(true);
     startDialogue(entryLines[0], () => setModeRef('walk'));
   }, [sceneRevealComplete]);
+
+  useEffect(() => {
+    if (mode !== 'itemReveal') {
+      setItemMemoryIndex(null);
+      setItemRevealExit('idle');
+      return;
+    }
+    setItemMemoryIndex(null);
+    setItemRevealExit('idle');
+    const timer = window.setTimeout(() => setItemMemoryIndex(0), 900);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
 
   function evidencePosition(targetStage: Stage, item: Evidence) {
     const offset = tabletopPositions[item.id];
@@ -259,7 +382,7 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
       : item.x;
   }
 
-  const interact = (id: string) => {
+  const interact = (id: string, source: 'keyboard' | 'pointer' = 'pointer') => {
     if (modeRef.current !== 'walk') return;
     const currentStage = stageRef.current;
     if (id === 'friend') {
@@ -281,17 +404,29 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
     }
     const clue = evidence[currentStage].find((item) => item.id === id);
     if (id === 'secondKnife' && !knifeRevealedRef.current) return;
-    if (clue && Math.abs(playerX.current - evidencePosition(currentStage, clue)) > 118) return;
+    if (clue && (source === 'keyboard' ? keyboardEvidenceRef.current !== clue.id : hoverableEvidenceRef.current !== clue.id)) return;
     if (!clue || collectedRef.current.includes(clue.id)) return;
+    if (currentStage === 0) {
+      const willFindAll = collectedRef.current.length + 1 === evidence[0].length;
+      tremorRef.current(willFindAll ? 'entry' : 'clue');
+      openItemReveal(clue, clue.lines, () => {
+        const next = [...collectedRef.current, clue.id];
+        collectedRef.current = next;
+        setCollected(next);
+        if (willFindAll) startDialogue(postEvidenceLines, () => setModeRef('choice'));
+        else setModeRef('walk');
+      });
+      return;
+    }
     const next = [...collectedRef.current, clue.id];
     collectedRef.current = next;
     setCollected(next);
     const allFound = next.length === evidence[currentStage].length;
     tremorRef.current(allFound ? 'entry' : 'clue');
-    const lines = allFound
-      ? [...clue.lines, { speaker: 'mengpo' as const, text: currentStage === 0 ? '这段记忆快要撑不住了。线索已经够了，我得马上从左侧离开。' : currentStage === 1 ? '这些线索已经拼出账目的真相。空间又开始震动，出口在左边。' : '我终于知道他为何记住那场死亡，却不肯提起自己先动了杀念。记忆正在松动，先从左侧离开。' }]
+    const revealLines = allFound
+      ? [...clue.lines, { speaker: 'mengpo' as const, text: currentStage === 1 ? '这些线索已经拼出账目的真相。空间又开始震动，出口在左边。' : '我终于知道他为何记住那场死亡，却不肯提起自己先动了杀念。记忆正在松动，先从左侧离开。' }]
       : clue.lines;
-    startDialogue(lines, () => setModeRef('walk'));
+    openItemReveal(clue, revealLines, () => setModeRef('walk'));
   };
   interactRef.current = interact;
 
@@ -311,24 +446,23 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
   }, []);
 
   useEffect(() => {
-    let active = true;
-    void initializeNativeVibration().then((result) => {
-      if (active) setHapticAvailable(result.ok);
-    });
+    void initializeNativeVibration();
     const entryTimer = window.setTimeout(() => tremorRef.current('entry'), 650);
     const onPageHide = () => disposeNativeBridge();
     window.addEventListener('pagehide', onPageHide);
     return () => {
-      active = false;
       window.clearTimeout(entryTimer);
       if (hapticTimerRef.current !== null) window.clearTimeout(hapticTimerRef.current);
       if (stageTimerRef.current !== null) window.clearTimeout(stageTimerRef.current);
+      if (dialogueCloseTimerRef.current !== null) window.clearTimeout(dialogueCloseTimerRef.current);
+      if (itemRevealTimerRef.current !== null) window.clearTimeout(itemRevealTimerRef.current);
       window.removeEventListener('pagehide', onPageHide);
     };
   }, []);
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
+      if (bagOpenRef.current) return;
       const key = event.key.toLowerCase();
       if ((key === 'a' || key === 'arrowleft') && modeRef.current === 'walk') {
         direction.current = -1;
@@ -340,7 +474,11 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
         event.preventDefault();
       } else if (!event.repeat && (key === 'f' || key === ' ')) {
         if (modeRef.current === 'dialogue') advanceRef.current();
-        else if (modeRef.current === 'walk' && nearbyRef.current) interactRef.current(nearbyRef.current);
+        else if (modeRef.current === 'itemReveal') itemRevealAdvanceRef.current();
+        else if (modeRef.current === 'walk') {
+          if (keyboardEvidenceRef.current) interactRef.current(keyboardEvidenceRef.current, 'keyboard');
+          else if (nearbyRef.current) interactRef.current(nearbyRef.current, 'keyboard');
+        }
       } else if (!event.repeat && key === 'escape') onExitRef.current();
     };
     const up = (event: KeyboardEvent) => {
@@ -359,6 +497,7 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
     let shakeActiveFor = 0;
     let lastStage = stageRef.current;
     let hasLeftDialogue = false;
+    let wasWalking = false;
     const frame = (now: number) => {
       const dt = previous === 0 ? 0 : Math.min(50, now - previous) / 1000;
       previous = now;
@@ -366,14 +505,29 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
       const world = worldRef.current;
       const player = playerRef.current;
       if (viewport && world && player) {
-        if (modeRef.current === 'walk') {
+        const previousPlayerX = playerX.current;
+        const memoryActive = modeRef.current === 'walk' && !bagOpenRef.current;
+        if (memoryActive) {
           playerX.current = Math.max(70, Math.min(MAP_WIDTH - 50, playerX.current + direction.current * 250 * dt));
           timeLeftRef.current = Math.max(0, timeLeftRef.current - dt);
           const seconds = Math.ceil(timeLeftRef.current);
           if (seconds !== lastSecond) { lastSecond = seconds; setRemaining(seconds); }
           if (timeLeftRef.current <= 0) collapse();
-        } else direction.current = 0;
-        if (modeRef.current === 'walk') {
+        } else {
+          direction.current = 0;
+          if (keyboardEvidenceRef.current !== null || hoverableEvidenceRef.current !== null) {
+            keyboardEvidenceRef.current = null;
+            hoverableEvidenceRef.current = null;
+            setKeyboardEvidence(null);
+            setHoverableEvidence(null);
+          }
+        }
+        const walking = memoryActive && direction.current !== 0 && Math.abs(playerX.current - previousPlayerX) > 0.001;
+        if (walking !== wasWalking) {
+          wasWalking = walking;
+          setMengpoWalking('gu-memory', walking);
+        }
+        if (memoryActive) {
           if (!hasLeftDialogue) {
             hasLeftDialogue = true;
             shakeElapsed = 0;
@@ -408,12 +562,26 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
         const cameraX = Math.max(0, Math.min(MAP_WIDTH - viewport.clientWidth, playerX.current - viewport.clientWidth * .47));
         world.dataset.friendFacing = playerX.current < FRIEND_X ? 'left' : 'right';
         player.style.left = `${playerX.current}px`;
-        player.classList.toggle('walking', direction.current !== 0);
+        player.classList.toggle('walking', walking);
         world.style.transform = `translate3d(${-cameraX}px,0,0)`;
+        const evidenceDistances = evidence[stageRef.current]
+          .filter((item) => !collectedRef.current.includes(item.id) && (item.id !== 'secondKnife' || knifeRevealedRef.current))
+          .map((item) => ({ id: item.id, distance: Math.abs(playerX.current - evidencePosition(stageRef.current, item)) }));
+        const nextKeyboardEvidence = memoryActive
+          ? evidenceDistances.filter((target) => target.distance <= EVIDENCE_KEY_INTERACT_DISTANCE).sort((a, b) => a.distance - b.distance)[0]?.id ?? null
+          : null;
+        const nextHoverableEvidence = memoryActive
+          ? evidenceDistances.filter((target) => target.distance <= EVIDENCE_HOVER_DISTANCE).sort((a, b) => a.distance - b.distance)[0]?.id ?? null
+          : null;
+        if (keyboardEvidenceRef.current !== nextKeyboardEvidence) {
+          keyboardEvidenceRef.current = nextKeyboardEvidence;
+          setKeyboardEvidence(nextKeyboardEvidence);
+        }
+        if (hoverableEvidenceRef.current !== nextHoverableEvidence) {
+          hoverableEvidenceRef.current = nextHoverableEvidence;
+          setHoverableEvidence(nextHoverableEvidence);
+        }
         const targets: Array<{ id: string; x: number }> = [
-          ...evidence[stageRef.current]
-            .filter((item) => !collectedRef.current.includes(item.id) && (item.id !== 'secondKnife' || knifeRevealedRef.current))
-            .map((item) => ({ id: item.id, x: evidencePosition(stageRef.current, item) })),
           ...(stageRef.current === 2 && !knifeRevealedRef.current ? [{ id: 'friend', x: FRIEND_X }] : []),
           ...(collectedRef.current.length === evidence[stageRef.current].length ? [{ id: 'exit', x: 80 }] : []),
         ];
@@ -425,30 +593,36 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', blur); };
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+      stopMengpoWalking('gu-memory');
+    };
   }, []);
 
-  const press = (sign: -1 | 1) => (event: PointerEvent<HTMLButtonElement>) => {
-    event.preventDefault();
-    if (modeRef.current !== 'walk') return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    direction.current = sign;
-    setFacing(sign < 0 ? 'left' : 'right');
-  };
   const currentEvidence = evidence[stage];
   const visibleEvidence = currentEvidence.filter((item) => item.id !== 'secondKnife' || knifeRevealed);
   const droppingKnife = mode === 'knifeDrop' ? currentEvidence.find((item) => item.id === 'secondKnife') : undefined;
   const line = dialogue[dialogueIndex];
+  const itemMemoryLine = mode === 'itemReveal' && itemRevealExit !== 'itemOut' && itemRevealExit !== 'toBag' && itemMemoryIndex !== null
+    ? revealedLines[itemMemoryIndex]
+    : null;
   const allCollected = collected.length === currentEvidence.length;
+  const clueBagItems = collected.map((id) => ({
+    id,
+    title: Object.values(evidence).flat().find((item) => item.id === id)?.label ?? id,
+  }));
   const renderEvidence = (item: Evidence, tabletop?: number) => {
     const placement = tabletop !== undefined ? ' gu-evidence-on-desk' : item.id === 'letter' ? ' gu-evidence-floor-letter' : '';
-    return <button key={item.id} className={`gu-evidence gu-evidence-${item.shape} gu-evidence-with-art${placement} ${collected.includes(item.id) ? 'found' : ''}`} style={{ left: tabletop === undefined ? item.x : `${tabletop}%` }} onClick={() => interactRef.current(item.id)} aria-label={`调查${item.label}`}>
+    return <button key={item.id} className={`gu-evidence gu-evidence-${item.shape} gu-evidence-with-art${placement} ${keyboardEvidence === item.id ? 'gu-evidence-keyboard-nearby' : ''} ${hoverableEvidence === item.id ? 'gu-evidence-hover-range' : ''} ${collected.includes(item.id) ? 'found' : ''}`} style={{ left: tabletop === undefined ? item.x : `${tabletop}%` }} onClick={() => interactRef.current(item.id, 'pointer')} aria-label={`调查${item.label}`}>
       <img className="gu-evidence-sprite" src={asset(`./gu-memory/evidence-${item.id}.png`)} alt="" draggable={false}/>
       <i>{collected.includes(item.id) ? '✓' : '?'}</i><b>{item.label}</b>
     </button>;
   };
 
-  return <section className={`gu-chapter ${remaining <= 12 && mode === 'walk' ? 'gu-crumbling' : ''}`}>
+  return <section className={`gu-chapter ${remaining <= 12 && mode === 'walk' ? 'gu-crumbling' : ''}${mode === 'transition' ? ' gu-transition' : ''}`}>
     <>
       <div className={`gu-viewport ${remaining <= 12 && mode === 'walk' ? 'gu-crumbling' : ''}`} ref={viewportRef}>
         <div className={`gu-world gu-world-${stage}`} ref={worldRef} style={{ width: MAP_WIDTH }}>
@@ -473,31 +647,61 @@ export default function GuMemoryChapter({ onExit, onMemoryComplete, settings, sc
             : stage !== 0 && <div className="gu-memory-npc" style={{ left: FRIEND_X }}><img src={asset('./art-test/gu-friend-portrait.png')} alt="" draggable={false}/></div>}
           {visibleEvidence.filter((item) => stage !== 1 || tabletopPositions[item.id] === undefined).map((item) => renderEvidence(item))}
           {droppingKnife && <img className="gu-dagger-drop" src={asset('./gu-memory/evidence-secondKnife.png')} style={{ left: droppingKnife.x, animationDuration: `${KNIFE_DROP_MS}ms` }} alt="" draggable={false}/>}
-          <button className={`gu-exit ${allCollected ? 'open' : 'locked'}`} style={{ left: 80 }} onClick={() => interactRef.current('exit')} aria-label="左侧记忆出口">
-            <i>←</i><b>{allCollected ? '前往更早的记忆' : `线索 ${collected.length}/${currentEvidence.length}`}</b>
-          </button>
+          {allCollected && <button className="gu-exit open" style={{ left: 80 }} onClick={() => interactRef.current('exit')} aria-label="左侧记忆出口">
+            <i>←</i><b>{t('前往更早的记忆')}</b>
+          </button>}
           <div className={`gu-player ${facing === 'left' ? 'face-left' : ''}`} ref={playerRef} aria-label="小孟婆的观测影子"><i className="gu-player-sprite"/></div>
         </div>
       </div>
-      <header className="gu-header"><button onClick={onExit}>{t("← 返回章节")}</button><div className={`gu-timer ${remaining <= 12 ? 'urgent' : ''}`}><small>{t("空间崩塌倒计时")}</small><b>{String(Math.floor(remaining / 60)).padStart(2, '0')}:{String(remaining % 60).padStart(2, '0')}</b></div></header>
-      <TaskGuide variant="chapter-one" ready={mode !== 'dialogue' && mode !== 'transition'} eyebrow="关键证据" title={t(stageNames[stage])} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
+      <ClueBagButton
+        open={bagOpen}
+        onOpenChange={setBagOpen}
+        items={clueBagItems}
+        variant={stage === 0 ? 'memory-glass' : 'list'}
+        memoryLabel="顾沉的记忆镜匣"
+        memorySlots={stage === 0 ? [
+          { id: 'corpse', title: '顾沉的尸体', image: './gu-memory/evidence-corpse.png', shard: './ui/glass-shards/lin-photo.png', mask: './ui/glass-shards/lin-photo-mask.png', placement: 'photo' },
+          { id: 'knife', title: '带血的匕首', image: './gu-memory/evidence-knife.png', shard: './ui/glass-shards/lin-poster.png', mask: './ui/glass-shards/lin-poster-mask.png', placement: 'poster' },
+          { id: 'cup', title: '破碎的茶杯', image: './gu-memory/evidence-cup.png', shard: './ui/glass-shards/lin-files.png', mask: './ui/glass-shards/lin-files-mask.png', placement: 'files' },
+        ] : []}
+      />
+      <TaskGuide variant="chapter-one" ready={mode === 'walk'} eyebrow="关键证据" title={t(stageNames[stage])} description={allCollected ? '证据已齐，沿地图左侧找到出口。' : stage === 2 && !knifeRevealed ? '靠近记忆中的朋友，听听他怎么说。' : '找到全部物证，再从左侧出口离开。记忆将间歇震动，并在倒计时结束后崩塌。'} items={visibleEvidence.map((item) => ({
         id: item.id,
         label: item.label,
         complete: collected.includes(item.id),
         detail: collected.includes(item.id) ? '已找到' : '待调查',
       }))}/>
-      {hapticAvailable === false && <span className="gu-haptic-status">当前预览仅显示震屏；手机触觉震动需在 evomeme 平台内体验。</span>}
-      <div className="gu-controls" onPointerLeave={() => { direction.current = 0; }}><button onPointerDown={press(-1)} onPointerUp={() => { direction.current = 0; }} onPointerCancel={() => { direction.current = 0; }}>←</button><button onPointerDown={press(1)} onPointerUp={() => { direction.current = 0; }} onPointerCancel={() => { direction.current = 0; }}>→</button></div>
       <div className="gu-collapse-shade"/>
     </>
     {mode === 'dialogue' && line && <>
-      <DialogueAdvanceLayer onAdvance={advanceDialogue} hint="点击继续 · 空间暂停震动"/>
-      <div className={`gu-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${openingLineFade && stage === 0 && dialogueIndex === 0 ? ' is-opening-line' : ''}`}>
+      <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={dialogueClosing} hint=""/>
+      <div key={`${stage}-${dialogueIndex}-${line.text}`} className={`gu-dialogue voice-${line.speaker}${line.speaker === 'narrator' ? ' is-narrator' : ''}${line.openingFade || openingLineFade && stage === 0 && dialogueIndex === 0 ? ' is-opening-line' : ''}${dialogueClosing ? ' is-closing-fade' : ''}`}>
         {line.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={asset(`./art-test/${cast.friend.portrait}-portrait.png`)} alt="" draggable={false}/></div> : cast[line.speaker].portrait ? <img className="vn-bust" src={asset(`./art-test/${cast[line.speaker].portrait}-portrait.png`)} alt="" draggable={false}/> : null}
-        <div className="gu-dialogue-box"><div className="gu-name"><small>{t(stageNames[stage])}</small><strong>{t(cast[line.speaker].name)}</strong>{line.speaker !== 'narrator' && <span>{t(cast[line.speaker].role)}</span>}</div><p>{t(line.text)}</p></div>
+        <div className="gu-dialogue-box"><div className="gu-name"><small>{t('顾沉的过往')}</small><strong>{t(cast[line.speaker].name)}</strong>{line.speaker !== 'narrator' && <span>{t(cast[line.speaker].role)}</span>}</div><p>{t(line.text)}</p></div>
       </div>
     </>}
+    {mode === 'itemReveal' && revealedEvidence && <section className={`gu-item-reveal gu-item-reveal-${revealedEvidence.id} gu-item-reveal-stage-${stage}${itemRevealExit === 'itemOut' ? ' is-leaving' : ''}${itemRevealExit === 'toBag' ? ' is-to-bag' : ''}`} aria-label={t(revealedEvidence.label)}>
+      <article className="gu-item-reveal-card">
+        <header className="gu-item-reveal-item">
+          <div className="gu-item-reveal-visual"><img src={asset(`./gu-memory/evidence-${revealedEvidence.id}.png`)} alt={t(revealedEvidence.label)} draggable={false}/></div>
+          <h2>{t(revealedEvidence.label)}</h2>
+        </header>
+      </article>
+    </section>}
+    {itemMemoryLine && <>
+      <DialogueAdvanceLayer onAdvance={advanceItemReveal} locked={itemRevealExit !== 'idle'} hint=""/>
+      <div key={`${revealedEvidence?.id}-${itemMemoryIndex}`} className={`gu-dialogue gu-item-memory-dialogue voice-${itemMemoryLine.speaker}${itemMemoryLine.speaker === 'narrator' ? ' is-narrator' : ''} is-opening-line${itemRevealExit === 'dialogueOut' ? ' is-memory-leaving' : ''}`}>
+        {itemMemoryLine.speaker === 'friend' ? <div className="vn-bust gu-friend-bust"><img src={asset(`./art-test/${cast.friend.portrait}-portrait.png`)} alt="" draggable={false}/></div> : cast[itemMemoryLine.speaker].portrait ? <img className="vn-bust" src={asset(`./art-test/${cast[itemMemoryLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/> : null}
+        <div className="gu-dialogue-box"><div className="gu-name"><small>{t('顾沉的过往')}</small><strong>{t(cast[itemMemoryLine.speaker].name)}</strong>{itemMemoryLine.speaker !== 'narrator' && <span>{t(cast[itemMemoryLine.speaker].role)}</span>}</div><p>{t(itemMemoryLine.text)}</p></div>
+      </div>
+    </>}
+    {mode === 'choice' && <section className="interview-choice-panel gu-case-choice" aria-label={t('选择破绽')}>
+      <div className="interview-choice-duo">
+        {caseChoices.map((choice) => <button key={choice.id} onClick={() => chooseCase(choice.id)}>
+          <b>{choice.id}</b><span>{t(choice.label)}</span>
+        </button>)}
+      </div>
+    </section>}
     {mode === 'collapsed' && <section className="gu-result"><small>{t("记忆空间崩塌")}</small><h2>{t("线索还没来得及拼完整")}</h2><p>{t("顾沉的记忆拒绝继续显现。重新进入这一段，再寻找遗漏的证据。")}</p><button onClick={() => enterStage(stageRef.current)}>{t("重新进入记忆")}</button></section>}
-    {mode === 'walk' && <div className="gu-controls-hint">方向键 / A D 移动　·　靠近证据后按 F　·　收齐证据后从左侧出口离开</div>}
   </section>;
 }

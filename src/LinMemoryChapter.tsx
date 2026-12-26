@@ -3,15 +3,16 @@ import { asset } from './assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
+import ClueBagButton from './components/ClueBagButton';
+import { setMengpoWalking, stopMengpoWalking } from './mengpoWalkAudio';
 import './lin-memory.css';
 
-type Speaker = 'mengpo' | 'lin' | 'passerby' | 'host' | 'staff';
-type Line = { speaker: Speaker; text: string };
-type DialogueKind = 'opening' | 'sceneOneMurmur' | 'sceneOneTalk' | 'sceneTwo' | 'vignette' | 'clue' | 'truth';
-type Mode = 'dialogue' | 'walk';
+type Speaker = 'mengpo' | 'lin' | 'passerby' | 'neighbor' | 'narrator' | 'host' | 'staff';
+type Line = { speaker: Speaker; text: string; name?: string; role?: string; openingFade?: boolean; closingFade?: boolean };
+type DialogueKind = 'opening' | 'sceneOneMurmur' | 'sceneOneTalk' | 'photoAfterglow' | 'firstStreetGuide' | 'despairGuide' | 'sceneTwo' | 'studioGuide' | 'longSilenceIntro' | 'longSilenceEdge' | 'laterLin' | 'archiveGuide' | 'vignette' | 'clue' | 'truth';
+type Mode = 'dialogue' | 'walk' | 'itemReveal' | 'benchWait' | 'benchAutoWalk' | 'studioGuideStop' | 'studioGuideWalk' | 'studioGuidePause' | 'longSilenceWalkStop' | 'longSilenceWalkTrigger' | 'archiveGuideStop';
 type ClueId = 'photo' | 'poster' | 'files';
 type VignetteId = 'searchFailed' | 'mediaInvite' | 'donation' | 'eventFocus';
-type TargetId = 'lin' | 'interview' | ClueId | VignetteId;
 type Clue = { label: string; x: number; kind: string };
 const SCENE_WIDTH = 1800;
 const ROAD_WIDTH = 1300;
@@ -21,13 +22,41 @@ const MAP_WIDTH = SCENE_THREE_START + SCENE_WIDTH;
 const ZONE_WIDTH = SCENE_WIDTH;
 const VIEW_WIDTH = 1280;
 const PLAYER_START_X = 180;
+const PLAYER_WALK_SPEED = 225;
+const SECOND_STREET_BENCH_APPROACH_X = 1318;
+const SECOND_STREET_BENCH_X = 1458;
+const CHARACTER_BODY_WIDTH = 70.5;
+const INVITATION_PAIR_SHIFT_X = 110;
+// 触发点与自动行走落点一起右移一个身位，保持两点间距不变。
+const STUDIO_GUIDE_X = SCENE_TWO_START - INVITATION_PAIR_SHIFT_X - CHARACTER_BODY_WIDTH * 2;
+const STUDIO_GUIDE_APPROACH_X = STUDIO_GUIDE_X - CHARACTER_BODY_WIDTH * 2;
+const STUDIO_GUIDE_STOP_MS = 300;
+const STUDIO_GUIDE_PAUSE_MS = 1000;
+const ROAD_TWO_LIN_LOCAL_X = Math.round(ROAD_WIDTH * 2 / 3);
+const ROAD_TWO_LIN_X = SCENE_TWO_START + SCENE_WIDTH + ROAD_TWO_LIN_LOCAL_X;
+const LONG_SILENCE_INTRO_X = SCENE_TWO_START + SCENE_WIDTH - 260 - CHARACTER_BODY_WIDTH;
+const ARCHIVE_GUIDE_APPROACH_X = SCENE_THREE_START - CHARACTER_BODY_WIDTH * 3;
+const ARCHIVE_GUIDE_PAUSE_MS = 1000;
 const LIN_OPENING_X = 470;
-const LIN_SCENE_TRIGGER_DISTANCE = Math.abs(LIN_OPENING_X - PLAYER_START_X) / 2;
+const LIN_ORIGINAL_CHASE_END_X = 655;
+const PASSERBY_ORIGINAL_X = 700;
+const LIN_CHASE_DISTANCE_RATIO = 2 / 3;
+const LIN_CHASE_DISTANCE = (LIN_ORIGINAL_CHASE_END_X - LIN_OPENING_X) * LIN_CHASE_DISTANCE_RATIO;
+const LIN_CHASE_END_X = LIN_OPENING_X + LIN_CHASE_DISTANCE;
+const ORIGINAL_OPENING_GAP = PASSERBY_ORIGINAL_X - LIN_ORIGINAL_CHASE_END_X;
+const PASSERBY_OPENING_X = LIN_CHASE_END_X + ORIGINAL_OPENING_GAP * 2;
+const DIALOGUE_TRIGGER_DISTANCE = Math.abs(LIN_OPENING_X - PLAYER_START_X) / 2;
+const LATER_LIN_TRIGGER_X = ROAD_TWO_LIN_X - DIALOGUE_TRIGGER_DISTANCE;
+const LONG_SILENCE_STOP_X = LATER_LIN_TRIGGER_X - CHARACTER_BODY_WIDTH * 3;
+const CLUE_KEY_INTERACT_DISTANCE = 56;
+const INTERVIEW_TRIGGER_X = SCENE_TWO_START + 570;
 
 const cast: Record<Speaker, { name: string; role: string; color: string; clothes: string; portrait?: string }> = {
   mengpo: { name: '小孟婆', role: '新任引渡人', color: '#e6cba8', clothes: '#9e6552', portrait: 'mengpo' },
   lin: { name: '林秀', role: '记忆中的母亲', color: '#d9b69c', clothes: '#65766c', portrait: 'lin' },
   passerby: { name: '路人', role: '街巷行人', color: '#b7a99a', clothes: '#595765' },
+  neighbor: { name: '邻居', role: '', color: '#c2b19f', clothes: '#65606a' },
+  narrator: { name: '旁白', role: '', color: '#d7c5ad', clothes: '#56505a' },
   host: { name: '节目主持人', role: '寻亲节目', color: '#dfc9a7', clothes: '#78554f' },
   staff: { name: '工作人员', role: '电话中的声音', color: '#c3b6a3', clothes: '#5b6470' },
 };
@@ -37,23 +66,71 @@ const openingLines: Line[] = [
   { speaker: 'mengpo', text: '前面那个似乎是林秀？她的神色看起来不大对，过去看看她在做什么吧。' },
 ];
 const sceneOneMurmur: Line[] = [
-  { speaker: 'mengpo', text: '照片被她攥得发皱。她把每一张相似的脸都看得很仔细。' },
-  { speaker: 'lin', text: '孩子，你在哪里……你听见妈妈在找你吗？' },
-  { speaker: 'mengpo', text: '前面有位路人。林秀又拿起照片，快步追了上去。' },
+  { speaker: 'lin', role: '', text: '走失的地方......先去走失的地方问问吧。' },
+  { speaker: 'narrator', text: '林秀努力抑制着发颤的身体。她已经不记得自己是怎样出了家门，回过神时已站在街边愣了许久，手中攥着上周刚带女儿拍的照片。她努力定神，朝着街边一个坐店的女子走去。' },
 ];
 const sceneOneTalk: Line[] = [
-  { speaker: 'lin', text: '您好，请问您见过照片上的孩子吗？她那天穿着浅色的外套。' },
-  { speaker: 'passerby', text: '抱歉，我没有见过。你别着急，再问问附近的人吧。' },
-  { speaker: 'lin', text: '没关系，谢谢您。如果您想起什么，能不能联系我？' },
-  { speaker: 'mengpo', text: '她挨家挨户打听，张贴寻人启事，不放过任何一点消息。' },
+  { speaker: 'lin', role: '', text: '姐，您见过照片上的这个小孩吗？' },
+  { speaker: 'passerby', role: '', text: '（看了眼照片）我有点印象，应该下午的时候吧，这个小姑娘让个女的领走了。' },
+  { speaker: 'lin', role: '', text: '（连忙）什么样的女的？' },
+  { speaker: 'passerby', role: '', text: '没什么印象了，反正小姑娘肯定是这个小姑娘，扎的小辫都一模一样的。' },
+  { speaker: 'narrator', text: '那正是林秀在女儿出门前亲手为她扎的，林秀终于忍不住要流泪，她强忍着道了谢，逃也似的跑开了。后面她拿着照片又问了许多人，却再没有什么线索。' },
 ];
+const photoAfterglowLines: Line[] = [
+  { speaker: 'mengpo', text: '那张照片，应当是她在忘川旁拿出来的那一张吧。' },
+  { speaker: 'mengpo', text: '（小孟婆伸手触碰了一下那张照片。）' },
+  { speaker: 'narrator', text: '一段记忆向小孟婆涌来，片刻前发生的事情在她面前摊开。' },
+];
+const firstStreetGuideLines: Line[] = [
+  { speaker: 'mengpo', text: '回忆的流速变得滞涩了。看来此时可获取的线索所剩不多。', openingFade: true },
+  { speaker: 'mengpo', text: '继续往前走吧，渡过前方的回忆碎片区，应当就可以进入新的时间线了。', closingFade: true },
+];
+const despairGuideLines: Line[] = [
+  { speaker: 'mengpo', text: '看来从最初时开始，林秀面临的阻碍就非同小可。', openingFade: true },
+  { speaker: 'narrator', text: '小孟婆继续向前。原本逼仄的道路不知何时起变得深而无边，像是林秀无数次挣扎汇聚的河流，又像是她无望情绪的回响。' },
+  { speaker: 'mengpo', text: '回忆似乎在前方收束了，有什么东西在喧闹......' },
+  { speaker: 'narrator', text: '一只瘦弱苍白的手拿起了座机听筒，终止了那锲而不舍的电话铃声。', closingFade: true },
+];
+const photoRevealContent = {
+  title: '女儿旧照',
+  memory: [
+    { speaker: '林秀', narrator: false, text: '你说什么？' },
+    { speaker: '旁白', narrator: true, text: '林秀向来是个温和的人，但哪怕是她，此刻也是满脸惊怒。孩子丢了的消息叫她一时站立不稳，只能扶着墙勉强支撑。' },
+    { speaker: '旁白', narrator: true, text: '她母亲似乎小声向她解释着什么，可她已经听不进去。她手中还拿着刚从照相馆拿回来的刚洗出来的照片——那是她本想留给出去玩回来后的女儿的惊喜。' },
+    { speaker: '林秀', narrator: false, text: '出去找......我爸一个人怎么找得着？不行，我也要出去！' },
+    { speaker: '旁白', narrator: true, text: '说完，她不顾母亲的劝阻，冲出了房门。' },
+  ],
+} as const;
 const sceneTwoLines: Line[] = [
-  { speaker: 'mengpo', text: '时间又往后走了几年。林秀开始通过媒体和寻亲节目扩大寻找范围。' },
-  { speaker: 'host', text: '林女士，节目播出后，很多观众认出了您。有人提供线索，也有人捐款帮助。' },
-  { speaker: 'lin', text: '谢谢大家。只要有更多人看见她，我就多一分找到她的希望。' },
-  { speaker: 'host', text: '节目结束后，我们还收到新的采访邀约和活动邀请，您愿意继续参加吗？' },
-  { speaker: 'lin', text: '当然愿意。我会一直讲下去，只要还有人记得这件事。' },
-  { speaker: 'mengpo', text: '起初，她把关注当成寻找女儿的助力。后来，她也渐渐习惯了被众人认出的感觉。' },
+  { speaker: 'staff', name: '节目工作人员', role: '', text: '林女士，这是本期节目的录制酬劳。另外，还有不少观众给您捐了款，希望能帮您继续寻找女儿。', openingFade: true },
+  { speaker: 'lin', role: '', text: '（接过信封，有些意外）这么多……真的太感谢大家了！' },
+  { speaker: 'narrator', text: '当夜，她在邮政局门前踌躇了许久，最终还是在汇票上填下了父母的住址。怨也好，恨也罢，她从来没有那样的资格。于是她只好对自己说，这都是为了女儿。' },
+  { speaker: 'narrator', text: '如果当年她争气一点，再多争取一点，女儿或许就无需托付给他人，更不会遭遇此种不幸。她能照顾好家人，才能证明自己照顾得好女儿。', closingFade: true },
+];
+const studioGuideLines: Line[] = [
+  { speaker: 'narrator', text: '短暂的收束之后，记忆再次拉长、拉远，无形之中，茫然与犹豫冒了头。', openingFade: true },
+  { speaker: 'narrator', text: '而她紧紧抓着这珍贵的收束，如同抓着风筝的线，线的另一头，她所回避的现实被她遥远地放逐着。' },
+  { speaker: 'mengpo', text: '那儿似乎有什么东西紧紧牵连着当下的区域，过去看看吧。', closingFade: true },
+];
+const longSilenceIntroLines: Line[] = [
+  { speaker: 'narrator', text: '从此开始，她的记忆似乎陷入了十数年的沉寂——或者应当说，是大片无意义的、冗长的空白。', closingFade: true },
+];
+const longSilenceEdgeLines: Line[] = [
+  { speaker: 'mengpo', text: '看来这十数年之间，并没有发生什么值得回忆的事。', openingFade: true },
+  { speaker: 'mengpo', text: '咦，这是什么？' },
+  { speaker: 'narrator', text: '小孟婆终于走到了沉寂的边缘，像是平坦路面上一块不明显的凸起，只有走上去，才能感受到它的不可忽视。', closingFade: true },
+];
+const laterLinLines: Line[] = [
+  { speaker: 'lin', text: '怎么才这个点......', openingFade: true },
+  { speaker: 'narrator', text: '她置身旅馆。从三年前母亲离世后，她就已经搬去邻市，不怎么回家，若不是一个月前父亲去世，她也无需这样奔波打点后事。' },
+  { speaker: 'narrator', text: '为着打点后事，寻女的进程也被耽搁下来。她不是没有试着强打精神参与，可在此刻，杳无音讯变得格外令人难以忍受。' },
+  { speaker: 'lin', text: '（喃喃自语）既然这边的事办好了，明天开始，也该重新把进度拾起来了。' },
+  { speaker: 'narrator', text: '不知所措的情绪弥漫在空气中，可她强迫自己不去感受。是了，只要她还在努力，意义或许就会从中生发——她这样安慰着自己。', closingFade: true },
+];
+const archiveGuideLines: Line[] = [
+  { speaker: 'narrator', text: '然而此后又是漫长的沉寂，小孟婆一路向前，最终来到林秀自身生命的终点。' },
+  { speaker: 'mengpo', text: '前方就是林秀记忆的最深处了，我或许可以在那儿完整梳理一下她的一生。' },
+  { speaker: 'narrator', text: '小孟婆推开记忆的门扉，林秀一生最重要的东西如同博物馆中的陈列，带着岁月的痕迹向她诉说着。' },
 ];
 const clueLines: Record<ClueId, Line[]> = {
   photo: [
@@ -76,22 +153,25 @@ const clueLines: Record<ClueId, Line[]> = {
   ],
 };
 const truthLines: Line[] = [
-  { speaker: 'mengpo', text: '女儿走失后，林秀曾四处奔走、挨家挨户打听，不放过任何可能的消息。' },
-  { speaker: 'mengpo', text: '后来她借助媒体和寻亲节目，得到公众关注、节目报酬和社会捐助。起初，这些帮助确实让她看到了希望。' },
-  { speaker: 'mengpo', text: '多年没有结果后，她逐渐失去实际寻找的热情。新的线索被搁置，采访和活动却从未停下。' },
-  { speaker: 'mengpo', text: '她并非从未爱过女儿，也不是一开始就想利用女儿。只是后来，她不愿放弃寻亲身份带来的关注、财富和生活。' },
-  { speaker: 'mengpo', text: '林秀，你确实一直在寻找女儿。可是这些年，你似乎也渐渐离不开别人对你的关注了。' },
-  { speaker: 'lin', text: '我没有……我从来没有想过利用她！' },
-  { speaker: 'mengpo', text: '这就是林秀最终的答案了，接下来应当去看金万山还隐藏了什么秘密。' },
+  { speaker: 'narrator', text: '林秀确实真心寻找失踪的女儿。她对女儿有思念，更有愧疚。自己太过软弱，既无法责怪父母丈夫，更无法放过自己。', openingFade: true },
+  { speaker: 'narrator', text: '她坚持上寻亲节目，收取善款改善生活，其实是潜意识里想要补偿自己不幸的女儿。' },
+  { speaker: 'narrator', text: '她要证明自己有养育女儿的能力，这样她才得以堂堂正正表达自己对女儿的爱。' },
+  { speaker: 'narrator', text: '但也正因如此，她又难以不被亲情所束缚，无法背弃生养之恩。' },
+  { speaker: 'narrator', text: '于是她只能不停地扮演爱女儿的自己来养活一双父母，直到最后榨干了自己的心力。' },
+  { speaker: 'narrator', text: '她并非不爱女儿，但找寻女儿对于现在的她而言，已经是超乎感情的执念。如果放弃，等同于是放弃了自己的整个人生。' },
+  { speaker: 'mengpo', text: '这就是林秀最终的答案了，接下来应当去看金万山还隐藏了什么秘密。', closingFade: true },
 ];
+// 双人片段的触发点取两人中更靠左者；收到捐助时工作人员位于林秀左侧，因此使用工作人员的位置。
 const vignetteMeta: Record<VignetteId, { x: number; label: string; lines: Line[] }> = {
   searchFailed: { x: SCENE_WIDTH + 250, label: '寻人无果', lines: [
-    { speaker: 'passerby', text: '这么多天了，还是没有消息吗？' },
-    { speaker: 'lin', text: '没有……只要还有一点线索，我就不能停下来。' },
+    { speaker: 'neighbor', text: '（路过看到她）这都一个多月了，还是没有消息吗？', openingFade: true },
+    { speaker: 'lin', role: '', text: '没有……但是会有的，一定会有的。' },
+    { speaker: 'narrator', text: '忙碌中的林秀，正强迫着自己不去想自己与父母之间越发频繁的争吵，以及丈夫已经多日未归的事实。', closingFade: true },
   ] },
-  mediaInvite: { x: SCENE_WIDTH + 850, label: '节目邀请', lines: [
-    { speaker: 'staff', text: '林女士，我们想邀请您参加一期寻亲节目，通过电视向更多观众介绍您女儿的情况，扩大寻找范围。' },
-    { speaker: 'lin', text: '真的吗？那什么时候可以录制？我随时都可以，只要能多一些人帮我找她就好！' },
+  mediaInvite: { x: SCENE_WIDTH + 740, label: '节目邀请', lines: [
+    { speaker: 'staff', name: '节目工作人员', role: '', text: '林女士，我们想邀请您参加一期寻亲节目，通过电视向更多观众介绍您女儿的情况，扩大寻找范围。', openingFade: true },
+    { speaker: 'lin', role: '', text: '真的吗？谢谢你们，真的谢谢你们！我随时都可以参与录制，只要能多一些人帮我找她就好！' },
+    { speaker: 'narrator', text: '她情不自禁流出眼泪，手中攥紧了女儿的照片。虔诚者，或许当真会得到回报。虔诚之下，愧疚与罪恶，似乎都成了可以弥补的东西。', closingFade: true },
   ] },
   donation: { x: SCENE_TWO_START + SCENE_WIDTH + 220, label: '节目酬劳与捐助', lines: [
     { speaker: 'staff', text: '林女士，这是本期节目的录制酬劳。另外，还有不少观众给您捐了款，希望能帮您继续寻找女儿。' },
@@ -108,6 +188,13 @@ const clueMeta: Record<ClueId, Clue> = {
   photo: { label: '女儿旧照片', x: SCENE_THREE_START + 250, kind: 'photo' },
   poster: { label: '寻亲节目海报', x: SCENE_THREE_START + 800, kind: 'poster' },
   files: { label: '积压的寻亲资料', x: SCENE_THREE_START + 1350, kind: 'files' },
+};
+const clueBagDetails: Partial<Record<ClueId, { title: string; description?: string; note?: string }>> = {
+  photo: {
+    title: '女儿旧照',
+    description: '一张她带女儿去照相馆拍下的照片，在那个时代是不可多得的珍贵留存。',
+    note: '女儿走失后，她不愿怨恨父母，不敢怨恨丈夫，于是她只能怨恨自己，寻找是对女儿的亏欠，也是对自己的惩罚。',
+  },
 };
 
 export default function LinMemoryChapter({
@@ -138,12 +225,27 @@ export default function LinMemoryChapter({
   const progressRef = useRef(0);
   const investigatedRef = useRef<ClueId[]>([]);
   const heardVignettesRef = useRef<VignetteId[]>([]);
-  const nearbyRef = useRef<TargetId | null>(null);
+  const keyboardClueRef = useRef<ClueId | null>(null);
+  const hoverableClueRef = useRef<ClueId | null>(null);
+  const bagOpenRef = useRef(false);
   const advanceRef = useRef<() => void>(() => {});
-  const interactRef = useRef<(id: TargetId) => void>(() => {});
+  const interactRef = useRef<(id: ClueId, source?: 'keyboard' | 'pointer') => void>(() => {});
+  const photoRevealAdvanceRef = useRef<() => void>(() => {});
   const timerRef = useRef<number | null>(null);
+  const lineTimerRef = useRef<number | null>(null);
+  const itemExitTimerRef = useRef<number | null>(null);
+  const benchWaitTimerRef = useRef<number | null>(null);
+  const studioGuideTimerRef = useRef<number | null>(null);
+  const archiveGuideTimerRef = useRef<number | null>(null);
   const openingStartedRef = useRef(false);
   const linSceneStartedRef = useRef(false);
+  const linOpeningWalkStartedRef = useRef(false);
+  const firstStreetGuideStartedRef = useRef(false);
+  const interviewStartedRef = useRef(false);
+  const studioGuideStartedRef = useRef(false);
+  const longSilenceStartedRef = useRef(false);
+  const archiveGuideStartedRef = useRef(false);
+  const archiveDialogueWalkRef = useRef(false);
   const [mode, setMode] = useState<Mode>('dialogue');
   const [dialogueKind, setDialogueKind] = useState<DialogueKind>('opening');
   const [dialogue, setDialogue] = useState<Line[]>([]);
@@ -152,10 +254,20 @@ export default function LinMemoryChapter({
   const [progress, setProgress] = useState(0);
   const [investigated, setInvestigated] = useState<ClueId[]>([]);
   const [heardVignettes, setHeardVignettes] = useState<VignetteId[]>([]);
+  const [keyboardClue, setKeyboardClue] = useState<ClueId | null>(null);
+  const [hoverableClue, setHoverableClue] = useState<ClueId | null>(null);
+  const [bagOpen, setBagOpen] = useState(false);
   const [linSceneOneX, setLinSceneOneX] = useState(LIN_OPENING_X);
   const [linWalking, setLinWalking] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
-  const chaseDuration = Math.max(1600, Math.round((655 - 470) / Math.max(20, chaseSpeed) * 1000));
+  const [lineLeaving, setLineLeaving] = useState(false);
+  const [lineWaiting, setLineWaiting] = useState(false);
+  const [lineEntering, setLineEntering] = useState(false);
+  const [lineEntered, setLineEntered] = useState(false);
+  const [itemMemoryIndex, setItemMemoryIndex] = useState<number | null>(null);
+  const [itemRevealExit, setItemRevealExit] = useState<'idle' | 'dialogueOut' | 'toBag'>('idle');
+  const originalChaseDuration = Math.max(1600, Math.round((LIN_ORIGINAL_CHASE_END_X - LIN_OPENING_X) / Math.max(20, chaseSpeed) * 1000));
+  const chaseDuration = Math.round(originalChaseDuration * LIN_CHASE_DISTANCE_RATIO);
 
   useEffect(() => {
     const audio = bgmRef.current;
@@ -178,16 +290,40 @@ export default function LinMemoryChapter({
   progressRef.current = progress;
   investigatedRef.current = investigated;
   heardVignettesRef.current = heardVignettes;
+  bagOpenRef.current = bagOpen;
 
   const setModeAndRef = (next: Mode) => { modeRef.current = next; setMode(next); };
-  const startSequence = (kind: DialogueKind, lines: Line[]) => {
-    setTransitioning(false);
+  const startSequence = (kind: DialogueKind, lines: Line[], enterDelay = 0, enterImmediately = false) => {
+    if (lineTimerRef.current !== null) {
+      window.clearTimeout(lineTimerRef.current);
+      lineTimerRef.current = null;
+    }
+    const shouldEnter = enterDelay > 0 || enterImmediately || Boolean(lines[0]?.openingFade);
+    setTransitioning(shouldEnter);
+    setLineLeaving(false);
+    setLineWaiting(enterDelay > 0);
+    setLineEntering(false);
+    setLineEntered(false);
     direction.current = 0;
-    nearbyRef.current = null;
     setDialogueKind(kind);
     setDialogue(lines);
     setDialogueIndex(0);
     setModeAndRef('dialogue');
+    const enter = () => {
+      setLineWaiting(false);
+      setLineEntering(true);
+      lineTimerRef.current = window.setTimeout(() => {
+        lineTimerRef.current = null;
+        setLineEntering(false);
+        setLineEntered(true);
+        setTransitioning(false);
+      }, 900);
+    };
+    if (enterDelay > 0) {
+      lineTimerRef.current = window.setTimeout(enter, enterDelay);
+    } else if (shouldEnter) {
+      enter();
+    }
   };
 
   useEffect(() => {
@@ -197,71 +333,226 @@ export default function LinMemoryChapter({
     startSequence('opening', openingLines);
   }, [sceneRevealComplete]);
 
-  const advanceDialogue = () => {
-    if (transitioning) return;
-    if (dialogueIndex < dialogue.length - 1) {
-      setOpeningLineFade(false);
-      setDialogueIndex((index) => index + 1);
+  useEffect(() => {
+    if (mode !== 'dialogue' || dialogueKind !== 'sceneOneMurmur' || dialogueIndex !== 1 || linOpeningWalkStartedRef.current) return;
+    linOpeningWalkStartedRef.current = true;
+    setTransitioning(true);
+    setLinSceneOneX(LIN_CHASE_END_X);
+    setLinWalking(true);
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setLinWalking(false);
+      setTransitioning(false);
+    }, chaseDuration);
+  }, [chaseDuration, dialogueIndex, dialogueKind, mode]);
+
+  useEffect(() => {
+    if (mode !== 'itemReveal') {
+      setItemMemoryIndex(null);
+      setItemRevealExit('idle');
       return;
     }
-    if (dialogueKind === 'opening') setModeAndRef('walk');
-    else if (dialogueKind === 'sceneOneMurmur') {
+    setItemMemoryIndex(null);
+    setItemRevealExit('idle');
+    const timer = window.setTimeout(() => setItemMemoryIndex(0), 900);
+    return () => window.clearTimeout(timer);
+  }, [mode]);
+
+  const advanceDialogue = () => {
+    if (transitioning) return;
+    const showNextLine = () => {
+      const nextIndex = dialogueIndex + 1;
+      const nextLine = dialogue[nextIndex];
+      setOpeningLineFade(false);
+      setDialogueIndex(nextIndex);
+      setLineLeaving(false);
+      setLineEntering(false);
+      setLineEntered(false);
+      if (!nextLine?.openingFade) {
+        setTransitioning(false);
+        return;
+      }
+      setLineWaiting(false);
+      setLineEntering(true);
       setTransitioning(true);
-      setLinSceneOneX(655);
-      setLinWalking(true);
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => {
-        setLinWalking(false);
-        startSequence('sceneOneTalk', sceneOneTalk);
-      }, chaseDuration);
+      if (lineTimerRef.current !== null) window.clearTimeout(lineTimerRef.current);
+      lineTimerRef.current = window.setTimeout(() => {
+        lineTimerRef.current = null;
+        setLineEntering(false);
+        setLineEntered(true);
+        setTransitioning(false);
+      }, 900);
+    };
+    const leaveWithFade = (finish: () => void) => {
+      if (!dialogue[dialogueIndex]?.closingFade) {
+        finish();
+        return;
+      }
+      setLineLeaving(true);
+      setTransitioning(true);
+      if (lineTimerRef.current !== null) window.clearTimeout(lineTimerRef.current);
+      lineTimerRef.current = window.setTimeout(() => {
+        lineTimerRef.current = null;
+        setLineLeaving(false);
+        finish();
+      }, 900);
+    };
+    const resumeWalk = () => {
+      setTransitioning(false);
+      setModeAndRef('walk');
+    };
+    if (dialogueIndex < dialogue.length - 1) {
+      if (dialogue[dialogueIndex]?.closingFade) {
+        leaveWithFade(showNextLine);
+      } else {
+        showNextLine();
+      }
+      return;
+    }
+    if (dialogueKind === 'opening') {
+      setLineLeaving(true);
+      setTransitioning(true);
+      if (lineTimerRef.current !== null) window.clearTimeout(lineTimerRef.current);
+      lineTimerRef.current = window.setTimeout(() => {
+        lineTimerRef.current = null;
+        setLineLeaving(false);
+        setTransitioning(false);
+        setModeAndRef('walk');
+      }, 900);
+    }
+    else if (dialogueKind === 'sceneOneMurmur') {
+      startSequence('sceneOneTalk', sceneOneTalk);
     } else if (dialogueKind === 'sceneOneTalk') {
-      setProgress(1);
-      setModeAndRef('walk');
+      startSequence('photoAfterglow', photoAfterglowLines);
+    } else if (dialogueKind === 'photoAfterglow') {
+      setLineLeaving(true);
+      setLineEntering(false);
+      setLineEntered(false);
+      setTransitioning(true);
+      if (lineTimerRef.current !== null) window.clearTimeout(lineTimerRef.current);
+      lineTimerRef.current = window.setTimeout(() => {
+        lineTimerRef.current = null;
+        direction.current = 0;
+        setLineLeaving(false);
+        setTransitioning(false);
+        setModeAndRef('itemReveal');
+      }, 900);
+    } else if (dialogueKind === 'firstStreetGuide') {
+      leaveWithFade(resumeWalk);
+    } else if (dialogueKind === 'despairGuide') {
+      leaveWithFade(resumeWalk);
     } else if (dialogueKind === 'sceneTwo') {
-      setProgress(2);
+      leaveWithFade(() => {
+        setProgress(2);
+        resumeWalk();
+      });
+    } else if (dialogueKind === 'studioGuide') {
+      leaveWithFade(resumeWalk);
+    } else if (dialogueKind === 'longSilenceIntro') {
+      leaveWithFade(() => {
+        direction.current = 1;
+        setModeAndRef('longSilenceWalkStop');
+      });
+    } else if (dialogueKind === 'longSilenceEdge') {
+      leaveWithFade(() => {
+        direction.current = 1;
+        setModeAndRef('longSilenceWalkTrigger');
+      });
+    } else if (dialogueKind === 'laterLin') {
+      leaveWithFade(() => {
+        archiveGuideStartedRef.current = true;
+        startSequence('archiveGuide', archiveGuideLines);
+        archiveDialogueWalkRef.current = true;
+        direction.current = 1;
+        setTransitioning(true);
+      });
+    } else if (dialogueKind === 'archiveGuide') {
       setModeAndRef('walk');
-    } else if (dialogueKind === 'vignette') setModeAndRef('walk');
+    } else if (dialogueKind === 'vignette') {
+      leaveWithFade(() => {
+        if (heardVignettesRef.current[heardVignettesRef.current.length - 1] === 'searchFailed') {
+          startSequence('despairGuide', despairGuideLines);
+        } else {
+          resumeWalk();
+        }
+      });
+    }
     else if (dialogueKind === 'clue') {
       const allFound = (Object.keys(clueMeta) as ClueId[]).every((id) => investigatedRef.current.includes(id));
       if (allFound) startSequence('truth', truthLines);
       else setModeAndRef('walk');
-    } else if (dialogueKind === 'truth') onMemoryComplete();
+    } else if (dialogueKind === 'truth') {
+      setLineLeaving(true);
+      setTransitioning(true);
+      if (lineTimerRef.current !== null) window.clearTimeout(lineTimerRef.current);
+      lineTimerRef.current = window.setTimeout(() => {
+        lineTimerRef.current = null;
+        // 保持对白完全透明，等全局黑幕覆盖后再卸载场景，避免末句回闪。
+        onMemoryComplete();
+      }, 900);
+    }
   };
   advanceRef.current = advanceDialogue;
 
-  const interact = (id: TargetId) => {
-    if (modeRef.current !== 'walk') return;
-    const vignetteId = (Object.keys(vignetteMeta) as VignetteId[]).find((candidate) => candidate === id);
-    if (vignetteId) {
-      if (heardVignettesRef.current.includes(vignetteId)) return;
-      const nextHeard = [...heardVignettesRef.current, vignetteId];
-      heardVignettesRef.current = nextHeard;
-      setHeardVignettes(nextHeard);
-      startSequence('vignette', vignetteMeta[vignetteId].lines);
-    }
-    else if (id === 'lin') {
-      if (linSceneStartedRef.current) return;
-      linSceneStartedRef.current = true;
-      startSequence('sceneOneMurmur', sceneOneMurmur);
-    }
-    else if (id === 'interview') startSequence('sceneTwo', sceneTwoLines);
-    else {
-      const clueId = id as ClueId;
-      if (investigatedRef.current.includes(clueId)) return;
-      setInvestigated((current) => [...current, clueId]);
-      startSequence('clue', clueLines[clueId]);
-    }
+  const interact = (id: ClueId, source: 'keyboard' | 'pointer' = 'pointer') => {
+    const inRange = source === 'keyboard' ? keyboardClueRef.current === id : hoverableClueRef.current === id;
+    if (modeRef.current !== 'walk' || !inRange || investigatedRef.current.includes(id)) return;
+    const nextInvestigated = [...investigatedRef.current, id];
+    investigatedRef.current = nextInvestigated;
+    setInvestigated(nextInvestigated);
+    keyboardClueRef.current = null;
+    hoverableClueRef.current = null;
+    setKeyboardClue(null);
+    setHoverableClue(null);
+    startSequence('clue', clueLines[id]);
   };
   interactRef.current = interact;
 
+  const finishPhotoReveal = () => {
+    if (modeRef.current !== 'itemReveal') return;
+    setItemRevealExit('idle');
+    setProgress(1);
+    setModeAndRef('walk');
+  };
+  const advancePhotoReveal = () => {
+    if (modeRef.current !== 'itemReveal' || itemRevealExit !== 'idle') return;
+    if (itemMemoryIndex === null) return;
+    if (itemMemoryIndex < photoRevealContent.memory.length - 1) {
+      setItemMemoryIndex(itemMemoryIndex + 1);
+      return;
+    }
+    setItemRevealExit('dialogueOut');
+    if (itemExitTimerRef.current !== null) window.clearTimeout(itemExitTimerRef.current);
+    itemExitTimerRef.current = window.setTimeout(() => {
+      setItemMemoryIndex(null);
+      setItemRevealExit('toBag');
+      itemExitTimerRef.current = window.setTimeout(() => {
+        itemExitTimerRef.current = null;
+        if (!investigatedRef.current.includes('photo')) {
+          const nextInvestigated = [...investigatedRef.current, 'photo' as const];
+          investigatedRef.current = nextInvestigated;
+          setInvestigated(nextInvestigated);
+        }
+        finishPhotoReveal();
+      }, 900);
+    }, 900);
+  };
+  photoRevealAdvanceRef.current = advancePhotoReveal;
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (bagOpenRef.current) return;
       const key = event.key.toLowerCase();
       if (key === 'a' || key === 'arrowleft') { if (modeRef.current === 'walk') { direction.current = -1; event.preventDefault(); } }
       else if (key === 'd' || key === 'arrowright') { if (modeRef.current === 'walk') { direction.current = 1; event.preventDefault(); } }
-      else if (!event.repeat && (key === 'f' || key === ' ')) {
+      else if (!event.repeat && key === 'f') {
         if (modeRef.current === 'dialogue') advanceRef.current();
-        else if (modeRef.current === 'walk' && nearbyRef.current) interactRef.current(nearbyRef.current);
+        else if (modeRef.current === 'itemReveal') photoRevealAdvanceRef.current();
+        else if (modeRef.current === 'walk' && keyboardClueRef.current) interactRef.current(keyboardClueRef.current, 'keyboard');
+      } else if (!event.repeat && key === ' ') {
+        if (modeRef.current === 'dialogue') advanceRef.current();
+        else if (modeRef.current === 'itemReveal') photoRevealAdvanceRef.current();
       } else if (key === 'escape') onExit();
     };
     const onKeyUp = (event: KeyboardEvent) => {
@@ -276,6 +567,7 @@ export default function LinMemoryChapter({
 
     let frame = 0;
     let previousTime = 0;
+    let wasWalking = false;
     const animate = (time: number) => {
       const elapsed = previousTime === 0 ? 0 : Math.min(48, time - previousTime);
       previousTime = time;
@@ -283,43 +575,153 @@ export default function LinMemoryChapter({
       const world = worldRef.current;
       const player = playerRef.current;
       if (viewport && world && player) {
-        if (modeRef.current === 'walk') {
-          const stageVignettes: VignetteId[] = progressRef.current === 1 ? ['searchFailed', 'mediaInvite'] : progressRef.current === 2 ? ['donation', 'eventFocus'] : [];
+        if (bagOpenRef.current) direction.current = 0;
+        let walking = false;
+        if (archiveDialogueWalkRef.current) {
+          direction.current = bagOpenRef.current ? 0 : 1;
+          const previousX = playerX.current;
+          playerX.current = Math.min(ARCHIVE_GUIDE_APPROACH_X, playerX.current + direction.current * PLAYER_WALK_SPEED * elapsed / 1000);
+          walking = Math.abs(playerX.current - previousX) > 0.001;
+          if (!bagOpenRef.current && playerX.current >= ARCHIVE_GUIDE_APPROACH_X) {
+            archiveDialogueWalkRef.current = false;
+            direction.current = 0;
+            setTransitioning(false);
+          }
+        } else if (modeRef.current === 'walk') {
+          const stageVignettes: VignetteId[] = progressRef.current === 1 ? ['searchFailed', 'mediaInvite'] : [];
           const nextVignette = stageVignettes.find((id) => !heardVignettesRef.current.includes(id));
           const limit = progressRef.current === 0
             ? SCENE_WIDTH - 70
             : progressRef.current === 1
-              ? (nextVignette ? vignetteMeta[nextVignette].x + 112 : SCENE_TWO_START + 650 + 112)
+              ? (nextVignette ? vignetteMeta[nextVignette].x + DIALOGUE_TRIGGER_DISTANCE : INTERVIEW_TRIGGER_X + DIALOGUE_TRIGGER_DISTANCE)
               : progressRef.current === 2
-                ? (nextVignette ? vignetteMeta[nextVignette].x + 112 : MAP_WIDTH - 65)
+                ? (nextVignette ? vignetteMeta[nextVignette].x + DIALOGUE_TRIGGER_DISTANCE : MAP_WIDTH - 65)
                 : MAP_WIDTH - 65;
-          playerX.current = Math.max(65, Math.min(limit, playerX.current + direction.current * 225 * elapsed / 1000));
-          if (!linSceneStartedRef.current && Math.abs(playerX.current - linSceneOneX) <= LIN_SCENE_TRIGGER_DISTANCE) {
+          const previousX = playerX.current;
+          playerX.current = Math.max(65, Math.min(limit, playerX.current + direction.current * PLAYER_WALK_SPEED * elapsed / 1000));
+          walking = Math.abs(playerX.current - previousX) > 0.001;
+          const withinDialogueDistance = (x: number) => Math.abs(playerX.current - x) <= DIALOGUE_TRIGGER_DISTANCE;
+          if (!linSceneStartedRef.current && withinDialogueDistance(linSceneOneX)) {
             linSceneStartedRef.current = true;
-            startSequence('sceneOneMurmur', sceneOneMurmur);
+            startSequence('sceneOneMurmur', sceneOneMurmur, 0, true);
+          } else if (progressRef.current === 1 && !firstStreetGuideStartedRef.current && playerX.current >= SECOND_STREET_BENCH_APPROACH_X) {
+            firstStreetGuideStartedRef.current = true;
+            direction.current = 0;
+            setModeAndRef('benchWait');
+            if (benchWaitTimerRef.current !== null) window.clearTimeout(benchWaitTimerRef.current);
+            benchWaitTimerRef.current = window.setTimeout(() => {
+              benchWaitTimerRef.current = null;
+              if (modeRef.current !== 'benchWait') return;
+              direction.current = 1;
+              setModeAndRef('benchAutoWalk');
+            }, 1000);
+          } else if (progressRef.current === 1 && !nextVignette && !studioGuideStartedRef.current && playerX.current >= STUDIO_GUIDE_APPROACH_X) {
+            studioGuideStartedRef.current = true;
+            direction.current = 0;
+            setModeAndRef('studioGuideStop');
+            if (studioGuideTimerRef.current !== null) window.clearTimeout(studioGuideTimerRef.current);
+            studioGuideTimerRef.current = window.setTimeout(() => {
+              studioGuideTimerRef.current = null;
+              if (modeRef.current !== 'studioGuideStop') return;
+              direction.current = 1;
+              setModeAndRef('studioGuideWalk');
+            }, STUDIO_GUIDE_STOP_MS);
+          } else if (progressRef.current === 2 && !longSilenceStartedRef.current && playerX.current >= LONG_SILENCE_INTRO_X) {
+            longSilenceStartedRef.current = true;
+            direction.current = 0;
+            startSequence('longSilenceIntro', longSilenceIntroLines);
+          } else if (progressRef.current === 2 && !nextVignette && !archiveGuideStartedRef.current && playerX.current >= ARCHIVE_GUIDE_APPROACH_X) {
+            archiveGuideStartedRef.current = true;
+            direction.current = 0;
+            setModeAndRef('archiveGuideStop');
+            if (archiveGuideTimerRef.current !== null) window.clearTimeout(archiveGuideTimerRef.current);
+            archiveGuideTimerRef.current = window.setTimeout(() => {
+              archiveGuideTimerRef.current = null;
+              if (modeRef.current !== 'archiveGuideStop') return;
+              startSequence('archiveGuide', archiveGuideLines);
+            }, ARCHIVE_GUIDE_PAUSE_MS);
+          } else if (nextVignette && withinDialogueDistance(vignetteMeta[nextVignette].x)) {
+            const nextHeard = [...heardVignettesRef.current, nextVignette];
+            heardVignettesRef.current = nextHeard;
+            setHeardVignettes(nextHeard);
+            startSequence('vignette', vignetteMeta[nextVignette].lines);
+          } else if (progressRef.current === 1 && !nextVignette && !interviewStartedRef.current && withinDialogueDistance(INTERVIEW_TRIGGER_X)) {
+            interviewStartedRef.current = true;
+            startSequence('sceneTwo', sceneTwoLines);
           }
-        } else direction.current = 0;
+          const clueDistances = progressRef.current === 2 && !nextVignette
+            ? (Object.keys(clueMeta) as ClueId[])
+              .filter((id) => !investigatedRef.current.includes(id))
+              .map((id) => ({ id, distance: Math.abs(playerX.current - clueMeta[id].x) }))
+              .sort((left, right) => left.distance - right.distance)
+            : [];
+          const nextKeyboardClue = clueDistances.find((entry) => entry.distance <= CLUE_KEY_INTERACT_DISTANCE)?.id ?? null;
+          const nextHoverableClue = clueDistances.find((entry) => entry.distance <= DIALOGUE_TRIGGER_DISTANCE)?.id ?? null;
+          if (keyboardClueRef.current !== nextKeyboardClue) {
+            keyboardClueRef.current = nextKeyboardClue;
+            setKeyboardClue(nextKeyboardClue);
+          }
+          if (hoverableClueRef.current !== nextHoverableClue) {
+            hoverableClueRef.current = nextHoverableClue;
+            setHoverableClue(nextHoverableClue);
+          }
+        } else if (modeRef.current === 'benchAutoWalk') {
+          direction.current = 1;
+          const previousX = playerX.current;
+          playerX.current = Math.min(SECOND_STREET_BENCH_X, playerX.current + PLAYER_WALK_SPEED * elapsed / 1000);
+          walking = Math.abs(playerX.current - previousX) > 0.001;
+          if (playerX.current >= SECOND_STREET_BENCH_X) {
+            direction.current = 0;
+            startSequence('firstStreetGuide', firstStreetGuideLines);
+          }
+        } else if (modeRef.current === 'studioGuideWalk') {
+          direction.current = bagOpenRef.current ? 0 : 1;
+          const previousX = playerX.current;
+          playerX.current = Math.min(STUDIO_GUIDE_X, playerX.current + direction.current * PLAYER_WALK_SPEED * elapsed / 1000);
+          walking = Math.abs(playerX.current - previousX) > 0.001;
+          if (playerX.current >= STUDIO_GUIDE_X) {
+            direction.current = 0;
+            setModeAndRef('studioGuidePause');
+            if (studioGuideTimerRef.current !== null) window.clearTimeout(studioGuideTimerRef.current);
+            studioGuideTimerRef.current = window.setTimeout(() => {
+              studioGuideTimerRef.current = null;
+              if (modeRef.current !== 'studioGuidePause') return;
+              startSequence('studioGuide', studioGuideLines);
+            }, STUDIO_GUIDE_PAUSE_MS);
+          }
+        } else if (modeRef.current === 'longSilenceWalkStop' || modeRef.current === 'longSilenceWalkTrigger') {
+          const targetX = modeRef.current === 'longSilenceWalkStop' ? LONG_SILENCE_STOP_X : LATER_LIN_TRIGGER_X;
+          direction.current = bagOpenRef.current ? 0 : 1;
+          const previousX = playerX.current;
+          playerX.current = Math.min(targetX, playerX.current + direction.current * PLAYER_WALK_SPEED * elapsed / 1000);
+          walking = Math.abs(playerX.current - previousX) > 0.001;
+          if (playerX.current >= targetX) {
+            direction.current = 0;
+            if (modeRef.current === 'longSilenceWalkStop') {
+              startSequence('longSilenceEdge', longSilenceEdgeLines);
+            } else {
+              startSequence('laterLin', laterLinLines);
+            }
+          }
+        } else {
+          direction.current = 0;
+          if (keyboardClueRef.current !== null || hoverableClueRef.current !== null) {
+            keyboardClueRef.current = null;
+            hoverableClueRef.current = null;
+            setKeyboardClue(null);
+            setHoverableClue(null);
+          }
+        }
+        if (walking !== wasWalking) {
+          wasWalking = walking;
+          setMengpoWalking('lin-memory', walking);
+        }
         const scale = viewport.clientWidth / VIEW_WIDTH;
         const cameraX = Math.max(0, Math.min(MAP_WIDTH - VIEW_WIDTH, playerX.current - VIEW_WIDTH * 0.39));
         player.style.left = `${playerX.current}px`;
         player.style.transform = `translateX(-50%) scaleX(${direction.current < 0 ? -1 : 1})`;
-        player.classList.toggle('walking', direction.current !== 0);
+        player.classList.toggle('walking', walking);
         world.style.transform = `scale(${scale}) translate3d(${-cameraX}px,0,0)`;
-        const stageVignettes: VignetteId[] = progressRef.current === 1 ? ['searchFailed', 'mediaInvite'] : progressRef.current === 2 ? ['donation', 'eventFocus'] : [];
-        const nextVignette = stageVignettes.find((id) => !heardVignettesRef.current.includes(id));
-        const targets: Array<{ id: TargetId; x: number }> = progressRef.current === 0
-          ? [{ id: 'lin', x: 500 }]
-          : progressRef.current === 1
-            ? nextVignette ? [{ id: nextVignette, x: vignetteMeta[nextVignette].x }] : [{ id: 'interview', x: SCENE_TWO_START + 650 }]
-            : progressRef.current === 2 && nextVignette
-              ? [{ id: nextVignette, x: vignetteMeta[nextVignette].x }]
-              : (Object.entries(clueMeta) as Array<[ClueId, Clue]>)
-                .filter(([id]) => !investigatedRef.current.includes(id))
-                .map(([id, clue]) => ({ id, x: clue.x }));
-        const near = targets.map((target) => ({ ...target, distance: Math.abs(playerX.current - target.x) }))
-          .filter((target) => target.distance <= 112)
-          .sort((left, right) => left.distance - right.distance)[0]?.id ?? null;
-        nearbyRef.current = near;
       }
       frame = requestAnimationFrame(animate);
     };
@@ -330,16 +732,35 @@ export default function LinMemoryChapter({
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      if (lineTimerRef.current !== null) window.clearTimeout(lineTimerRef.current);
+      if (itemExitTimerRef.current !== null) window.clearTimeout(itemExitTimerRef.current);
+      if (benchWaitTimerRef.current !== null) window.clearTimeout(benchWaitTimerRef.current);
+      if (studioGuideTimerRef.current !== null) window.clearTimeout(studioGuideTimerRef.current);
+      if (archiveGuideTimerRef.current !== null) window.clearTimeout(archiveGuideTimerRef.current);
+      stopMengpoWalking('lin-memory');
     };
   }, [onExit]);
 
   const activeLine = dialogue[dialogueIndex];
   const activeVignette = dialogueKind === 'vignette' ? heardVignettes[heardVignettes.length - 1] : undefined;
-  const npcPortrait = activeLine?.speaker === 'passerby'
-    ? activeVignette === 'searchFailed' ? 'neighbor' : 'passerby'
-    : activeLine?.speaker === 'host' || activeLine?.speaker === 'staff' ? activeLine.speaker : undefined;
-  const flipNpcPortrait = activeLine?.speaker === 'passerby' || (activeLine?.speaker === 'staff' && activeVignette === 'donation');
+  const npcPortrait = activeLine?.speaker === 'neighbor'
+    ? 'neighbor'
+    : activeLine?.speaker === 'passerby'
+      ? 'passerby'
+      : activeLine?.speaker === 'host' || activeLine?.speaker === 'staff' ? activeLine.speaker : undefined;
+  const flipNpcPortrait = activeLine?.speaker === 'neighbor' || activeLine?.speaker === 'passerby' || (activeLine?.speaker === 'staff' && activeVignette === 'donation');
   const progressTitle = progress === 0 ? '记忆片段一 · 寻找刚刚开始' : progress === 1 ? '记忆片段二 · 镜头前的林秀' : '记忆片段三 · 没有拆开的线索';
+  const itemMemoryLine = mode === 'itemReveal' && itemRevealExit !== 'toBag' && itemMemoryIndex !== null
+    ? photoRevealContent.memory[itemMemoryIndex]
+    : null;
+  const clueBagItems = (Object.keys(clueMeta) as ClueId[])
+    .filter((id) => investigated.includes(id))
+    .map((id) => ({
+      id,
+      title: clueBagDetails[id]?.title ?? clueMeta[id].label,
+      description: clueBagDetails[id]?.description,
+      note: clueBagDetails[id]?.note,
+    }));
   return <section className="lin-memory-demo">
     <audio ref={bgmRef} src={bgmSrc} loop preload="auto" autoPlay={musicEnabled} hidden/>
     <div className="lin-memory-viewport" ref={viewportRef} aria-label="林秀的连续记忆地图">
@@ -347,25 +768,24 @@ export default function LinMemoryChapter({
       <div className="lin-memory-world" ref={worldRef} style={{ width: MAP_WIDTH }}>
         <div className="lin-memory-zone lin-zone-street" style={{ left: 0, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
-          <BlockActor name="记忆中的林秀" role="lin" left={linSceneOneX} walking={linWalking} transitionDuration={chaseDuration}/><BlockActor name="路人" role="passerby" left={700} flip/>
+          <BlockActor name="记忆中的林秀" role="lin" left={linSceneOneX} walking={linWalking} transitionDuration={chaseDuration}/><BlockActor name="路人" role="passerby" left={PASSERBY_OPENING_X} flip/>
         </div>
         <div className="lin-street-road-art" style={{ left: SCENE_WIDTH - 180, width: ROAD_WIDTH + 180 }} aria-hidden="true"/>
         <div className="lin-memory-fragment-road road-one" style={{ left: SCENE_WIDTH, width: ROAD_WIDTH }} aria-label="连接记忆片段的碎忆长路">
           <BlockActor name="林秀 · 寻人无果" role="lin" left={250}/><BlockActor name="邻居" role="neighbor" left={350} flip/>
-          <BlockActor name="林秀 · 接到邀请" role="lin" left={850}/><BlockActor name="节目工作人员" role="staff" left={960}/>
+          <BlockActor name="林秀 · 接到邀请" role="lin" left={740}/><BlockActor name="节目工作人员" role="staff" left={850}/>
         </div>
         <div className="lin-memory-zone lin-zone-studio" style={{ left: SCENE_TWO_START, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
           <BlockActor name="林秀" role="lin" left={570}/><BlockActor name="主持人" role="host" left={750}/>
         </div>
         <div className="lin-memory-fragment-road road-two" style={{ left: SCENE_TWO_START + SCENE_WIDTH, width: ROAD_WIDTH }} aria-label="连接记忆片段的碎忆长路">
-          <div className="memory-ground"/><i className="memory-shard shard-four">节目邀约</i><i className="memory-shard shard-five">谢谢大家</i><i className="memory-shard shard-six">线索来信</i>
-          <BlockActor name="林秀 · 收到捐助" role="lin" left={320} flip/><BlockActor name="节目工作人员" role="staff" left={220} flip/>
-          <BlockActor name="林秀 · 多年后" role="lin" left={850}/><BlockActor name="工作人员" role="staff" left={960}/>
+          <div className="memory-ground"/>
+          <BlockActor name="林秀 · 旅馆" role="lin" left={ROAD_TWO_LIN_LOCAL_X} flip/>
         </div>
         <div className="lin-memory-zone lin-zone-office" style={{ left: SCENE_THREE_START, width: ZONE_WIDTH }}>
           <div className="memory-ground"/>
-          {(Object.entries(clueMeta) as Array<[ClueId, Clue]>).map(([id, clue]) => <button key={id} className={`lin-clue lin-clue-${clue.kind} ${investigated.includes(id) ? 'clue-done' : ''}`} style={{ left: clue.x - SCENE_THREE_START }} onClick={() => interactRef.current(id)} aria-label={`调查${clue.label}`}>
+          {(Object.entries(clueMeta) as Array<[ClueId, Clue]>).map(([id, clue]) => <button key={id} className={`lin-clue lin-clue-${clue.kind} ${keyboardClue === id ? 'clue-keyboard-nearby' : ''} ${hoverableClue === id ? 'clue-hover-range' : ''} ${investigated.includes(id) ? 'clue-done' : ''}`} style={{ left: clue.x - SCENE_THREE_START }} disabled={investigated.includes(id)} onClick={() => interactRef.current(id, 'pointer')} aria-label={`调查${clue.label}`}>
             <img src={asset(`./lin-memory/archive-${id}.png`)} alt="" draggable={false}/>
             <i>{investigated.includes(id) ? '✓' : '?'}</i><b>{clue.label}</b>
           </button>)}
@@ -378,26 +798,52 @@ export default function LinMemoryChapter({
         ] as const).map(([scene, boundary]) => (
           <div className={`lin-scene-fade lin-scene-fade-${scene}`} key={scene} style={{ left: boundary - 180 }} aria-hidden="true"/>
         ))}
-        {[SCENE_WIDTH, SCENE_TWO_START, SCENE_TWO_START + SCENE_WIDTH, SCENE_THREE_START].map((boundary, index) => (
-          <img className={`lin-paper-tear ${index % 2 ? 'lin-paper-tear-reversed' : ''}`} key={boundary} src={asset('./lin-memory/paper-tear.png')} style={{ left: boundary }} alt="" draggable={false}/>
-        ))}
       </div>
       </>
     </div>
     <>
-    <TaskGuide variant="chapter-one" ready={mode !== 'dialogue'} eyebrow="记忆追踪" title={progressTitle} description={progress === 0 ? '靠近记忆中的林秀并按 F 交互。' : progress === 1 ? '沿碎片路依次回看她从独自寻找、到决定借助媒体的片段。' : '沿碎片路继续前进，再调查旧照片、节目海报和积压资料。'} items={[
+    <ClueBagButton
+      open={bagOpen}
+      onOpenChange={setBagOpen}
+      items={clueBagItems}
+      variant="memory-glass"
+      memorySlots={[
+        { id: 'photo', title: '女儿旧照片', image: './lin-memory/archive-photo.png', shard: './ui/glass-shards/lin-photo.png', mask: './ui/glass-shards/lin-photo-mask.png', placement: 'photo' },
+        { id: 'poster', title: '寻亲节目海报', image: './lin-memory/archive-poster.png', shard: './ui/glass-shards/lin-poster.png', mask: './ui/glass-shards/lin-poster-mask.png', placement: 'poster' },
+        { id: 'files', title: '积压的寻亲资料', image: './lin-memory/archive-files.png', shard: './ui/glass-shards/lin-files.png', mask: './ui/glass-shards/lin-files-mask.png', placement: 'files' },
+      ]}
+    />
+    <TaskGuide variant="chapter-one" ready={mode === 'walk'} eyebrow="记忆追踪" title={progressTitle} description={progress === 0 ? '靠近记忆中的林秀后会自动触发交谈。' : progress === 1 ? '沿碎片路前行，靠近人物后会自动回看相应片段。' : '贴近旧物时物品会发光，可按 F 调查；在对话触发距离内，将鼠标悬停在旧物上也会发光并可点击。'} items={[
       { id: 'lin', label: '初见林秀', complete: progress >= 1, detail: progress >= 1 ? '已回看' : '待交谈' },
       { id: 'journey', label: '寻亲经历', complete: progress >= 2, detail: progress >= 2 ? '已回看' : '待前行' },
       { id: 'clues', label: '旧物线索', complete: investigated.length === Object.keys(clueMeta).length, detail: `${investigated.length} / ${Object.keys(clueMeta).length}` },
     ]}/>
     </>
     {mode === 'dialogue' && activeLine && <>
-      <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning} hint={transitioning ? '回忆中……' : '点击继续'}/>
-      <div className={`vn-dialogue voice-${activeLine.speaker}${openingLineFade && dialogueKind === 'opening' && dialogueIndex === 0 ? ' is-opening-line' : ''}`}>
+      <DialogueAdvanceLayer onAdvance={advanceDialogue} locked={transitioning || lineWaiting || lineLeaving || lineEntering} hint={transitioning || lineWaiting || lineLeaving || lineEntering ? '' : '点击继续'}/>
+      <div className={`vn-dialogue voice-${activeLine.speaker}${activeLine.speaker === 'narrator' ? ' is-narrator' : ''}${openingLineFade && dialogueKind === 'opening' && dialogueIndex === 0 ? ' is-opening-line' : ''}${lineWaiting ? ' is-line-waiting' : ''}${lineLeaving ? ' is-line-leaving' : ''}${lineEntering ? ' is-line-entering' : ''}${lineEntered ? ' is-line-entered' : ''}`}>
         {cast[activeLine.speaker].portrait
           ? <img className="vn-bust" src={asset(`./art-test/${cast[activeLine.speaker].portrait}-portrait.png`)} alt="" draggable={false}/>
           : npcPortrait && <img className={`vn-bust${flipNpcPortrait ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${npcPortrait}-portrait.png`)} alt="" draggable={false}/>}
-        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t(dialogueKind === 'truth' ? '奈何桥 · 林秀的回应' : '林秀的过往')}</span><strong>{t(cast[activeLine.speaker].name)}</strong><small>{t(cast[activeLine.speaker].role)}</small></div><p className="vn-text">{t(activeLine.text)}</p></div>
+        <div className="vn-box"><div className="vn-nameplate"><span className="eyebrow">{t('林秀的过往')}</span><strong>{t(activeLine.name ?? cast[activeLine.speaker].name)}</strong><small>{t(activeLine.role ?? cast[activeLine.speaker].role)}</small></div><p className="vn-text">{t(activeLine.text)}</p></div>
+      </div>
+    </>}
+    {mode === 'itemReveal' && <section className={`lin-item-reveal${itemRevealExit === 'toBag' ? ' is-to-bag' : ''}`} aria-label={t(photoRevealContent.title)}>
+      <article className="lin-item-reveal-card">
+        <header className="lin-item-reveal-item">
+          <div className="lin-item-reveal-visual"><img src={asset('./lin-memory/archive-photo.png')} alt={t(photoRevealContent.title)} draggable={false}/></div>
+          <h2>{t(photoRevealContent.title)}</h2>
+        </header>
+      </article>
+    </section>}
+    {itemMemoryLine && <>
+      <DialogueAdvanceLayer onAdvance={advancePhotoReveal} locked={itemRevealExit !== 'idle'} hint={itemRevealExit === 'idle' ? '点击继续' : ''}/>
+      <div key={`photo-memory-${itemMemoryIndex}`} className={`vn-dialogue lin-item-memory-dialogue voice-${itemMemoryLine.narrator ? 'narrator is-narrator' : 'lin'}${itemMemoryIndex === 0 ? ' is-opening-line' : ''}${itemRevealExit === 'dialogueOut' ? ' is-memory-leaving' : ''}`}>
+        {!itemMemoryLine.narrator && <img className="vn-bust" src={asset('./art-test/lin-portrait.png')} alt="" draggable={false}/>}
+        <div className="vn-box">
+          <div className="vn-nameplate"><span className="eyebrow">{t('林秀的过往')}</span><strong>{t(itemMemoryLine.speaker)}</strong></div>
+          <p className="vn-text">{t(itemMemoryLine.text)}</p>
+        </div>
       </div>
     </>}
   </section>;
@@ -405,6 +851,8 @@ export default function LinMemoryChapter({
 
 function BlockActor({ name, role, left, walking = false, transitionDuration, flip = false }: { name: string; role: 'lin' | 'passerby' | 'neighbor' | 'staff' | 'host'; left: number; walking?: boolean; transitionDuration?: number; flip?: boolean }) {
   return <div className={`memory-actor actor-${role} ${walking ? 'actor-walking' : ''}`} style={{ left, transitionDuration: transitionDuration === undefined ? undefined : `${transitionDuration}ms`, transitionTimingFunction: transitionDuration === undefined ? undefined : 'linear' }} aria-label={name}>
-    <img className={`lin-memory-sprite${flip ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${role === 'lin' ? 'lin-side' : role}-standing.png`)} alt="" draggable={false}/>
+    {role === 'lin' && walking
+      ? <span className="lin-memory-sprite lin-memory-walk-sprite" aria-hidden="true"/>
+      : <img className={`lin-memory-sprite${flip ? ' lin-sprite-flipped' : ''}`} src={asset(`./lin-memory/${role === 'lin' ? 'lin-side' : role}-standing.png`)} alt="" draggable={false}/>}
   </div>;
 }

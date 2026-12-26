@@ -1,0 +1,463 @@
+.clue-bag-button {
+  position: absolute;
+  z-index: 55;
+  top: 13px;
+  right: 16px;
+  width: 76px;
+  height: 45px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 4px #0009);
+  transition: filter .16s ease, transform .16s ease;
+}
+
+.clue-bag-button img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+
+.clue-bag-button > b {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border: 1px solid #f2dfbc;
+  border-radius: 999px;
+  background: #6b4d35;
+  color: #fff1d7;
+  box-shadow: 0 2px 6px #000a;
+  font: 700 10px/1 'Songti SC', serif;
+  pointer-events: none;
+}
+
+.clue-bag-button:hover,
+.clue-bag-button:focus-visible {
+  filter: drop-shadow(0 0 6px #ffd597) brightness(1.15);
+  transform: translateY(-1px) scale(1.035);
+}
+
+.clue-bag-button:focus-visible { outline: 1px solid #ffd597; outline-offset: 4px; }
+
+.clue-bag-overlay {
+  position: absolute;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: #111015d9;
+  backdrop-filter: blur(3px);
+  animation: clue-bag-overlay-in .2s ease both;
+}
+
+.clue-bag-panel {
+  width: min(590px, 100%);
+  max-height: 84%;
+  overflow: auto;
+  padding: clamp(18px, 4vw, 32px);
+  border: 1px solid #d8bd8b66;
+  background: linear-gradient(145deg, #28252d, #1e1c23);
+  box-shadow: 0 20px 70px #000b;
+  color: #eee4d4;
+}
+
+.clue-bag-panel > header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 13px; border-bottom: 1px solid #ffffff24; }
+.clue-bag-panel header small { color: var(--accent); font-size: 9px; letter-spacing: .15em; }
+.clue-bag-panel h2 { margin: 5px 0 0; color: #f0e3ce; font: 500 clamp(23px, 4vw, 33px) 'Songti SC', serif; letter-spacing: .08em; }
+.clue-bag-panel header button { width: 34px; height: 34px; border: 1px solid #ffffff28; background: transparent; color: var(--ink); font-size: 20px; }
+.clue-bag-empty { padding: 25px 0; color: #aaa2a0; font: 12px/1.8 'Songti SC', serif; }
+.clue-bag-list { display: grid; gap: 8px; padding: 16px 0; }
+.clue-bag-list article { display: grid; grid-template-columns: 38px 1fr; gap: 10px; padding: 12px; border: 1px solid #ffffff20; background: #17161d77; }
+.clue-bag-list article > b { color: #c19d65; font: 20px 'Songti SC', serif; }
+.clue-bag-list strong { font: 500 14px 'Songti SC', serif; }
+.clue-bag-list p { margin: 5px 0 0; color: #aaa3a4; font: 10px/1.7 'Songti SC', serif; }
+.clue-bag-panel > footer { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #ffffff24; color: #a49da3; font-size: 9px; }
+.clue-bag-panel > footer button { min-height: 36px; padding: 0 13px; border: 1px solid #d8b87999; background: #d8b879; color: #26201a; font-size: 10px; }
+
+.clue-bag-overlay.clue-bag-glass-overlay {
+  padding: 0;
+  background:
+    radial-gradient(ellipse at 50% 43%, #3340493d, transparent 54%),
+    radial-gradient(ellipse at 72% 24%, #7a6a3d1c, transparent 32%),
+    #0d1018bf;
+  backdrop-filter: blur(4px) saturate(.78);
+}
+
+.clue-bag-glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  color: #e9dec9;
+  animation: clue-bag-overlay-in .28s ease both;
+}
+
+.clue-bag-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 24%, #b9d1cc0e 0 1px, transparent 2px),
+    radial-gradient(circle at 63% 16%, #d5bf8212 0 1px, transparent 2px),
+    radial-gradient(circle at 82% 48%, #b8d0cb0d 0 1px, transparent 2px),
+    radial-gradient(circle at 34% 68%, #d5bf820e 0 1px, transparent 2px);
+  background-size: 97px 83px, 131px 109px, 173px 149px, 211px 181px;
+  opacity: .75;
+}
+
+.memory-glass-heading {
+  position: absolute;
+  z-index: 30;
+  top: clamp(18px, 3.2cqh, 30px);
+  left: clamp(20px, 3.4cqw, 44px);
+  filter: drop-shadow(0 2px 5px #050609d9);
+}
+
+.memory-glass-heading small {
+  color: #b9a77f;
+  font: 600 clamp(9px, 1.35cqw, 14px)/1 'Songti SC', serif;
+  letter-spacing: .24em;
+}
+
+.memory-glass-heading h2 {
+  margin: 7px 0 0;
+  color: #eee3ce;
+  font: 500 clamp(21px, 3.1cqw, 34px)/1.15 KaiTi, STKaiti, 'Songti SC', serif;
+  letter-spacing: .1em;
+  text-shadow: 0 2px 8px #050609d9;
+}
+
+.memory-glass-close {
+  position: absolute;
+  z-index: 40;
+  top: clamp(14px, 2.8cqh, 26px);
+  right: calc(20% + clamp(12px, 2cqw, 26px));
+  width: clamp(34px, 3.6cqw, 44px);
+  aspect-ratio: 1;
+  border: 1px solid #d1c4a566;
+  border-radius: 50%;
+  background: #11151bd9;
+  color: #e9dec9;
+  font: 300 22px/1 'Songti SC', serif;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+}
+
+.memory-glass-close:hover,
+.memory-glass-close:focus-visible {
+  border-color: #e2d2ad;
+  background: #2a3035e8;
+  color: #fff5e4;
+  outline: 1px solid #d7c69b;
+  outline-offset: 3px;
+}
+
+.memory-glass-stage {
+  position: absolute;
+  inset: 0 20% 0 0;
+  overflow: hidden;
+}
+
+.memory-shard {
+  --shard-rotation: 0deg;
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 18px 19px #030508b8);
+  transform: rotate(var(--shard-rotation));
+  transform-origin: center;
+  animation: memory-shard-enter .55s cubic-bezier(.2, .72, .22, 1) backwards;
+  animation-delay: var(--memory-shard-delay, 0ms);
+  transition: filter .22s ease, opacity .22s ease, scale .22s ease;
+}
+
+.memory-shard.is-photo {
+  --shard-rotation: -4deg;
+  top: 15%;
+  left: 5%;
+  width: 35%;
+  aspect-ratio: 2048 / 1590;
+}
+
+.memory-shard.is-poster {
+  --shard-rotation: 3deg;
+  top: 3%;
+  right: 20%;
+  width: 32%;
+  aspect-ratio: 1728 / 2174;
+}
+
+.memory-shard.is-files {
+  --shard-rotation: 1.5deg;
+  top: 49%;
+  left: 36.5%;
+  width: 40%;
+  aspect-ratio: 2048 / 1742;
+}
+
+.memory-shard.is-acquired {
+  z-index: 10;
+  cursor: pointer;
+}
+
+.memory-shard.is-acquired:hover,
+.memory-shard.is-acquired:focus-visible,
+.memory-shard.is-active,
+.memory-shard.is-selected {
+  z-index: 18;
+  scale: 1.055;
+  filter: brightness(1.24) saturate(1.08) drop-shadow(0 0 10px #d1b57575) drop-shadow(0 20px 22px #030508d9);
+}
+
+.memory-shard.is-acquired:focus-visible {
+  outline: 1px solid #e0cf9f;
+  outline-offset: 5px;
+}
+
+.memory-shard-glass,
+.memory-shard-imprint,
+.memory-shard-empty-glass {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.memory-shard-glass {
+  z-index: 2;
+  object-fit: fill;
+}
+
+.memory-shard-imprint {
+  z-index: 1;
+  padding: 10% 12%;
+  object-fit: contain;
+  object-position: center;
+  opacity: .8;
+  filter: sepia(.14) saturate(.7) brightness(.82) contrast(.94);
+  -webkit-mask-image: var(--memory-shard-mask);
+  mask-image: var(--memory-shard-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
+}
+
+.memory-shard.is-photo .memory-shard-imprint {
+  padding: 18% 12% 2%;
+}
+
+.memory-shard-name {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 8px);
+  left: 50%;
+  width: max-content;
+  max-width: 190%;
+  padding: 2px 8px;
+  color: #e8dcc4;
+  background: #0b0e14b8;
+  font: 500 clamp(11px, 1.35cqw, 15px)/1.35 'Songti SC', serif;
+  letter-spacing: .1em;
+  text-align: center;
+  text-shadow: 0 2px 5px #030508;
+  translate: -50% 0;
+}
+
+.memory-shard.is-photo .memory-shard-name { rotate: 4deg; }
+.memory-shard.is-poster .memory-shard-name { rotate: -3deg; }
+.memory-shard.is-files .memory-shard-name { rotate: -1.5deg; }
+
+.memory-shard.is-empty {
+  z-index: 1;
+  opacity: .84;
+  filter: brightness(.96) saturate(.86) drop-shadow(0 12px 16px #0305088c);
+  pointer-events: none;
+}
+
+.chapter-tools.memory-glass-tools { z-index: 45; }
+
+.chapter-dock.memory-glass-return {
+  left: auto;
+  right: 38px;
+  top: 36px;
+}
+
+.clue-bag-glass.has-active .memory-shard.is-acquired:not(.is-active):not(.is-selected) {
+  opacity: .38;
+  filter: saturate(.62) brightness(.82) drop-shadow(0 12px 16px #0305089e);
+}
+
+.memory-glass-info {
+  position: absolute;
+  z-index: 36;
+  top: clamp(58px, 9cqh, 82px);
+  right: 0;
+  bottom: clamp(60px, 9cqh, 82px);
+  width: 20%;
+  padding: clamp(22px, 4cqh, 38px) clamp(16px, 2cqw, 25px) clamp(18px, 3cqh, 28px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 0;
+  isolation: isolate;
+  background: none;
+  box-shadow: none;
+  color: var(--dialogue-ink);
+  font-family: var(--dialogue-kai);
+  animation: memory-info-in .24s ease both;
+}
+
+.memory-glass-info::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--dialogue-grain), var(--dialogue-surface);
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 28px, #000 100%),
+    linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 28px), transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 28px, #000 100%),
+    linear-gradient(to bottom, transparent 0, #000 24px, #000 calc(100% - 28px), transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.memory-glass-info > header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #e8cfaa23;
+}
+
+.memory-glass-info > header small {
+  color: #b8aa98;
+  font: 400 clamp(10px, .9vw, 12px)/1.2 var(--dialogue-kai);
+  letter-spacing: .12em;
+}
+
+.memory-glass-info > header strong {
+  display: block;
+  color: var(--dialogue-gold);
+  font: 500 clamp(18px, 1.8vw, 24px)/1.25 var(--dialogue-kai);
+  letter-spacing: .1em;
+}
+
+.memory-glass-info > section {
+  position: relative;
+  padding-top: clamp(14px, 2.6cqh, 22px);
+}
+
+.memory-glass-info > section + section {
+  margin-top: clamp(14px, 2.6cqh, 22px);
+  border-top: 1px solid #e8cfaa23;
+}
+
+.memory-glass-info h3 {
+  margin: 0 0 5px;
+  color: var(--dialogue-gold);
+  font: 500 clamp(12px, 1vw, 14px)/1.35 var(--dialogue-kai);
+  letter-spacing: .12em;
+}
+
+.memory-glass-info p {
+  margin: 0;
+  padding-block: 5px;
+  color: var(--dialogue-ink);
+  font: 400 clamp(14px, 1.45vw, 20px)/1.55 var(--dialogue-kai);
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.memory-glass-empty {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  margin: 0;
+  color: #b6ad9b;
+  font: clamp(12px, 1.45cqw, 17px)/1.7 'Songti SC', serif;
+  letter-spacing: .12em;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  text-shadow: 0 2px 7px #020304;
+}
+
+.memory-glass-footer {
+  position: absolute;
+  z-index: 35;
+  right: calc(20% + clamp(12px, 2cqw, 26px));
+  bottom: clamp(14px, 2.8cqh, 26px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #b8ad98;
+  font: 500 clamp(9px, 1.1cqw, 12px)/1.4 'Songti SC', serif;
+  letter-spacing: .08em;
+}
+
+.memory-glass-footer button {
+  min-height: 36px;
+  padding: 0 15px;
+  border: 1px solid #cbb78399;
+  background: #171c22dc;
+  color: #eadab9;
+  font: 600 12px/1 KaiTi, STKaiti, 'Songti SC', serif;
+  cursor: pointer;
+}
+
+.memory-glass-footer button:hover,
+.memory-glass-footer button:focus-visible {
+  border-color: #e5d2a4;
+  background: #2d353be8;
+  color: #fff4de;
+  outline: 1px solid #d4c08e;
+  outline-offset: 2px;
+}
+
+@keyframes memory-shard-enter {
+  from { opacity: 0; translate: 0 18px; scale: .88; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes memory-info-in {
+  from { opacity: 0; translate: 14px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes clue-bag-overlay-in { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 680px) and (orientation: landscape) {
+  .clue-bag-button { top: 7px; right: 8px; width: 64px; height: 38px; }
+  .clue-bag-button > b { min-width: 17px; height: 17px; font-size: 9px; }
+  .clue-bag-panel { padding: 15px; }
+  .memory-glass-heading h2 { font-size: 18px; }
+  .memory-shard-name { padding: 1px 5px; letter-spacing: .04em; }
+  .memory-glass-info { padding: 14px 11px; }
+  .memory-glass-info > header strong { font-size: 18px; }
+  .memory-glass-info p { font-size: 11px; line-height: 1.55; }
+  .memory-glass-footer { gap: 8px; }
+  .memory-glass-footer button { min-height: 32px; padding-inline: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clue-bag-button { transition: none; }
+  .clue-bag-overlay { animation: none; }
+  .clue-bag-glass,
+  .memory-shard,
+  .memory-glass-info { animation: none; }
+}

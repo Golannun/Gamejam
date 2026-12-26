@@ -1,6 +1,6 @@
 import { useUiText } from "../../language";
 import { asset } from '../../assetUrls';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from '../../components/DialogueAdvanceLayer';
 import EndSeal from '../../components/EndSeal';
 import TaskGuide from '../../components/TaskGuide';
@@ -9,7 +9,7 @@ import './chapterFour.css';
 type GhostId = 'lin' | 'jin' | 'gu';
 type Speaker = 'narrator' | 'mengpo' | GhostId;
 type Stage = 'dialogue' | 'choice' | 'cg' | 'fadeOut' | 'ending' | 'endingOut';
-type Line = { speaker: Speaker; text: string; inner?: boolean };
+type Line = { speaker: Speaker; text: string; inner?: boolean; closingFade?: boolean };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
   narrator: { name: '忘川', role: '奈何桥头' },
@@ -33,7 +33,7 @@ const dialogueLines: Line[] = [
   { speaker: 'gu', text: '既然已经查明了我们的过往，那就请您作出决定吧。' },
   { speaker: 'mengpo', text: '是的。经过我的了解，我已经知晓了你们各自的经历，也明白了你们想要保留记忆的原因。' },
   { speaker: 'mengpo', text: '究竟让谁保留记忆，我已经有了判断。' },
-  { speaker: 'mengpo', text: '这个机会，应当给那个人——', inner: true },
+  { speaker: 'mengpo', text: '这个机会，应当给那个人——', inner: true, closingFade: true },
 ];
 
 const choices: Array<{ id: GhostId; label: string }> = [
@@ -42,16 +42,33 @@ const choices: Array<{ id: GhostId; label: string }> = [
   { id: 'gu', label: '顾沉' },
 ];
 
-function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; onAdvance: () => void; openingFade?: boolean }) {
+function DialoguePanel({ line, onAdvance, openingFade = false, closingFade = false }: { line: Line; onAdvance: () => void; openingFade?: boolean; closingFade?: boolean }) {
   const t = useUiText();
+  const [isClosing, setIsClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
   const speaker = cast[line.speaker];
   const isNarrator = line.speaker === 'narrator';
   const showRole = line.speaker === 'mengpo';
   const dialogueText = t(line.text);
   const textDensity = dialogueText.length > 180 ? ' very-long' : dialogueText.length > 100 ? ' long' : '';
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+  }, []);
+  const advance = () => {
+    if (isClosing) return;
+    if (!closingFade) {
+      onAdvance();
+      return;
+    }
+    setIsClosing(true);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      onAdvance();
+    }, 900);
+  };
   return <>
-    <DialogueAdvanceLayer onAdvance={onAdvance} hint="点击继续"/>
-    <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${line.inner ? ' cfour-inner-dialogue' : ''}${openingFade ? ' is-opening-line' : ''}`}>
+    <DialogueAdvanceLayer onAdvance={advance} locked={isClosing} hint={isClosing ? '' : '点击继续'}/>
+    <div className={`vn-dialogue voice-${line.speaker}${isNarrator ? ' is-narrator' : ''}${line.inner ? ' cfour-inner-dialogue' : ''}${openingFade ? ' is-opening-line' : ''}${isClosing ? ' is-closing-fade' : ''}`}>
       {!isNarrator && <img className="vn-bust" src={asset(`./art-test/${line.speaker}-portrait.png`)} alt="" draggable={false}/>}
       <div className="vn-box">
         <div className="vn-nameplate">
@@ -65,7 +82,7 @@ function DialoguePanel({ line, onAdvance, openingFade = false }: { line: Line; o
   </>;
 }
 
-export default function ChapterFour({ onContinue }: { onContinue: (winner: GhostId) => void; walkSpeed?: number }) {
+export default function ChapterFour({ onContinue, sceneRevealComplete }: { onContinue: (winner: GhostId) => void; sceneRevealComplete: boolean; walkSpeed?: number }) {
   const t = useUiText();
   const [stage, setStage] = useState<Stage>('dialogue');
   const [dialogueIndex, setDialogueIndex] = useState(0);
@@ -122,12 +139,12 @@ export default function ChapterFour({ onContinue }: { onContinue: (winner: Ghost
       { id: 'verdict', label: '作出最终裁定', complete: winner !== null, detail: winner ? '已裁定' : '待裁定' },
     ]}/>
 
-    {stage === 'dialogue' && <DialoguePanel line={dialogueLines[dialogueIndex]} onAdvance={advanceDialogue} openingFade={dialogueIndex === 0}/>}
+    {stage === 'dialogue' && sceneRevealComplete && <DialoguePanel line={dialogueLines[dialogueIndex]} onAdvance={advanceDialogue} openingFade={dialogueIndex === 0} closingFade={dialogueLines[dialogueIndex].closingFade}/>}
 
-    {stage === 'choice' && <section className="cfour-choice-panel" aria-label="选择保留前世记忆的亡魂">
-      <div className="cfour-choice-stack">
+    {stage === 'choice' && <section className="interview-choice-panel cfour-choice-panel" aria-label="选择保留前世记忆的亡魂">
+      <div className="interview-choice-duo">
         {choices.map((choice) => <button className={`cfour-choice-option is-${choice.id}`} key={choice.id} onClick={() => chooseWinner(choice.id)}>
-          <strong>{t(choice.label)}</strong>
+          <b>{t(choice.label)}</b>
         </button>)}
       </div>
     </section>}

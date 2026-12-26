@@ -500,53 +500,6 @@
   background: #3b3028;
 }
 
-.cfour-choice-panel {
-  position: absolute;
-  z-index: 20;
-  inset: 0;
-  padding: clamp(16px, 3vw, 36px);
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  background: radial-gradient(ellipse at 50% 44%, #17141b4d, #09080c66 64%, #0505076b 100%);
-  animation: cfour-panel-in var(--mask-motion-duration, .9s) var(--mask-motion-ease, cubic-bezier(.58, 0, .84, 0)) both;
-}
-
-.cfour-choice-stack {
-  width: min(520px, calc(100vw - 40px));
-  display: grid;
-  gap: clamp(8px, 1.4vh, 13px);
-}
-
-.cfour-choice-option {
-  position: relative;
-  min-height: clamp(52px, 8vh, 66px);
-  padding: 8px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #a995784d;
-  background: #08070b4d;
-  box-shadow: inset 0 0 0 3px #ffffff03, 0 5px 18px #0003;
-  color: #e8ded0;
-  text-align: center;
-  transition: border-color .16s ease, background .16s ease, transform .16s ease;
-}
-
-.cfour-choice-option:hover,
-.cfour-choice-option:focus-visible {
-  outline: 0;
-  border-color: #d0b482;
-  background: #29252f66;
-  transform: translateX(4px);
-}
-
-.cfour-choice-option > strong {
-  color: #f0e6d7;
-  font: 500 clamp(17px, 2.2vw, 23px) 'KaiTi', 'STKaiti', 'Kaiti SC', serif;
-  letter-spacing: .12em;
-}
-
 .cfour-final-cg {
   position: absolute;
   z-index: 30;
@@ -748,11 +701,6 @@
   color: #a9a095;
 }
 
-@keyframes cfour-panel-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes cfour-ending-close {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -791,18 +739,6 @@
     width: max(122px, min(22vw, 190px));
   }
 
-  .cfour-choice-stack {
-    width: min(500px, calc(100vw - 20px));
-  }
-
-  .cfour-choice-option {
-    min-height: 48px;
-  }
-
-  .cfour-choice-option > strong {
-    font-size: 16px;
-  }
-
   .cfour-cg-figure {
     --actor-height: min(48cqh, 360px);
   }
@@ -814,7 +750,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cfour-mist,
-  .cfour-choice-panel,
   .cfour-final-cg,
   .cfour-ending-mask,
   .cfour-ending {

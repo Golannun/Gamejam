@@ -21,20 +21,6 @@
     "type": "color",
     "label": "文字色"
   },
-  "image_ui_dialogue": {
-    "value": "./ui/dialogue-panel.png",
-    "type": "image",
-    "image_type": "Asset",
-    "size": "2019x681",
-    "label": "对话面板"
-  },
-  "image_ui_option": {
-    "value": "./ui/small-choice-button.png",
-    "type": "image",
-    "image_type": "Asset",
-    "size": "1013x274",
-    "label": "选项按钮"
-  },
   "move_speed": {
     "value": 230,
     "type": "int",
@@ -85,10 +71,22 @@
     "type": "bool",
     "label": "音乐开关"
   },
+  "audio_sfx_enabled": {
+    "value": true,
+    "type": "bool",
+    "label": "音效开关"
+  },
   "bgm_volume": {
     "value": 0.45,
     "type": "float",
     "label": "音乐音量",
+    "min": 0,
+    "max": 1
+  },
+  "sfx_volume": {
+    "value": 0.55,
+    "type": "float",
+    "label": "音效音量",
     "min": 0,
     "max": 1
   },
@@ -127,6 +125,16 @@
     "type": "audio",
     "label": "金万山山洞"
   },
+  "bgm_chapter_three_questioning": {
+    "value": "./audio/wangchuan-questioning.mp3",
+    "type": "audio",
+    "label": "质问BGM"
+  },
+  "sfx_mengpo_walk": {
+    "value": "./audio/mengpo-walk.m4a",
+    "type": "audio",
+    "label": "脚步音效"
+  },
   "_game_cover_url": {
     "value": "https://game-asset.evomeme.com/project-covers/0c68261195222835ebe2fb34/c9fddd63e1bac154a9543dd0/cover.webp",
     "type": "image",
@@ -145,7 +153,7 @@
     "art-test/de7c929af668e2fbf9b684b5f90f49b5.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/art-test/8c412bbe-86f2-4fc2-b46b-0ec230c09a93.png",
     "art-test/efdb5795b945a5089e53c4ba60ba3c98.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/art-test/14bf71e3-e15d-4bce-a6e1-7749f1a9b663.png",
     "art-test/gu-portrait.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/art-test/023e38a1-253e-4c59-9149-a8439162c43a.png",
-    "art-test/gu-friend-portrait.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/art-test/b63fd3c9-cb51-4eb5-8e19-0ed32412c54d.png",
+    "art-test/gu-friend-portrait.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/99e107b3-538c-4264-a797-536b548a143e.png",
     "art-test/gu-standing.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/art-test/ebdf56d8-c6c0-49b5-a438-32ae13ee5066.png",
     "art-test/jin-portrait.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/art-test/1d85bec8-823d-4a72-a82f-938ece620755.png",
     "art-test/jin-standing.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/art-test/1ce872a0-3ddd-4992-8208-a609653fdb6a.png",
@@ -255,6 +263,8 @@
     "gu-memory/desk-documents.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/763e3a95-6944-40e2-bb2e-50d368edbc07.png",
     "gu-memory/evidence-corpse.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/dc213465-2277-44b8-b7eb-b866161eddc3.png",
     "gu-memory/evidence-cup.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/7e1a6b4c-ccf0-4ffb-bc18-d2e46ebc456d.png",
+    "gu-memory/evidence-cup-intact.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/ae2b4997-0a30-41a3-8e7a-275203dae1b3.png",
+    "gu-memory/mengpo-touch-cup-sheet.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/8d9f8560-7c88-4192-b1e8-e38d83f3cc1f.png",
     "gu-memory/evidence-exitAgreement.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/e4a3d789-420a-4471-9fe5-6752fe10a26e.png",
     "gu-memory/evidence-ledger.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/e4c2c9af-0b6d-48c6-8870-c7ba578e9b8d.png",
     "gu-memory/evidence-letter.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/gu-memory/fe74a34a-bc23-4c50-bcf5-99996848860e.png",
@@ -276,6 +286,12 @@
     "lin-memory/archive-poster.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/lin-memory/82d5e326-685e-488c-b388-5aa308a55d17.png",
     "lin-memory/fragment-backdrop.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/lin-memory/46def825-dce1-4004-a047-8ecb85b5c9c9.png",
     "lin-memory/archive-photo.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/lin-memory/a4f142ca-f815-4acf-b871-855147c0a361.png",
+    "ui/glass-shards/lin-photo.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/glass-shards/da9325d7-1712-4a9a-94fc-34f53b00da27.png",
+    "ui/glass-shards/lin-photo-mask.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/glass-shards/95a448e4-2792-44c0-be74-159deaf368f8.png",
+    "ui/glass-shards/lin-poster.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/glass-shards/a45db9f7-58d1-4b20-955f-589d5e7c80b4.png",
+    "ui/glass-shards/lin-poster-mask.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/glass-shards/f0f67234-84b7-415a-b35d-1473956ebed3.png",
+    "ui/glass-shards/lin-files.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/glass-shards/52b21274-1bad-4d02-9576-d58507dfff28.png",
+    "ui/glass-shards/lin-files-mask.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/glass-shards/93624b94-ba63-48ed-bdbb-7b1eaa65ec06.png",
     "lin-memory/fragment-ground.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/lin-memory/8ffdce4f-400d-4c97-92b9-fafb8c3c2b59.png",
     "lin-memory/host-portrait.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/lin-memory/ceb6e5ab-2ddf-4186-b835-212906d0a107.png",
     "lin-memory/host-standing.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/lin-memory/75075b34-9727-42ea-8be3-3b76abafeaf5.png",
@@ -294,11 +310,9 @@
     "ui/chapter-dock/task-board.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/chapter-dock/2760b529-fe71-46a4-a783-97a000a926c7.png",
     "title-screen/bridge-title-background.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/title-screen/150e0c62-a499-4d9f-8651-c1ddbcfbad0b.png",
     "lin-memory/street-ground.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/lin-memory/811397fd-cc68-4256-896b-1d3ec9b952b9.png",
-    "ui/dialogue-panel.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/6daea4cd-0d61-400e-beea-538d973a9df0.png",
+    "ui/choice-frame-warm-paper.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/76e77947-af15-4bdb-9697-386b69f6c6c4.png",
     "ui/memory-ending-frame.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/8294967d-a92b-4568-8b0f-9ecf62e57841.png",
-    "ui/small-choice-button.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/cec5add2-accf-46ad-a6f2-cae15f73ee1c.png",
     "ui/task-guide-panel.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/b774ac7f-54d4-42e7-9eaf-a65dffe85a7a.png",
-    "ui/chapter-two-dual-choice.png": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/ui/fc65de81-b0be-44f2-88a1-a9d6b0e0979f.png",
     "audio/wangchuan-variation-chapter-two.mp3": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/audio/eb50b050-b1e2-4290-99bc-90e0be634552.mp3",
     "assets/chapter-one/diary-backdrop.webp": "https://ap-evomeme-prod.tos-ap-southeast-1.volces.com/wangchuan/source-assets/6044f43d-5362-40e9-8221-bb0991febd7b.webp"
   },

@@ -24,15 +24,15 @@ type Beat = { motions?: Motion[]; hold?: number };
 type Guest = 'lin' | 'jin' | 'gu';
 const reachLayers = { lin: 'linReach', jin: 'jinReach', gu: 'guReach' } as const;
 const reachPoses: Record<Guest, Pose> = { lin: { x: 16, y: -8 }, jin: { x: 40, y: 0.3, angle: 22 }, gu: { x: 51.5, y: -3.7 } };
-type Line = { speaker: Guest | 'mengpo' | 'narrator'; text: string };
+type Line = { speaker: Guest | 'mengpo' | 'narrator'; text: string; openingFade?: boolean; closingFade?: boolean };
 
 const lines: Line[] = [
   { speaker: 'mengpo', text: '想清楚了，你们当真都不愿主动喝汤？' },
-  { speaker: 'narrator', text: '小孟婆向三人确认，得到了一阵短暂的静默。' },
-  { speaker: 'lin', text: '不行……我还不能忘记她。' },
-  { speaker: 'jin', text: '这碗汤，我不能喝。' },
-  { speaker: 'gu', text: '我不能忘了那个人。' },
-  { speaker: 'mengpo', text: '……看来，得先听听你们的理由。' },
+  { speaker: 'narrator', text: '小孟婆向三人确认，得到了一阵短暂的静默。', closingFade: true },
+  { speaker: 'lin', text: '不行……我还不能忘记她。', closingFade: true },
+  { speaker: 'jin', text: '这碗汤，我不能喝。', closingFade: true },
+  { speaker: 'gu', text: '我不能忘了那个人。', closingFade: true },
+  { speaker: 'mengpo', text: '……看来，得先听听你们的理由。', closingFade: true },
 ];
 
 const timing = { fade: 500, serve: 1060, pause: 430, crossfade: 400, handExit: 600, offerWithdraw: 1100 };

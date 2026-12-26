@@ -1,0 +1,242 @@
+.gu-prestory-chapter {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  top: 50%;
+  width: min(100vw, 177.7778dvh);
+  height: min(100dvh, 56.25vw);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  background: #08080d;
+  color: var(--ink);
+  font-family: 'Microsoft YaHei', sans-serif;
+  container-type: size;
+}
+
+.gu-prestory-scene-one,
+.gu-prestory-scene-two {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.gu-prestory-scene-one.is-leaving {
+  pointer-events: none;
+  animation: gu-prestory-scene-out 900ms ease both;
+}
+
+.gu-prestory-scene-two.is-entering {
+  animation: gu-prestory-scene-in 900ms ease both;
+}
+
+@keyframes gu-prestory-scene-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes gu-prestory-scene-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.gu-prestory-viewport { background: #29252a; }
+
+.gu-prestory-world {
+  background: linear-gradient(180deg, #343039 0 70%, #25232a 70% 100%);
+  will-change: transform;
+}
+
+.gu-prestory-room {
+  position: absolute;
+  inset-block: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.gu-prestory-room .gu-office-wall {
+  background-image: var(--asset-gu-memory-night-office-wall-png, url('../public/gu-memory/night-office-wall.png'));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gu-prestory-room .gu-office-floor {
+  background-image: var(--asset-gu-memory-night-office-floor-png, url('../public/gu-memory/night-office-floor.png'));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+.gu-prestory-room .gu-office-prop,
+.gu-prestory-room .gu-office-furniture { filter: brightness(.7) saturate(.78); }
+
+.gu-prestory-intact-cup {
+  position: absolute;
+  z-index: 3;
+  left: 61%;
+  bottom: 100%;
+  width: 8%;
+  height: auto;
+  pointer-events: none;
+  transform: translateX(-50%);
+  filter: brightness(1.24) drop-shadow(2px 4px 3px #1b120da8);
+}
+
+.gu-prestory-player {
+  bottom: calc(29% - 18px);
+}
+
+.gu-prestory-player.face-left .gu-player-sprite.gu-prestory-touch-sprite {
+  top: -.1389cqh;
+  bottom: auto;
+  width: 23.5278cqh;
+  height: 31.375cqh;
+  aspect-ratio: auto;
+  background-image: var(--asset-gu-memory-mengpo-touch-cup-sheet-png, url('../public/gu-memory/mengpo-touch-cup-sheet.png'));
+  background-position: 0 0;
+  background-size: 800% 100%;
+  animation:
+    gu-prestory-touch-cup var(--gu-touch-duration) steps(8, jump-none) both,
+    gu-prestory-touch-lean var(--gu-touch-duration) ease-in-out both;
+}
+
+@keyframes gu-prestory-touch-cup {
+  from { background-position-x: 0; }
+  to { background-position-x: 100%; }
+}
+
+@keyframes gu-prestory-touch-lean {
+  0%, 18% { transform: translateX(-50%); }
+  84%, 100% { transform: translateX(calc(-50% - .6944cqh)); }
+}
+
+.gu-prestory-second-person {
+  position: absolute;
+  z-index: 5;
+  width: auto;
+  pointer-events: none;
+  transform: translateX(-50%);
+  filter: brightness(.86) saturate(.82) drop-shadow(0 3px 3px #141014a8);
+}
+
+.gu-prestory-second-person.is-friend {
+  left: 1005px;
+  bottom: 24.57cqh;
+  height: 37.697cqh;
+}
+.gu-prestory-second-person.is-gu {
+  left: 1205px;
+  bottom: 25.666cqh;
+  height: 35.82cqh;
+}
+
+.gu-prestory-world.is-panning {
+  animation: gu-prestory-camera-flight var(--gu-camera-flight) both;
+}
+
+@keyframes gu-prestory-camera-flight {
+  0% {
+    transform: translate3d(var(--gu-prestory-start-x), 0, 0);
+    animation-timing-function: cubic-bezier(.42, 0, .22, 1);
+  }
+  46% {
+    transform: translate3d(var(--gu-prestory-left-x), 0, 0);
+    animation-timing-function: cubic-bezier(.42, 0, .22, 1);
+  }
+  100% {
+    transform: translate3d(var(--gu-prestory-start-x), 0, 0);
+  }
+}
+
+.gu-prestory-narration {
+  z-index: 40;
+}
+
+.gu-prestory-narration.is-entering {
+  animation: gu-prestory-narration-in var(--gu-narration-fade) cubic-bezier(.22, .61, .36, 1) both;
+}
+
+.gu-prestory-narration.gu-prestory-touch-narration.is-entering {
+  animation-duration: 900ms;
+  animation-timing-function: ease;
+}
+
+.gu-prestory-narration.is-closing-fade {
+  animation: gu-prestory-narration-out 900ms ease both;
+}
+
+@keyframes gu-prestory-narration-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gu-prestory-narration-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.gu-prestory-chapter .dialogue-advance-layer {
+  z-index: 45;
+}
+
+.gu-prestory-chapter .gu-dialogue .gu-prestory-friend-bust {
+  left: 0;
+  right: auto;
+  width: var(--dialogue-portrait-width);
+  height: var(--dialogue-portrait-height);
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+
+.gu-prestory-chapter .gu-prestory-friend-bust > img {
+  top: 0;
+  left: 50%;
+  width: 240%;
+  height: auto;
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.gu-prestory-chapter .gu-dialogue.voice-friend .gu-dialogue-box {
+  padding-inline-start: var(--dialogue-text-inset);
+  padding-inline-end: clamp(18px, 5vw, 65px);
+}
+
+.gu-prestory-chapter:not(.is-continue-ready) .dialogue-advance-layer > span {
+  opacity: 0;
+}
+
+.gu-prestory-chapter.is-continue-ready .dialogue-advance-layer > span {
+  animation: gu-prestory-continue-in .45s ease both;
+}
+
+@keyframes gu-prestory-continue-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.gu-prestory-exit {
+  position: absolute;
+  z-index: 50;
+  top: clamp(10px, 1.7cqh, 18px);
+  right: clamp(10px, 1.2vw, 22px);
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid #c8ab7866;
+  background: #19161be0;
+  color: #dbc7a6;
+  font: 600 clamp(11px, .86vw, 14px)/1 KaiTi, STKaiti, 'Songti SC', serif;
+  letter-spacing: .08em;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.gu-prestory-exit:hover,
+.gu-prestory-exit:focus-visible {
+  border-color: #e1c38e;
+  background: #322821ed;
+  color: #f2dfbf;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gu-prestory-world.is-panning { animation: none; }
+  .gu-prestory-narration.is-entering { animation-duration: 1ms; }
+}

@@ -3,6 +3,8 @@ import { asset } from './assetUrls';
 import { useEffect, useRef, useState } from 'react';
 import DialogueAdvanceLayer from './components/DialogueAdvanceLayer';
 import TaskGuide from './components/TaskGuide';
+import ClueBagButton from './components/ClueBagButton';
+import { setMengpoWalking, stopMengpoWalking } from './mengpoWalkAudio';
 import './jin.css';
 
 type SceneId = 'home' | 'cave';
@@ -179,7 +181,7 @@ export default function JinChapter({
   const sceneDone = completed === currentProps.length;
   const gateOpen = scene === 'home' && sceneDone && homeTaskMessageVisible;
   const clearedHome = scene === 'home' && homeCleared;
-  const exitProp: Prop | null = scene === 'home' ? { id: 'home-exit', label: '页门', kind: 'gate', x: 18, y: 8, lines: [] } : null;
+  const exitProp: Prop | null = scene === 'home' ? { id: 'home-exit', label: '业门', kind: 'gate', x: 18, y: 8, lines: [] } : null;
   const gateOpenRef = useRef(gateOpen);
   const exitPropRef = useRef(exitProp);
 
@@ -378,6 +380,8 @@ export default function JinChapter({
 
       if (player) {
         const keys = pressedKeys.current;
+        const previousX = positionRef.current.x;
+        const previousY = positionRef.current.y;
         let dx = (keys.has('arrowright') || keys.has('d') ? 1 : 0) - (keys.has('arrowleft') || keys.has('a') ? 1 : 0);
         let dy = (keys.has('arrowdown') || keys.has('s') ? 1 : 0) - (keys.has('arrowup') || keys.has('w') ? 1 : 0);
         const canMove = !locked.current;
@@ -404,7 +408,7 @@ export default function JinChapter({
           }
         }
 
-        const walking = dx !== 0 || dy !== 0;
+        const walking = Math.abs(positionRef.current.x - previousX) > 0.0001 || Math.abs(positionRef.current.y - previousY) > 0.0001;
         if (walking) {
           const nextWalkFrame = Math.floor(time / 95) % 4;
           if (nextWalkFrame !== lastWalkFrame) {
@@ -414,7 +418,10 @@ export default function JinChapter({
         } else if (wasWalking) {
           setWalkFrame(null);
         }
-        wasWalking = walking;
+        if (walking !== wasWalking) {
+          wasWalking = walking;
+          setMengpoWalking('jin-memory', walking);
+        }
 
         const { x, y } = positionRef.current;
         player.style.left = `${(x + .5) * 100 / GRID_COLUMNS}%`;
@@ -451,7 +458,10 @@ export default function JinChapter({
     };
 
     frame = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      stopMengpoWalking('jin-memory');
+    };
   }, []);
 
   const tileStyle = (tile: Tile) => ({ left: `${(tile.x + 0.5) * 100 / GRID_COLUMNS}%`, top: `${(tile.y + 0.5) * 100 / GRID_ROWS}%` });
@@ -489,7 +499,15 @@ export default function JinChapter({
             }}/>
           </div>
         </div>
-        <header className="jin-hud"><button className="jin-bag-button" onClick={() => setInventoryOpen(true)}>{t("背包")} <b>{inventory.length}</b></button></header>
+        <ClueBagButton
+          open={inventoryOpen}
+          onOpenChange={setInventoryOpen}
+          items={inventory.map((id) => ({
+            id,
+            title: t(clueById[id]?.name ?? ''),
+            description: t(clueById[id]?.description ?? ''),
+          }))}
+        />
       </>
 
       <TaskGuide
@@ -498,7 +516,7 @@ export default function JinChapter({
         ready={scene === 'cave' ? caveTaskUiVisible : !introActive && !activeLine && (sceneTransition === 'idle' || sceneTransition === 'ui-out')}
         eyebrow="调查线索"
         title={scene === 'home' ? homeTaskMessageVisible ? '业门已开启，请前往揭露金万山的最终秘密。' : '恶的萌芽' : '仪式的掠影'}
-        description={scene === 'home' ? homeTaskMessageVisible ? '' : '（调查简陋房屋中的物品，开启通往罪孽深处的门）' : '调查场景中的物品，还原祭祀的真相。'}
+        description={scene === 'home' ? homeTaskMessageVisible ? '' : '调查简陋房屋中的物品，开启通往罪孽深处的门' : '调查场景中的物品，还原祭祀的真相。'}
         items={scene === 'home' && homeTaskMessageVisible ? [] : currentProps.map((prop) => ({
           id: prop.id, label: prop.label, complete: examined.includes(prop.id), detail: examined.includes(prop.id) ? '已调查' : '待调查',
         }))}/>
@@ -517,7 +535,6 @@ export default function JinChapter({
         </div>
       </>}
 
-      {inventoryOpen && <div className="jin-overlay" onClick={() => setInventoryOpen(false)}><section className="inventory-card" onClick={(event) => event.stopPropagation()}><header><div><small>{t("记忆碎片")}</small><h2>{t("随身线索")}</h2></div><button onClick={() => setInventoryOpen(false)}>×</button></header>{inventory.length === 0 ? <p className="empty-bag">{t("背包还是空的。调查屋里的方块物件来收集线索。")}</p> : <div className="clue-list">{inventory.map((id, index) => <article key={id}><b>{String(index + 1).padStart(2, '0')}</b><div><strong>{t(clueById[id]?.name ?? '')}</strong><p>{t(clueById[id]?.description ?? '')}</p></div></article>)}</div>}<footer><span>{inventory.length} {t("件线索")}</span><button onClick={() => setInventoryOpen(false)}>{t("返回探索")}</button></footer></section></div>}
     </div>
   </section>;
 }
