@@ -10,6 +10,7 @@ import ChapterFour from './chapters/chapterFour/ChapterFour';
 import LinEndingChapter from './chapters/chapterFive/LinEndingChapter';
 import JinEndingChapter from './chapters/chapterFive/JinEndingChapter';
 import GuEndingChapter from './chapters/chapterFive/GuEndingChapter';
+import EpilogueSequence from './chapters/chapterFive/EpilogueSequence';
 import { configureMengpoWalkAudio, resetMengpoWalkAudio, setMengpoWalking, stopMengpoWalking } from './mengpoWalkAudio';
 import SoupRefusalCutscene from './cutscenes/SoupRefusalCutscene';
 import EndSeal from './components/EndSeal';
@@ -43,7 +44,7 @@ type ChapterEntry = typeof chapterEntries[number][0];
 const checkpointKey = 'wangchuan.lastChapter';
 
 type GhostId = 'lin' | 'jin' | 'gu';
-type Phase = 'menu' | 'settings' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'memoryCorridor' | 'linMemory' | 'guMemory' | 'guMemoryPrestory' | 'chapterThreeQuestioning' | 'chapterThreeEnding' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
+type Phase = 'menu' | 'settings' | 'epilogue' | 'chapterOneOpening' | 'prologue' | 'explore' | 'argument' | 'ending' | 'chapterTwo' | 'chapterTwoEnding' | 'soupRefusal' | 'jinChapter' | 'memoryCorridor' | 'linMemory' | 'guMemory' | 'guMemoryPrestory' | 'chapterThreeQuestioning' | 'chapterThreeEnding' | 'chapterFour' | 'linEnding' | 'jinEnding' | 'guEnding';
 type Config = {
   _asset_urls?: Record<string, string>;
   ui_background?: { value: string };
@@ -1303,6 +1304,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
         <button className="title-item" onClick={() => { void beginGame(); }}>{t("开始游戏")}</button>
         <button className="title-item" disabled={!lastChapter} title={t(lastChapter ? '从上次进入的章节开头继续' : '尚无章节记录')} onClick={() => { if (lastChapter) openChapter(lastChapter); }}>{t("继续游戏")}</button>
         <button className="title-item title-item-test" onClick={openGuMemoryPrestory}>{t("新场景一 · 测试")}</button>
+        <button className="title-item" onClick={() => setPhase('epilogue')}>{t("尾声回顾")}</button>
         <button className="title-item" onClick={() => setMenuPanel('chapters')}>{t("章节回顾")}</button>
         <button className="title-item" onClick={() => setPhase('settings')}>{t("设置")}</button>
         <button className="title-item" onClick={() => { setMenuPanel('exit'); window.close(); }}>{t("退出")}</button>
@@ -1521,6 +1523,7 @@ function App({ initialConfig }: { initialConfig: Config }) {
     {phase === 'linEnding' && <LinEndingChapter onComplete={finishChapterFive}/>}
     {phase === 'jinEnding' && <JinEndingChapter onComplete={finishChapterFive}/>}
     {phase === 'guEnding' && <GuEndingChapter onComplete={finishChapterFive}/>}
+    {phase === 'epilogue' && <EpilogueSequence onComplete={finishChapterFive}/>}
     {phase === 'memoryCorridor' && <section className="explore-screen memory-corridor" aria-label="引魂廊 · 记忆之间">
       <BridgeWorld speed={speed} backgroundColor={config.ui_background?.value ?? '#17161d'} heardCount={0} blocked={memoryCorridorDialogue || sceneFade !== 'idle'} npcsSpread chapterTwo memoryTarget={memoryTarget} availablePeople={memoryTarget === 'chapterFour' ? [] : [memoryTarget]} onTalk={continueFromMemoryCorridor} onJudgment={continueFromMemoryCorridor}/>
       {memoryCorridorDialogue && sceneFade === 'idle' && <VisualNovelDialogue eyebrow="引魂廊" openingFade line={{ speaker: 'mengpo', text: t(memoryCorridorLines[memoryTarget]) }} onAdvance={() => setMemoryCorridorDialogue(false)}/>}

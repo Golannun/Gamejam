@@ -24,6 +24,7 @@ const english: Readonly<Record<string, string>> = {
   "顾沉 · 新场景一测试": "Gu Chen · New Scene I Test",
   "这个空间看起来稳固许多，明明是相同的布置，但桌上完好的茶杯、整齐的文件都在明示着——此时还在案发以前。": "This space feels much steadier. The furnishings are the same, yet the intact teacup and neatly arranged papers make one thing clear—this is still before the incident.",
   "章节回顾": "Chapter Select",
+  "尾声回顾": "Epilogue",
   "设置": "Settings",
   "退出": "Quit",
   "退出游戏": "Quit Game",
