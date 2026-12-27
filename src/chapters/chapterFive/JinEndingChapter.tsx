@@ -13,7 +13,9 @@ type Stage = 'sceneLoading' | 'sceneReveal' | 'bridgeDialogue' | 'bridgeExitToVi
   | 'jinVictoryImage' | 'bridgeReturnToServing' | 'servingDialogue' | 'bridgeExitToLin'
   | 'linGriefImage' | 'bridgeReturnToGu' | 'guDialogue' | 'bridgeExitToGu'
   | 'guDrinkImage' | 'ritualSceneLoading' | 'ritualSceneReveal' | 'afterlifeDialogue'
-  | 'ritualSceneFadeOut' | 'shadowImage' | 'shadowDialogue' | 'shadowImageFadeOut' | 'ending';
+  | 'ritualSceneFadeOut' | 'shadowImage' | 'shadowDialogue' | 'shadowImageFadeOut'
+  | 'linAfterlifeLoading' | 'linAfterlifeReveal' | 'linAfterlifeDialogue' | 'linAfterlifeFadeOut'
+  | 'guAfterlifeLoading' | 'guAfterlifeReveal' | 'guAfterlifeDialogue' | 'guAfterlifeFadeOut' | 'ending';
 type Line = { speaker: Speaker; text: string; label?: string };
 
 const cast: Record<Speaker, { name: string; role: string }> = {
@@ -34,24 +36,21 @@ const bridgeDialogueLines: Line[] = [
   { speaker: 'mengpo', label: '孟婆', text: '我选择金万山作为保留记忆的人。' },
   { speaker: 'jin', text: '哈哈！果然还是我！只要我还记得藏宝的地方，就有机会重新开始！' },
   { speaker: 'gu', text: '为了财富连别人的性命都能牺牲，没想到最后还是让你得了这个机会。' },
-  { speaker: 'jin', text: '（脸色微变）过去的事就不必再提了。我只要能记住该记住的东西就够了。' },
+  { speaker: 'jin', text: '过去的事就不必再提了。我只要能记住该记住的东西就够了。' },
   { speaker: 'mengpo', text: '你可以带着记忆转世，但前世的因果，并不会因为换了一世就消失。' },
-  { speaker: 'jin', text: '（停顿片刻）我知道了。' },
+  { speaker: 'jin', text: '我知道了。' },
 ];
 
 const servingDialogueLines: Line[] = [
-  { speaker: 'mengpo', text: '（小孟婆端起两碗孟婆汤，分别递给林秀和顾沉。）' },
-  { speaker: 'lin', text: '（看着汤碗，眼眶泛红）我真的……再也记不起女儿了吗？' },
+  { speaker: 'lin', text: '我真的……再也记不起女儿了吗？' },
   { speaker: 'mengpo', text: '饮下这碗汤，你便可以放下前尘，重新开始。' },
-  { speaker: 'lin', text: '（轻轻抚摸手中的旧照片）我只希望……她以后能好好的。' },
-  { speaker: 'lin', text: '（林秀饮下孟婆汤，忘却女儿的模样与寻找她的经历。）' },
+  { speaker: 'lin', text: '我只希望……她以后能好好的。' },
 ];
 
 const guDialogueLines: Line[] = [
   { speaker: 'gu', text: '没想到最后竟然是他赢了。' },
   { speaker: 'mengpo', text: '裁定已经作出。你也该放下过去了。' },
-  { speaker: 'gu', text: '（苦笑）看来我们这些凡人的前尘恩怨，在神鬼面前，也就不过如此罢了。' },
-  { speaker: 'gu', text: '（顾沉饮下孟婆汤，忘却前世的恩怨。）' },
+  { speaker: 'gu', text: '看来我们这些凡人的前尘恩怨，在神鬼面前，也就不过如此罢了。' },
 ];
 
 const afterlifeDialogueLines: Line[] = [
@@ -59,10 +58,20 @@ const afterlifeDialogueLines: Line[] = [
 ];
 
 const ritualDialogueLines: Line[] = [
-  { speaker: 'jin', text: '（他翻开古书，熟练地摆放祭祀器物。）' },
-  { speaker: 'jin', text: '（低声）只要继续，一切都会没事的……' },
-  { speaker: 'narrator', text: '烛火摇曳，屋内的阴影逐渐将他的影子吞没，连带他低声的呢喃一同逐渐模糊。' },
+  { speaker: 'jin', text: '只要继续，一切都会没事的……' },
+  { speaker: 'narrator', text: '烛火摇曳，屋内的阴影逐渐将他的影子吞没。' },
   { speaker: 'narrator', text: '一世的逃脱，最终也不过是一时的逃脱。躲得过一世，只是因为没有足够的勇气思考下一世。' },
+];
+
+const linAfterlifeLines: Line[] = [
+  { speaker: 'narrator', text: '林秀忘记了前世的女儿，也忘记了那段漫长的寻亲岁月。' },
+  { speaker: 'narrator', text: '她或许仍旧逆来顺受，生活对她而言或许仍有许多不美满。' },
+  { speaker: 'narrator', text: '但幸运的是，苦痛毕竟并非真正的不幸。' },
+];
+
+const guAfterlifeLines: Line[] = [
+  { speaker: 'gu', text: '合作愉快，先生，您不会后悔选择投资了我的。' },
+  { speaker: 'narrator', text: '他似乎忘记了背叛，也不再仇恨。但他的眼神依旧精明，他的行动依旧独断，前世的不幸——当真不会重演吗？' },
 ];
 
 function DialoguePanel({
@@ -119,10 +128,14 @@ export default function JinEndingChapter({ onComplete }: { onComplete: () => voi
       ? servingDialogueLines
       : stage === 'guDialogue'
         ? guDialogueLines
-        : stage === 'afterlifeDialogue'
+      : stage === 'afterlifeDialogue'
           ? afterlifeDialogueLines
           : stage === 'shadowDialogue'
             ? ritualDialogueLines
+            : stage === 'linAfterlifeDialogue'
+              ? linAfterlifeLines
+              : stage === 'guAfterlifeDialogue'
+                ? guAfterlifeLines
             : [];
 
   const advanceDialogue = () => {
@@ -135,11 +148,13 @@ export default function JinEndingChapter({ onComplete }: { onComplete: () => voi
     else if (stage === 'guDialogue') setStage('bridgeExitToGu');
     else if (stage === 'afterlifeDialogue') setStage('ritualSceneFadeOut');
     else if (stage === 'shadowDialogue') setStage('shadowImageFadeOut');
+    else if (stage === 'linAfterlifeDialogue') setStage('linAfterlifeFadeOut');
+    else if (stage === 'guAfterlifeDialogue') setStage('guAfterlifeFadeOut');
   };
 
   const showDialogue = stage === 'bridgeDialogue' || stage === 'servingDialogue'
     || stage === 'guDialogue' || stage === 'afterlifeDialogue'
-    || stage === 'shadowDialogue';
+    || stage === 'shadowDialogue' || stage === 'linAfterlifeDialogue' || stage === 'guAfterlifeDialogue';
   const showRitualScene = stage === 'ritualSceneLoading' || stage === 'ritualSceneReveal'
     || stage === 'afterlifeDialogue' || stage === 'ritualSceneFadeOut';
   const showLastImage = stage === 'shadowImage' || stage === 'shadowDialogue';
@@ -172,7 +187,7 @@ export default function JinEndingChapter({ onComplete }: { onComplete: () => voi
       line={currentLines[dialogueIndex]}
       onAdvance={advanceDialogue}
       openingFade={stage === 'shadowDialogue' || dialogueIndex === 0}
-      showLocation={stage !== 'afterlifeDialogue' && stage !== 'shadowDialogue'}
+      showLocation={stage !== 'afterlifeDialogue' && stage !== 'shadowDialogue' && stage !== 'linAfterlifeDialogue' && stage !== 'guAfterlifeDialogue'}
       className={stage === 'shadowDialogue' ? 'cfive-final-cg-dialogue' : ''}
     />}
 
@@ -288,8 +303,26 @@ export default function JinEndingChapter({ onComplete }: { onComplete: () => voi
       src={asset('./chapter-five/jin-shadow.png')}
       alt=""
       startFadingOut
-      onComplete={() => setStage('ending')}
+      onComplete={() => setStage('linAfterlifeLoading')}
     />}
+
+    {(stage === 'linAfterlifeLoading' || stage === 'linAfterlifeReveal' || stage === 'linAfterlifeDialogue' || stage === 'linAfterlifeFadeOut') && <SceneStill
+      src={asset('./chapter-five/lin-epilogue-1.png')}
+      onLoad={stage === 'linAfterlifeLoading' ? () => setStage('linAfterlifeReveal') : undefined}
+    />}
+    {stage === 'linAfterlifeLoading' && <div className="scene-mask" aria-hidden="true"/>}
+    {stage === 'linAfterlifeReveal' && <div className="scene-mask scene-mask-in" aria-hidden="true" onAnimationEnd={() => setStage('linAfterlifeDialogue')}/>}
+    {stage === 'linAfterlifeDialogue' && <DialoguePanel line={currentLines[dialogueIndex]} onAdvance={advanceDialogue} openingFade={dialogueIndex === 0} showLocation={false}/>} 
+    {stage === 'linAfterlifeFadeOut' && <div className="scene-mask scene-mask-out" aria-hidden="true" onAnimationEnd={() => setStage('guAfterlifeLoading')}/>} 
+
+    {(stage === 'guAfterlifeLoading' || stage === 'guAfterlifeReveal' || stage === 'guAfterlifeDialogue' || stage === 'guAfterlifeFadeOut') && <SceneStill
+      src={asset('./chapter-five/gu-afterlife-office.png')}
+      onLoad={stage === 'guAfterlifeLoading' ? () => setStage('guAfterlifeReveal') : undefined}
+    />}
+    {stage === 'guAfterlifeLoading' && <div className="scene-mask" aria-hidden="true"/>}
+    {stage === 'guAfterlifeReveal' && <div className="scene-mask scene-mask-in" aria-hidden="true" onAnimationEnd={() => setStage('guAfterlifeDialogue')}/>}
+    {stage === 'guAfterlifeDialogue' && <DialoguePanel line={currentLines[dialogueIndex]} onAdvance={advanceDialogue} openingFade={dialogueIndex === 0} showLocation={false}/>} 
+    {stage === 'guAfterlifeFadeOut' && <div className="scene-mask scene-mask-out" aria-hidden="true" onAnimationEnd={() => setStage('ending')}/>} 
 
     {stage === 'ending' && <ChapterFiveEnding onComplete={onComplete}/>}
   </section>;
